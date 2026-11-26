@@ -3,27 +3,40 @@ import cors from "cors";
 import express, { type Express } from "express";
 import type { Logger } from "pino";
 import { pinoHttp } from "pino-http";
+import { originCheck } from "./auth/origin-check.js";
 import type { PrismaClient } from "./db.js";
 import { errorHandler, notFoundHandler } from "./errors.js";
+import { createAuthRouter } from "./routes/auth.route.js";
 import { createHealthRouter } from "./routes/health.route.js";
+import { createMeRouter } from "./routes/me.route.js";
+import { createRestaurantRouter } from "./routes/restaurant.route.js";
 
 export type AppDeps = {
   prisma: PrismaClient;
   logger: Logger;
   webOrigin: string;
+  sessionSecret: string;
+  isProduction: boolean;
 };
 
-export function createApp({ prisma, logger, webOrigin }: AppDeps): Express {
+export function createApp(deps: AppDeps): Express {
+  const { prisma, logger, webOrigin, sessionSecret, isProduction } = deps;
   const app = express();
   app.disable("x-powered-by");
+  // Behind Render's proxy in production, so `secure` cookies and req.protocol work.
+  if (isProduction) app.set("trust proxy", 1);
 
   app.use(pinoHttp({ logger }));
   // An array makes `cors` send the allow-origin header only when the request's Origin matches.
   app.use(cors({ origin: [webOrigin], credentials: true }));
-  app.use(cookieParser());
+  app.use(cookieParser(sessionSecret));
   app.use(jsonExceptWebhooks());
+  app.use(originCheck(webOrigin));
 
   app.use(createHealthRouter(() => prisma.$queryRaw`SELECT 1`));
+  app.use(createAuthRouter({ prisma, isProduction }));
+  app.use(createMeRouter(prisma));
+  app.use(createRestaurantRouter(prisma));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

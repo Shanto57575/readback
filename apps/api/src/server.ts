@@ -10,7 +10,13 @@ if (existsSync(".env")) process.loadEnvFile(".env");
 const env = parseEnv(process.env);
 const logger = createLogger(env.NODE_ENV);
 const prisma = createPrismaClient(env.DATABASE_URL);
-const app = createApp({ prisma, logger, webOrigin: env.WEB_ORIGIN });
+const app = createApp({
+  prisma,
+  logger,
+  webOrigin: env.WEB_ORIGIN,
+  sessionSecret: env.SESSION_SECRET,
+  isProduction: env.NODE_ENV === "production",
+});
 
 const server = app.listen(env.PORT, () => {
   logger.info(`API listening on http://localhost:${env.PORT}`);
