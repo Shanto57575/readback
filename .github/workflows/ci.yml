@@ -14,10 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
-    # CI uses its own throwaway Postgres 16, never Neon.
+    # CI uses its own throwaway Postgres, never Neon. Same major version as the Neon project (18).
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER: readback
           POSTGRES_PASSWORD: readback
