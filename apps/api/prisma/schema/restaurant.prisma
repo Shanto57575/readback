@@ -1,0 +1,10 @@
+// The tenant. Every piece of tenant data hangs off a restaurant.
+model Restaurant {
+  id        String   @id @default(uuid(7))
+  name      String
+  currency  String // ISO 4217 code, e.g. "BDT", "USD". Money is stored in minor units.
+  timezone  String // IANA name, e.g. "Asia/Dhaka"
+  createdAt DateTime @default(now())
+
+  users User[]
+}

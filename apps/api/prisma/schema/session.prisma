@@ -1,0 +1,11 @@
+// A login session. The id is 32 random bytes as hex and is also the cookie value.
+model Session {
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
