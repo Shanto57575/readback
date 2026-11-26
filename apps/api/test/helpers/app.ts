@@ -1,8 +1,10 @@
+import request from "supertest";
 import { createApp } from "../../src/app.js";
 import { createLogger } from "../../src/logger.js";
 import { getTestPrisma } from "./db.js";
 
 export const TEST_WEB_ORIGIN = "http://localhost:5173";
+export const TEST_PASSWORD = "correct horse battery";
 
 // The real app wired to the test database, with logging silenced.
 export function createTestApp() {
@@ -10,5 +12,21 @@ export function createTestApp() {
     prisma: getTestPrisma(),
     logger: createLogger("test"),
     webOrigin: TEST_WEB_ORIGIN,
+    sessionSecret: "test-session-secret-that-is-at-least-32-chars",
+    isProduction: false,
   });
+}
+
+// A supertest agent keeps cookies between requests, like a browser.
+export type Agent = ReturnType<typeof request.agent>;
+
+// Registers a new restaurant + owner and returns a logged-in agent plus the response body.
+export async function registerOwner(app: ReturnType<typeof createTestApp>, email: string) {
+  const agent = request.agent(app);
+  const res = await agent
+    .post("/api/auth/register")
+    .set("Origin", TEST_WEB_ORIGIN)
+    .send({ restaurantName: `Restaurant of ${email}`, email, password: TEST_PASSWORD });
+  if (res.status !== 201) throw new Error(`register failed: ${res.status} ${JSON.stringify(res.body)}`);
+  return { agent, me: res.body as { user: { id: string }; restaurant: { id: string } } };
 }
