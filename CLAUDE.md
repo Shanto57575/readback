@@ -5,7 +5,7 @@ Project: Readback checks orders taken by AI voice agents for restaurants. Read
 
 ## Stack (don't change it without asking)
 - **Monorepo:** pnpm workspaces with `apps/api`, `apps/web`, `packages/shared`, `packages/verifier`
-- **API (`apps/api`):** Node 22, TypeScript (strict), Express 5, Zod, Prisma, PostgreSQL, pino
+- **API (`apps/api`):** Node 26 (LTS), TypeScript (strict), Express 5, Zod, Prisma, PostgreSQL, pino
 - **Web (`apps/web`):** Vite, React, TypeScript, React Router, TanStack Query, Tailwind, shadcn/ui
 - **Tests:** Vitest. Supertest for the API. A few Playwright smoke tests in phase 5
 - **Database:** Neon Postgres (Singapore), with branches `main` (production), `dev` (daily work) and `test` (automated tests only). Docker comes later, after launch

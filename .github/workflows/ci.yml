@@ -39,34 +39,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Until the monorepo lands (feat/p0-monorepo) there is no package.json, so the
-      # Node steps are skipped instead of failing.
-      - name: Note missing package.json
-        if: hashFiles('package.json') == ''
-        run: echo "No package.json yet; skipping install, typecheck, lint and test."
-
       # pnpm version comes from the "packageManager" field in package.json.
       - uses: pnpm/action-setup@v4
-        if: hashFiles('package.json') != ''
 
       - uses: actions/setup-node@v4
-        if: hashFiles('package.json') != ''
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: pnpm
 
       - name: Install
-        if: hashFiles('package.json') != ''
         run: pnpm install --frozen-lockfile
 
       - name: Typecheck
-        if: hashFiles('package.json') != ''
         run: pnpm typecheck
 
       - name: Lint
-        if: hashFiles('package.json') != ''
         run: pnpm lint
 
       - name: Test
-        if: hashFiles('package.json') != ''
         run: pnpm test
