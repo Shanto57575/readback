@@ -11,6 +11,8 @@ export default defineConfig({
   schema: "prisma/schema",
   migrations: {
     path: "prisma/migrations",
+    // Prisma 7 runs this only via `prisma db seed` (no longer after migrate dev/reset).
+    seed: "tsx prisma/seed.ts",
   },
   datasource: {
     // The CLI (migrations) uses the direct, non-pooled Neon URL. The app uses DATABASE_URL.
