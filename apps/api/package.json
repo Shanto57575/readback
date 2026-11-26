@@ -1,0 +1,12 @@
+{
+  "name": "@readback/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "db:migrate": "node -e \"console.log('db:migrate is added in feat/p0-api-db')\"",
+    "db:seed": "node -e \"console.log('db:seed is added in feat/p0-api-db')\""
+  }
+}
