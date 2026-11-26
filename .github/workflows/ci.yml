@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # CI uses its own throwaway Postgres 16, never Neon.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: readback
+          POSTGRES_PASSWORD: readback
+          POSTGRES_DB: readback_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U readback"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://readback:readback@localhost:5432/readback_test
+      DIRECT_URL: postgresql://readback:readback@localhost:5432/readback_test
+      # Lets the test-database guard accept this localhost database. CI only; never set locally.
+      READBACK_CI_DATABASE: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Until the monorepo lands (feat/p0-monorepo) there is no package.json, so the
+      # Node steps are skipped instead of failing.
+      - name: Note missing package.json
+        if: hashFiles('package.json') == ''
+        run: echo "No package.json yet; skipping install, typecheck, lint and test."
+
+      # pnpm version comes from the "packageManager" field in package.json.
+      - uses: pnpm/action-setup@v4
+        if: hashFiles('package.json') != ''
+
+      - uses: actions/setup-node@v4
+        if: hashFiles('package.json') != ''
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        if: hashFiles('package.json') != ''
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        if: hashFiles('package.json') != ''
+        run: pnpm typecheck
+
+      - name: Lint
+        if: hashFiles('package.json') != ''
+        run: pnpm lint
+
+      - name: Test
+        if: hashFiles('package.json') != ''
+        run: pnpm test
