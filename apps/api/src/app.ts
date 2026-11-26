@@ -18,7 +18,8 @@ export function createApp({ prisma, logger, webOrigin }: AppDeps): Express {
   app.disable("x-powered-by");
 
   app.use(pinoHttp({ logger }));
-  app.use(cors({ origin: webOrigin, credentials: true }));
+  // An array makes `cors` send the allow-origin header only when the request's Origin matches.
+  app.use(cors({ origin: [webOrigin], credentials: true }));
   app.use(cookieParser());
   app.use(jsonExceptWebhooks());
 
