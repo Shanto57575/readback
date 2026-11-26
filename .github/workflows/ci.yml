@@ -47,6 +47,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      # The api's typecheck/test scripts run `prisma generate` first.
       - name: Install
         run: pnpm install --frozen-lockfile
 
@@ -56,5 +57,6 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      # The db test project applies migrations (prisma migrate deploy) before it runs.
       - name: Test
         run: pnpm test
