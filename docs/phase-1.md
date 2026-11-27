@@ -92,12 +92,12 @@ that the finding codes match exactly. Write at least 15:
 
 ## Acceptance criteria / definition of done
 
-- [ ] All scenarios pass. Unit tests cover normalize, similarity, match, resolve, compare and
+- [x] All scenarios pass. Unit tests cover normalize, similarity, match, resolve, compare and
       verifyCall
-- [ ] Coverage of `packages/verifier` is at least 90% lines (`vitest --coverage`)
-- [ ] The verifier has no imports from the API, Prisma or Node I/O modules
-- [ ] The menu CRUD and import API is tested, including tenant isolation
-- [ ] `docs/verifier.md` explains in under one page: the pipeline, the thresholds and why, each
+- [x] Coverage of `packages/verifier` is at least 90% lines (`vitest --coverage`)
+- [x] The verifier has no imports from the API, Prisma or Node I/O modules
+- [x] The menu CRUD and import API is tested, including tenant isolation
+- [x] `docs/verifier.md` explains in under one page: the pipeline, the thresholds and why, each
       finding code, and known limitations
 
 ## Out of scope

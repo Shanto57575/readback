@@ -4,7 +4,7 @@ Readback checks orders taken by AI voice agents for restaurants. It compares wha
 **asked for**, what the agent **read back**, and what was **sent to the kitchen** against the
 real menu, and flags the differences that cost money. See [`docs/00-README.md`](docs/00-README.md).
 
-**Status:** phase 0 (foundation): monorepo, Postgres + Prisma, auth, restaurant tenant, web shell.
+**Status:** phase 2 done: menu + verifier (phase 1), Vapi webhooks, `submit_order` tool, findings and mock kitchen tickets, all tested with fixture payloads.
 
 ## Stack
 
@@ -57,6 +57,8 @@ Both are git-ignored; never commit them.
 | `WEB_ORIGIN` | `http://localhost:5173` | same |
 | `SESSION_SECRET` | 64 random hex chars | any 32+ chars |
 | `SEED_DEMO_PASSWORD` | password for the demo users | not needed |
+| `SECRET_ENC_KEY` | 64 random hex chars (encrypts Vapi secrets) | any 64 hex chars |
+| `PUBLIC_API_URL` | empty until phase 4 (tunnel URL) | empty |
 
 Generate a secret with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
 Use `sslmode=verify-full` in the URLs.
@@ -82,7 +84,23 @@ your `SEED_DEMO_PASSWORD`.
 | `pnpm lint` | ESLint over the whole repo |
 | `pnpm db:migrate` | `prisma migrate deploy` on the dev branch |
 | `pnpm db:seed` | `prisma db seed` (safe to run again) |
+| `pnpm replay <fixture>` | POST a Vapi fixture to the local API with valid auth (see below) |
 | `pnpm --filter @readback/api db:migrate:dev` | create a new migration after changing the schema |
+
+### Replaying Vapi calls (no Vapi account needed)
+
+With `pnpm dev` (or the API) running, `pnpm replay` sends a payload from
+`apps/api/test/fixtures/vapi/` the way Vapi would. It uses the demo restaurant's connection from
+the dev database (and creates one if needed); the secret never leaves your machine.
+
+```sh
+pnpm replay tool-calls-valid --call-id demo-1    # submit_order during the call -> ticket
+pnpm replay eocr-clean --call-id demo-1          # end-of-call report -> call, snapshots, findings
+pnpm replay tool-calls-invalid                   # the agent gets a correction, no ticket
+```
+
+Options: `--call-id` replays a fixture as another call, `--email` picks another owner, `--url`
+another API base. A fixture can also be given as a path.
 
 ### About the tests
 
