@@ -1,0 +1,44 @@
+{
+  "name": "Duplicate lines merged, no false finding",
+  "menu": "dhaka-burger-house",
+  "requested": {
+    "lines": [
+      {
+        "name": "chicken burger",
+        "quantity": 1,
+        "modifiers": []
+      },
+      {
+        "name": "চিকেন বার্গার",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "confirmed": {
+    "lines": [
+      {
+        "name": "murgir burger",
+        "quantity": 1,
+        "modifiers": []
+      },
+      {
+        "name": "Chicken Burger",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ],
+    "statedTotal": 44000
+  },
+  "sent": {
+    "lines": [
+      {
+        "name": "Chicken Burger",
+        "quantity": 2,
+        "modifiers": []
+      }
+    ]
+  },
+  "ticketCreated": true,
+  "expectedFindingCodes": []
+}

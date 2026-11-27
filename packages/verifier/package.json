@@ -8,6 +8,10 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@readback/shared": "workspace:*",
+    "@vitest/coverage-v8": "5.1.2"
   }
 }

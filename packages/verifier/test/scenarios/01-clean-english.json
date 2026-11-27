@@ -1,0 +1,82 @@
+{
+  "name": "Clean English order, no findings",
+  "menu": "dhaka-burger-house",
+  "requested": {
+    "lines": [
+      {
+        "name": "Chicken Burger",
+        "quantity": 2,
+        "modifiers": [
+          "Extra Cheese"
+        ]
+      },
+      {
+        "name": "French Fries",
+        "quantity": 1,
+        "modifiers": [
+          "Large"
+        ]
+      },
+      {
+        "name": "Coke",
+        "quantity": 2,
+        "modifiers": [
+          "Regular"
+        ]
+      }
+    ]
+  },
+  "confirmed": {
+    "lines": [
+      {
+        "name": "Chicken Burger",
+        "quantity": 2,
+        "modifiers": [
+          "Extra Cheese"
+        ]
+      },
+      {
+        "name": "French Fries",
+        "quantity": 1,
+        "modifiers": [
+          "Large"
+        ]
+      },
+      {
+        "name": "Coke",
+        "quantity": 2,
+        "modifiers": [
+          "Regular"
+        ]
+      }
+    ],
+    "statedTotal": 75000
+  },
+  "sent": {
+    "lines": [
+      {
+        "name": "Chicken Burger",
+        "quantity": 2,
+        "modifiers": [
+          "Extra Cheese"
+        ]
+      },
+      {
+        "name": "French Fries",
+        "quantity": 1,
+        "modifiers": [
+          "Large"
+        ]
+      },
+      {
+        "name": "Coke",
+        "quantity": 2,
+        "modifiers": [
+          "Regular"
+        ]
+      }
+    ]
+  },
+  "ticketCreated": true,
+  "expectedFindingCodes": []
+}

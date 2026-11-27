@@ -1,0 +1,51 @@
+{
+  "name": "Quantity 0 and 50",
+  "menu": "dhaka-burger-house",
+  "requested": {
+    "lines": [
+      {
+        "name": "beef burger",
+        "quantity": 50,
+        "modifiers": []
+      },
+      {
+        "name": "cheese burger",
+        "quantity": 0,
+        "modifiers": []
+      }
+    ]
+  },
+  "confirmed": {
+    "lines": [
+      {
+        "name": "beef burger",
+        "quantity": 50,
+        "modifiers": []
+      },
+      {
+        "name": "cheese burger",
+        "quantity": 0,
+        "modifiers": []
+      }
+    ]
+  },
+  "sent": {
+    "lines": [
+      {
+        "name": "beef burger",
+        "quantity": 50,
+        "modifiers": []
+      },
+      {
+        "name": "cheese burger",
+        "quantity": 0,
+        "modifiers": []
+      }
+    ]
+  },
+  "ticketCreated": true,
+  "expectedFindingCodes": [
+    "QTY_OUT_OF_RANGE",
+    "QTY_OUT_OF_RANGE"
+  ]
+}

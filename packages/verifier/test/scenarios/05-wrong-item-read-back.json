@@ -1,0 +1,36 @@
+{
+  "name": "Agent read back the wrong item",
+  "menu": "dhaka-burger-house",
+  "requested": {
+    "lines": [
+      {
+        "name": "beef burger",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "confirmed": {
+    "lines": [
+      {
+        "name": "cheese burger",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "sent": {
+    "lines": [
+      {
+        "name": "Cheese Burger",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "ticketCreated": true,
+  "expectedFindingCodes": [
+    "CONFIRMED_DIFFERS_FROM_REQUESTED",
+    "CONFIRMED_DIFFERS_FROM_REQUESTED"
+  ]
+}

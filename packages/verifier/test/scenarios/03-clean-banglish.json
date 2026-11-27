@@ -1,0 +1,54 @@
+{
+  "name": "Clean Banglish order (\"2 ta murgir burger ar ekta coke\")",
+  "menu": "dhaka-burger-house",
+  "requested": {
+    "lines": [
+      {
+        "name": "murgir burger",
+        "quantity": 2,
+        "modifiers": []
+      },
+      {
+        "name": "coke",
+        "quantity": 1,
+        "modifiers": [
+          "regular"
+        ]
+      }
+    ]
+  },
+  "confirmed": {
+    "lines": [
+      {
+        "name": "murgir burger",
+        "quantity": 2,
+        "modifiers": []
+      },
+      {
+        "name": "coke",
+        "quantity": 1,
+        "modifiers": [
+          "regular"
+        ]
+      }
+    ]
+  },
+  "sent": {
+    "lines": [
+      {
+        "name": "Chicken Burger",
+        "quantity": 2,
+        "modifiers": []
+      },
+      {
+        "name": "Coke",
+        "quantity": 1,
+        "modifiers": [
+          "Regular"
+        ]
+      }
+    ]
+  },
+  "ticketCreated": true,
+  "expectedFindingCodes": []
+}

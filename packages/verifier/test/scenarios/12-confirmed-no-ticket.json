@@ -1,0 +1,26 @@
+{
+  "name": "Confirmed but no ticket",
+  "menu": "dhaka-burger-house",
+  "requested": {
+    "lines": [
+      {
+        "name": "beef burger",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "confirmed": {
+    "lines": [
+      {
+        "name": "beef burger",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "ticketCreated": false,
+  "expectedFindingCodes": [
+    "TICKET_MISSING"
+  ]
+}

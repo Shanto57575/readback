@@ -1,0 +1,85 @@
+{
+  "name": "Correct stated total that includes modifier prices",
+  "menu": "dhaka-burger-house",
+  "requested": {
+    "lines": [
+      {
+        "name": "double beef burger",
+        "quantity": 1,
+        "modifiers": [
+          "extra cheese",
+          "no onion"
+        ]
+      },
+      {
+        "name": "masala fries",
+        "quantity": 2,
+        "modifiers": [
+          "large"
+        ]
+      },
+      {
+        "name": "pani",
+        "quantity": 1,
+        "modifiers": [
+          "large"
+        ]
+      }
+    ]
+  },
+  "confirmed": {
+    "lines": [
+      {
+        "name": "double beef burger",
+        "quantity": 1,
+        "modifiers": [
+          "extra cheese",
+          "no onion"
+        ]
+      },
+      {
+        "name": "masala fries",
+        "quantity": 2,
+        "modifiers": [
+          "large"
+        ]
+      },
+      {
+        "name": "pani",
+        "quantity": 1,
+        "modifiers": [
+          "large"
+        ]
+      }
+    ],
+    "statedTotal": 80000
+  },
+  "sent": {
+    "lines": [
+      {
+        "name": "Double Beef Burger",
+        "quantity": 1,
+        "modifiers": [
+          "No Onion",
+          "Extra Cheese"
+        ]
+      },
+      {
+        "name": "Masala Fries",
+        "quantity": 2,
+        "modifiers": [
+          "Large"
+        ]
+      },
+      {
+        "name": "Water",
+        "quantity": 1,
+        "modifiers": [
+          "Large"
+        ]
+      }
+    ]
+  },
+  "ticketCreated": true,
+  "expectedFindingCodes": []
+}

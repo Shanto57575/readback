@@ -1,0 +1,36 @@
+{
+  "name": "Stated total wrong",
+  "menu": "dhaka-burger-house",
+  "requested": {
+    "lines": [
+      {
+        "name": "beef burger",
+        "quantity": 2,
+        "modifiers": []
+      }
+    ]
+  },
+  "confirmed": {
+    "lines": [
+      {
+        "name": "beef burger",
+        "quantity": 2,
+        "modifiers": []
+      }
+    ],
+    "statedTotal": 50000
+  },
+  "sent": {
+    "lines": [
+      {
+        "name": "Beef Burger",
+        "quantity": 2,
+        "modifiers": []
+      }
+    ]
+  },
+  "ticketCreated": true,
+  "expectedFindingCodes": [
+    "PRICE_MISMATCH"
+  ]
+}

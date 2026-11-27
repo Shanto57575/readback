@@ -1,0 +1,50 @@
+{
+  "name": "Burger with and without extra cheese are different lines",
+  "menu": "dhaka-burger-house",
+  "requested": {
+    "lines": [
+      {
+        "name": "chicken burger",
+        "quantity": 1,
+        "modifiers": [
+          "extra cheese"
+        ]
+      },
+      {
+        "name": "chicken burger",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "confirmed": {
+    "lines": [
+      {
+        "name": "chicken burger",
+        "quantity": 1,
+        "modifiers": [
+          "extra cheese"
+        ]
+      },
+      {
+        "name": "chicken burger",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "sent": {
+    "lines": [
+      {
+        "name": "Chicken Burger",
+        "quantity": 2,
+        "modifiers": []
+      }
+    ]
+  },
+  "ticketCreated": true,
+  "expectedFindingCodes": [
+    "SENT_DIFFERS_FROM_CONFIRMED",
+    "SENT_DIFFERS_FROM_CONFIRMED"
+  ]
+}

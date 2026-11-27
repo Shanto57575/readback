@@ -1,0 +1,44 @@
+{
+  "name": "Modifier from another item (extra cheese on a Coke)",
+  "menu": "dhaka-burger-house",
+  "requested": {
+    "lines": [
+      {
+        "name": "coke",
+        "quantity": 1,
+        "modifiers": [
+          "regular",
+          "extra cheese"
+        ]
+      }
+    ]
+  },
+  "confirmed": {
+    "lines": [
+      {
+        "name": "coke",
+        "quantity": 1,
+        "modifiers": [
+          "regular",
+          "extra cheese"
+        ]
+      }
+    ]
+  },
+  "sent": {
+    "lines": [
+      {
+        "name": "coke",
+        "quantity": 1,
+        "modifiers": [
+          "regular",
+          "extra cheese"
+        ]
+      }
+    ]
+  },
+  "ticketCreated": true,
+  "expectedFindingCodes": [
+    "INVALID_MODIFIER"
+  ]
+}
