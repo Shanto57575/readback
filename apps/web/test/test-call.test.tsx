@@ -1,0 +1,87 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { TestCall } from "@/components/TestCall";
+import type { VoiceClient } from "@/lib/useVoiceCall";
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+});
+
+// A stand-in for the Vapi SDK that lets the test fire its events.
+function fakeClient() {
+  const listeners = new Map<string, (arg?: unknown) => void>();
+  const client = {
+    on: vi.fn((event: string, listener: (arg?: unknown) => void) => listeners.set(event, listener)),
+    start: vi.fn(async () => null),
+    stop: vi.fn(async () => listeners.get("call-end")?.()),
+    removeAllListeners: vi.fn(() => listeners.clear()),
+  };
+  const emit = (event: string, arg?: unknown) => act(() => listeners.get(event)?.(arg));
+  return { client: client as unknown as VoiceClient, raw: client, emit };
+}
+
+function renderTestCall(createClient = vi.fn(async () => fakeClient().client)) {
+  const queryClient = new QueryClient();
+  render(
+    <QueryClientProvider client={queryClient}>
+      <TestCall createClient={createClient} />
+    </QueryClientProvider>,
+  );
+  return createClient;
+}
+
+function withKeys() {
+  vi.stubEnv("VITE_VAPI_PUBLIC_KEY", "public-key");
+  vi.stubEnv("VITE_VAPI_ASSISTANT_ID", "assistant-1");
+}
+
+describe("live test call", () => {
+  it("is hidden until the Vapi keys are set", () => {
+    vi.stubEnv("VITE_VAPI_PUBLIC_KEY", "");
+    vi.stubEnv("VITE_VAPI_ASSISTANT_ID", "");
+    renderTestCall();
+    expect(screen.queryByRole("button", { name: "Place a test order" })).toBeNull();
+  });
+
+  it("starts the assistant, shows the call state and volume, and ends the call", async () => {
+    withKeys();
+    const fake = fakeClient();
+    const createClient = renderTestCall(vi.fn(async () => fake.client));
+
+    await userEvent.click(screen.getByRole("button", { name: "Place a test order" }));
+    expect(createClient).toHaveBeenCalledWith("public-key");
+    expect(fake.raw.start).toHaveBeenCalledWith("assistant-1");
+    expect(screen.getByRole("status").textContent).toBe("Connecting…");
+
+    fake.emit("call-start");
+    fake.emit("volume-level", 0.42);
+    expect(screen.getByRole("meter", { name: "Agent volume" }).getAttribute("aria-valuenow")).toBe("42");
+
+    await userEvent.click(screen.getByRole("button", { name: "End call" }));
+    expect(fake.raw.stop).toHaveBeenCalled();
+    expect(screen.getByRole("status").textContent).toMatch(/Call ended/);
+    expect(screen.getByRole("button", { name: "Place a test order" })).toBeTruthy();
+  });
+
+  it("shows why a call could not start", async () => {
+    withKeys();
+    const fake = fakeClient();
+    fake.raw.start.mockRejectedValueOnce(new Error("Permission denied"));
+    renderTestCall(vi.fn(async () => fake.client));
+
+    await userEvent.click(screen.getByRole("button", { name: "Place a test order" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Permission denied");
+  });
+
+  it("reports SDK errors that are not Error objects", async () => {
+    withKeys();
+    const fake = fakeClient();
+    renderTestCall(vi.fn(async () => fake.client));
+    await userEvent.click(screen.getByRole("button", { name: "Place a test order" }));
+    fake.emit("error", { errorMsg: "Meeting has ended" });
+    expect(screen.getByRole("alert").textContent).toBe("Meeting has ended");
+  });
+});
