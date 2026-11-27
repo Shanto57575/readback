@@ -16,11 +16,25 @@ describe("seed", () => {
     expect(dhaka?.users.map((u) => u.email)).toEqual(["demo@readback.local"]);
   });
 
+  it("loads the demo menu into Dhaka Burger House only", async () => {
+    const prisma = getTestPrisma();
+    const dhaka = { restaurant: { name: "Dhaka Burger House" } };
+    expect(await prisma.menuItem.count({ where: dhaka })).toBe(12);
+    expect(await prisma.menuItem.count()).toBe(12);
+    expect(await prisma.menuAlias.findFirst({ where: { normalized: "murgir burger" } })).not.toBeNull();
+  });
+
   it("is safe to run again and updates the demo password", async () => {
     const prisma = getTestPrisma();
+    await prisma.menuItem.updateMany({ where: { name: "Coke" }, data: { basePrice: 4500 } });
     await seed(prisma, "seed-password-2");
     expect(await prisma.restaurant.count()).toBe(2);
     expect(await prisma.user.count()).toBe(2);
+    // The menu is not reloaded, so edits survive.
+    expect(await prisma.menuItem.count()).toBe(12);
+    expect(await prisma.menuItem.findFirst({ where: { name: "Coke" } })).toMatchObject({
+      basePrice: 4500,
+    });
 
     const login = await request(createTestApp())
       .post("/api/auth/login")
