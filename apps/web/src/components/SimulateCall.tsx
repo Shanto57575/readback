@@ -15,9 +15,11 @@ export function SimulateCall() {
   const result = simulate.data;
 
   return (
-    <div className="grid gap-2 rounded-md border border-dashed p-2 text-xs" aria-label="Demo mode">
+    // min-w-0 + w-full: a native <select> is as wide as its longest option unless told otherwise,
+    // which pushed it out of the sidebar.
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 rounded-md border border-dashed p-2 text-xs" aria-label="Demo mode">
       <p className="font-medium">Demo mode</p>
-      <NativeSelect aria-label="Scenario" className="h-8 text-xs" value={scenario} onChange={(e) => setScenario(e.target.value)}>
+      <NativeSelect aria-label="Scenario" className="h-8 w-full min-w-0 truncate text-xs" value={scenario} onChange={(e) => setScenario(e.target.value)}>
         <option value="">Random scenario</option>
         {demo.data.scenarios.map((s) => (
           <option key={s.id} value={s.id}>
