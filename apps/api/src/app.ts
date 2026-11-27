@@ -7,6 +7,7 @@ import { originCheck } from "./auth/origin-check.js";
 import { requireAuth } from "./auth/require-auth.js";
 import type { PrismaClient } from "./db.js";
 import { errorHandler, notFoundHandler } from "./errors.js";
+import { createDemoRouter, type DemoSender } from "./demo/demo.route.js";
 import type { EventProcessor } from "./processing/event-processor.js";
 import { createAuthRouter } from "./routes/auth.route.js";
 import { createCallsRouter } from "./routes/calls.route.js";
@@ -31,6 +32,7 @@ export type AppDeps = {
   secretEncKey: Buffer; // from SECRET_ENC_KEY
   publicApiUrl: string; // base of the webhook and tool URLs handed to Vapi
   processor: EventProcessor; // processes stored webhook events after the response
+  demo?: { enabled: boolean; send: DemoSender }; // DEMO_MODE; off when missing
 };
 
 export function createApp(deps: AppDeps): Express {
@@ -51,6 +53,8 @@ export function createApp(deps: AppDeps): Express {
   app.use(createHealthRouter(() => prisma.$queryRaw`SELECT 1`));
   app.use(createWebhookRouter({ prisma, logger, secretEncKey, processor }));
   app.use(createToolsRouter({ prisma, logger, secretEncKey }));
+  const demo = deps.demo ?? { enabled: false, send: async () => 404 };
+  app.use(createDemoRouter({ prisma, secretEncKey, processor, ...demo }));
   app.use(createAuthRouter({ prisma, isProduction }));
   app.use(createMeRouter(prisma));
   app.use(createRestaurantRouter(prisma));

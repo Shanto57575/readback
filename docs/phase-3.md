@@ -69,10 +69,10 @@ Everything runs on fixture data.
 
 ## Definition of done
 
-- [ ] With the seed data plus about 10 simulated calls, every page works and looks clean
-- [ ] Reviewing a finding updates the stats false-positive rate
-- [ ] The `OrderDiff` tests pass; API stats tests pass, including tenant isolation
-- [ ] `pnpm test`, `pnpm typecheck` and `pnpm build` all pass
+- [x] With the seed data plus about 10 simulated calls, every page works and looks clean
+- [x] Reviewing a finding updates the stats false-positive rate
+- [x] The `OrderDiff` tests pass; API stats tests pass, including tenant isolation
+- [x] `pnpm test`, `pnpm typecheck` and `pnpm build` all pass
 
 ## Out of scope
 

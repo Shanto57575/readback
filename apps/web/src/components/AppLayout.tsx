@@ -2,6 +2,7 @@ import type { MeResponse } from "@readback/shared";
 import type { ReactNode } from "react";
 import { NavLink, useNavigate } from "react-router";
 import { useLogout } from "@/api/auth";
+import { SimulateCall } from "@/components/SimulateCall";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -50,6 +51,8 @@ export function AppLayout({ me, children }: AppLayoutProps) {
             </NavLink>
           ))}
         </nav>
+
+        <SimulateCall />
 
         <div className="flex items-center gap-2 md:mt-auto md:grid md:border-t md:pt-4">
           <p className="truncate px-2 text-sm" title={me.user.email}>

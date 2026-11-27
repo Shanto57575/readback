@@ -1,4 +1,5 @@
 import type { FindingResponse } from "@readback/shared";
+import { formatMoney } from "./format";
 
 // Finding codes in plain words, for people who never read the verifier docs.
 export const FINDING_LABELS: Record<string, string> = {
@@ -19,6 +20,16 @@ export const FINDING_CODES = Object.keys(FINDING_LABELS);
 
 export function findingLabel(code: string): string {
   return FINDING_LABELS[code] ?? code;
+}
+
+// The verifier's messages are plain text without a currency; money in them is in minor units.
+// For the one code where that shows, the dashboard writes its own sentence.
+export function findingMessage(finding: FindingResponse, currency: string): string {
+  const { statedTotal, computedTotal } = finding.evidence;
+  if (finding.code === "PRICE_MISMATCH" && typeof statedTotal === "number" && typeof computedTotal === "number") {
+    return `The agent said ${formatMoney(statedTotal, currency)}, but the order adds up to ${formatMoney(computedTotal, currency)}`;
+  }
+  return finding.message;
 }
 
 export const SEVERITY_VARIANT = {

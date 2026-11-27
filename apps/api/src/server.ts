@@ -4,6 +4,7 @@ import { createPrismaClient } from "./db.js";
 import { parseEncKey } from "./crypto/secret-box.js";
 import { parseEnv, publicApiUrlOf } from "./env.js";
 import { createLogger } from "./logger.js";
+import { httpSender } from "./demo/demo.route.js";
 import { createEventProcessor, startRetryLoop } from "./processing/event-processor.js";
 
 // Values already set in the shell win over .env (Node's loader never overrides them).
@@ -22,7 +23,10 @@ const app = createApp({
   secretEncKey: parseEncKey(env.SECRET_ENC_KEY),
   publicApiUrl: publicApiUrlOf(env),
   processor,
+  // Demo traffic goes to this server itself, through the real Vapi routes.
+  demo: { enabled: env.DEMO_MODE, send: httpSender(`http://localhost:${env.PORT}`) },
 });
+if (env.DEMO_MODE) logger.warn("DEMO_MODE is on: the dashboard can simulate calls");
 
 const server = app.listen(env.PORT, () => {
   logger.info(`API listening on http://localhost:${env.PORT}`);

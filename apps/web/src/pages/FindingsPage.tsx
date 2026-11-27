@@ -1,6 +1,7 @@
 import type { FindingResponse } from "@readback/shared";
 import { useCallback, useState } from "react";
 import { Link } from "react-router";
+import { useMe } from "@/api/auth";
 import { useFindings, useReviewFinding, type FindingFilters } from "@/api/findings";
 import { flattenPages } from "@/api/query";
 import { DateRangeFields, FilterBar, FilterField, type DateInputs } from "@/components/filters/FilterBar";
@@ -9,7 +10,7 @@ import { SeverityBadge } from "@/components/findings/SeverityBadge";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/PageState";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
-import { FINDING_CODES, findingLabel } from "@/lib/findings";
+import { FINDING_CODES, findingLabel, findingMessage } from "@/lib/findings";
 import { dateInputToIso, formatDateTime } from "@/lib/format";
 import { useReviewShortcuts } from "@/lib/useReviewShortcuts";
 import { cn } from "@/lib/utils";
@@ -75,6 +76,7 @@ export function FindingsPage() {
 }
 
 function FindingList({ items }: { items: FindingResponse[] }) {
+  const currency = useMe().data?.restaurant.currency ?? "BDT";
   const review = useReviewFinding();
   const mark = useCallback(
     (reviewStatus: FindingResponse["reviewStatus"]) => (index: number) => {
@@ -100,7 +102,7 @@ function FindingList({ items }: { items: FindingResponse[] }) {
           <SeverityBadge severity={finding.severity} />
           <div className="min-w-0 flex-1">
             <p className="font-medium">{findingLabel(finding.code)}</p>
-            <p className="truncate text-sm text-muted-foreground">{finding.message}</p>
+            <p className="truncate text-sm text-muted-foreground">{findingMessage(finding, currency)}</p>
           </div>
           <Link to={`/calls/${finding.call.id}`} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
             {formatDateTime(finding.call.startedAt ?? finding.call.createdAt)}

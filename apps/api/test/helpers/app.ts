@@ -15,8 +15,11 @@ export const testLogger = createLogger("test");
 
 // The real app wired to the test database, with logging silenced. Pass a processor to control
 // when webhook events are processed; by default they are processed for real.
-export function createTestApp(processor?: EventProcessor) {
-  return createApp({
+export function createTestApp(processor?: EventProcessor, options: { demo?: boolean } = {}) {
+  // Demo traffic is sent to this same app through Supertest instead of a real port.
+  const send = async (r: { url: string; headers: Record<string, string>; body: string }) =>
+    (await request(app).post(r.url).set(r.headers).send(r.body)).status;
+  const app = createApp({
     prisma: getTestPrisma(),
     logger: testLogger,
     webOrigin: TEST_WEB_ORIGIN,
@@ -25,7 +28,9 @@ export function createTestApp(processor?: EventProcessor) {
     secretEncKey: TEST_ENC_KEY,
     publicApiUrl: TEST_PUBLIC_API_URL,
     processor: processor ?? createEventProcessor(getTestPrisma(), testLogger),
+    demo: options.demo ? { enabled: true, send } : undefined,
   });
+  return app;
 }
 
 // A supertest agent keeps cookies between requests, like a browser.

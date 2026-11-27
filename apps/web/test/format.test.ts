@@ -52,3 +52,13 @@ describe("toQueryString", () => {
     expect(toQueryString({})).toBe("");
   });
 });
+
+describe("findingMessage", () => {
+  it("writes price mismatches in money, and keeps other messages", async () => {
+    const { findingMessage } = await import("../src/lib/findings");
+    const { finding } = await import("./fixtures");
+    const price = finding({ code: "PRICE_MISMATCH", message: "Stated total 45000 does not match computed total 50000", evidence: { statedTotal: 45000, computedTotal: 50000 } });
+    expect(findingMessage(price, "BDT")).toBe("The agent said 450 BDT, but the order adds up to 500 BDT");
+    expect(findingMessage(finding(), "BDT")).toBe("Beef Burger: confirmed 3, sent 2");
+  });
+});
