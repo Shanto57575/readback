@@ -6,6 +6,11 @@ model Restaurant {
   timezone  String // IANA name, e.g. "Asia/Dhaka"
   createdAt DateTime @default(now())
 
-  users     User[]
-  menuItems MenuItem[]
+  users      User[]
+  menuItems  MenuItem[]
+  connection ProviderConnection?
+  calls      Call[]
+  findings   Finding[]
+  tickets    KitchenTicket[]
+  dailySpend DailySpend[]
 }

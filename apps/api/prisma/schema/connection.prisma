@@ -1,0 +1,41 @@
+// How a voice provider (only Vapi for now) reaches one restaurant, and every raw event it sent.
+
+enum AuthMode {
+  bearer // Authorization: Bearer <secret> or X-Vapi-Secret: <secret>
+  hmac // x-signature + x-timestamp headers
+}
+
+model ProviderConnection {
+  id              String   @id @default(uuid(7))
+  restaurantId    String   @unique // one connection per restaurant for now
+  provider        String   @default("vapi")
+  authMode        AuthMode @default(bearer)
+  // AES-256-GCM with SECRET_ENC_KEY. Encrypted (not hashed) because HMAC needs the secret back.
+  secretEncrypted String
+  assistantId     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  restaurant    Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  webhookEvents WebhookEvent[]
+}
+
+// Stored before processing, so nothing is lost if processing fails. Rows with
+// processedAt = null are retried.
+model WebhookEvent {
+  id           String    @id @default(uuid(7))
+  connectionId String
+  dedupKey     String // `${message.type}:${callId}`
+  type         String
+  payload      Json
+  receivedAt   DateTime  @default(now())
+  processedAt  DateTime?
+  error        String?
+  attempts     Int       @default(0)
+
+  connection ProviderConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  // The same event delivered twice is stored once.
+  @@unique([connectionId, dedupKey])
+  @@index([processedAt])
+}

@@ -1,0 +1,85 @@
+// One phone call, its three order snapshots and the verifier's findings.
+
+model Call {
+  id                 String    @id @default(uuid(7))
+  restaurantId       String
+  providerCallId     String
+  status             String // Vapi status: scheduled, queued, ringing, in-progress, forwarding, ended
+  endedReason        String?
+  startedAt          DateTime?
+  endedAt            DateTime?
+  durationSec        Int?
+  costMicros         Int? // USD millionths: Vapi reports fractions of a cent, and money is never a float
+  detectedLanguage   String?
+  transcriptOriginal String?
+  summaryEn          String?
+  transcriberConfig  String? // label used by the phase-4 experiment
+  raw                Json? // latest raw payload; null when the tool created the call first
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  restaurant Restaurant      @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  snapshots  OrderSnapshot[]
+  findings   Finding[]
+  tickets    KitchenTicket[]
+
+  @@unique([restaurantId, providerCallId])
+  @@index([restaurantId, id])
+}
+
+enum SnapshotKind {
+  requested // what the customer asked for
+  confirmed // what the agent read back
+  sent // what reached the kitchen
+}
+
+enum SnapshotSource {
+  analysis
+  structured_output
+  tool_call
+}
+
+model OrderSnapshot {
+  id          String         @id @default(uuid(7))
+  callId      String
+  kind        SnapshotKind
+  items       Json // ExtractedLine[]
+  statedTotal Int? // minor units
+  source      SnapshotSource
+  createdAt   DateTime       @default(now())
+
+  call Call @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@unique([callId, kind])
+}
+
+enum Severity {
+  high
+  medium
+  low
+}
+
+enum ReviewStatus {
+  open
+  confirmed_error
+  false_positive
+}
+
+model Finding {
+  id           String       @id @default(uuid(7))
+  restaurantId String
+  callId       String
+  code         String // a FindingCode from @readback/verifier
+  severity     Severity
+  message      String
+  evidence     Json
+  reviewStatus ReviewStatus @default(open)
+  reviewedAt   DateTime?
+  createdAt    DateTime     @default(now())
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  call       Call       @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, reviewStatus])
+  @@index([callId])
+}

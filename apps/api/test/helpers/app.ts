@@ -1,10 +1,14 @@
 import request from "supertest";
 import { createApp } from "../../src/app.js";
+import { parseEncKey } from "../../src/crypto/secret-box.js";
 import { createLogger } from "../../src/logger.js";
 import { getTestPrisma } from "./db.js";
 
 export const TEST_WEB_ORIGIN = "http://localhost:5173";
 export const TEST_PASSWORD = "correct horse battery";
+export const TEST_PUBLIC_API_URL = "http://api.test.local";
+// A fixed, test-only key (never a real one) so tests can decrypt what the API stored.
+export const TEST_ENC_KEY = parseEncKey("0123456789abcdef".repeat(4));
 
 // The real app wired to the test database, with logging silenced.
 export function createTestApp() {
@@ -14,6 +18,8 @@ export function createTestApp() {
     webOrigin: TEST_WEB_ORIGIN,
     sessionSecret: "test-session-secret-that-is-at-least-32-chars",
     isProduction: false,
+    secretEncKey: TEST_ENC_KEY,
+    publicApiUrl: TEST_PUBLIC_API_URL,
   });
 }
 

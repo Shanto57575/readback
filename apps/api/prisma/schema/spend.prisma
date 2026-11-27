@@ -1,0 +1,11 @@
+// Voice spend per restaurant per day, for the VOICE_DAILY_BUDGET_USD guard (phase 4).
+
+model DailySpend {
+  restaurantId String
+  date         DateTime @db.Date
+  spendMicros  Int      @default(0) // USD millionths
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@id([restaurantId, date])
+}
