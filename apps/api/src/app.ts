@@ -17,6 +17,7 @@ import { createMeRouter } from "./routes/me.route.js";
 import { createMenuItemsRouter } from "./routes/menu-items.route.js";
 import { createMenuModifiersRouter } from "./routes/menu-modifiers.route.js";
 import { createRestaurantRouter } from "./routes/restaurant.route.js";
+import { createStatsRouter } from "./routes/stats.route.js";
 import { createTicketsRouter } from "./routes/tickets.route.js";
 import { createToolsRouter } from "./vapi/tools.route.js";
 import { createWebhookRouter } from "./vapi/webhook.route.js";
@@ -56,6 +57,7 @@ export function createApp(deps: AppDeps): Express {
   app.use("/api/calls", requireAuth(prisma), createCallsRouter(prisma));
   app.use("/api/findings", requireAuth(prisma), createFindingsRouter(prisma));
   app.use("/api/tickets", requireAuth(prisma), createTicketsRouter(prisma));
+  app.use("/api/stats", requireAuth(prisma), createStatsRouter(prisma));
   app.use(
     "/api/connections",
     requireAuth(prisma),

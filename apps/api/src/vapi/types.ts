@@ -22,6 +22,7 @@ export type NormalizedCall = {
   durationSec?: number;
   costMicros?: number; // USD millionths
   transcript?: string;
+  recordingUrl?: string; // http(s) only
   summary?: string;
   detectedLanguage?: string;
   // Holds requestedOrder / confirmedOrder / confirmedTotal; checked by the processor.
