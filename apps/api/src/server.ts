@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import { createApp } from "./app.js";
 import { createPrismaClient } from "./db.js";
-import { parseEnv } from "./env.js";
+import { parseEncKey } from "./crypto/secret-box.js";
+import { parseEnv, publicApiUrlOf } from "./env.js";
 import { createLogger } from "./logger.js";
 
 // Values already set in the shell win over .env (Node's loader never overrides them).
@@ -16,6 +17,8 @@ const app = createApp({
   webOrigin: env.WEB_ORIGIN,
   sessionSecret: env.SESSION_SECRET,
   isProduction: env.NODE_ENV === "production",
+  secretEncKey: parseEncKey(env.SECRET_ENC_KEY),
+  publicApiUrl: publicApiUrlOf(env),
 });
 
 const server = app.listen(env.PORT, () => {

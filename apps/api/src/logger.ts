@@ -5,6 +5,7 @@ const REDACT_PATHS = [
   "req.headers.cookie",
   "req.headers.authorization",
   "req.headers['x-vapi-secret']",
+  "req.headers['x-signature']",
   "res.headers['set-cookie']",
 ];
 

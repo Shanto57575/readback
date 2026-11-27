@@ -8,6 +8,7 @@ import { requireAuth } from "./auth/require-auth.js";
 import type { PrismaClient } from "./db.js";
 import { errorHandler, notFoundHandler } from "./errors.js";
 import { createAuthRouter } from "./routes/auth.route.js";
+import { createConnectionRouter } from "./routes/connection.route.js";
 import { createHealthRouter } from "./routes/health.route.js";
 import { createMeRouter } from "./routes/me.route.js";
 import { createMenuItemsRouter } from "./routes/menu-items.route.js";
@@ -20,10 +21,12 @@ export type AppDeps = {
   webOrigin: string;
   sessionSecret: string;
   isProduction: boolean;
+  secretEncKey: Buffer; // from SECRET_ENC_KEY
+  publicApiUrl: string; // base of the webhook and tool URLs handed to Vapi
 };
 
 export function createApp(deps: AppDeps): Express {
-  const { prisma, logger, webOrigin, sessionSecret, isProduction } = deps;
+  const { prisma, logger, webOrigin, sessionSecret, isProduction, secretEncKey, publicApiUrl } = deps;
   const app = express();
   app.disable("x-powered-by");
   // Behind Render's proxy in production, so `secure` cookies and req.protocol work.
@@ -40,6 +43,11 @@ export function createApp(deps: AppDeps): Express {
   app.use(createAuthRouter({ prisma, isProduction }));
   app.use(createMeRouter(prisma));
   app.use(createRestaurantRouter(prisma));
+  app.use(
+    "/api/connections",
+    requireAuth(prisma),
+    createConnectionRouter({ prisma, secretEncKey, publicApiUrl }),
+  );
   // Every menu route needs a login.
   app.use(
     "/api/menu",

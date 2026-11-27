@@ -8,9 +8,21 @@ export const envSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   WEB_ORIGIN: z.url({ protocol: /^https?$/ }),
   SESSION_SECRET: z.string().min(32, "must be at least 32 characters"),
+  // Encrypts provider secrets at rest (AES-256-GCM): 32 bytes as hex.
+  SECRET_ENC_KEY: z.string().regex(/^[0-9a-f]{64}$/i, "must be 64 hex characters (32 bytes)"),
+  // Public base URL Vapi uses to reach this API (a tunnel or Render). Empty means not set.
+  PUBLIC_API_URL: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.url({ protocol: /^https?$/ }).optional(),
+  ),
 });
 
 export type Env = z.infer<typeof envSchema>;
+
+// Without PUBLIC_API_URL the URLs we hand out point at this machine, which is right for tests.
+export function publicApiUrlOf(env: Pick<Env, "PUBLIC_API_URL" | "PORT">): string {
+  return (env.PUBLIC_API_URL ?? `http://localhost:${env.PORT}`).replace(/\/+$/, "");
+}
 
 export function parseEnv(source: Record<string, string | undefined>): Env {
   const result = envSchema.safeParse(source);
