@@ -11,6 +11,11 @@ export const envSchema = z.object({
   // Encrypts provider secrets at rest (AES-256-GCM): 32 bytes as hex.
   SECRET_ENC_KEY: z.string().regex(/^[0-9a-f]{64}$/i, "must be 64 hex characters (32 bytes)"),
   // Public base URL Vapi uses to reach this API (a tunnel or Render). Empty means not set.
+  // Shows the dashboard's "Simulate call" button (dev and demos only).
+  DEMO_MODE: z
+    .enum(["true", "false", ""])
+    .default("false")
+    .transform((value) => value === "true"),
   PUBLIC_API_URL: z.preprocess(
     (value) => (value === "" ? undefined : value),
     z.url({ protocol: /^https?$/ }).optional(),

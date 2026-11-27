@@ -1,8 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { decryptSecret, encryptSecret, generateSecret, parseEncKey } from "../src/crypto/secret-box.js";
+import { parseEncKey } from "../src/crypto/secret-box.js";
 import { createPrismaClient, type PrismaClient } from "../src/db.js";
+import { ensureVapiConnection } from "../src/vapi/ensure-connection.js";
 import { buildReplayRequest } from "../src/vapi/replay-request.js";
 
 // pnpm replay <fixture.json | fixture name> [--call-id <id>] [--email <owner>] [--url <api base>]
@@ -56,18 +57,9 @@ function resolveFixture(arg: string): string {
 async function loadConnection(prisma: PrismaClient, email: string, encKey: Buffer) {
   const user = await prisma.user.findUnique({ where: { email }, select: { restaurantId: true } });
   if (!user) throw new Error(`No user ${email}. Run pnpm db:seed first.`);
-  const { restaurantId } = user;
-
-  const existing = await prisma.providerConnection.findUnique({ where: { restaurantId } });
-  if (existing) {
-    return { id: existing.id, authMode: existing.authMode, secret: decryptSecret(existing.secretEncrypted, encKey) };
-  }
-  const secret = generateSecret();
-  const created = await prisma.providerConnection.create({
-    data: { restaurantId, secretEncrypted: encryptSecret(secret, encKey) },
-  });
-  console.log(`Created a Vapi connection for ${email} (${created.id}).`);
-  return { id: created.id, authMode: created.authMode, secret };
+  const connection = await ensureVapiConnection(prisma, user.restaurantId, encKey);
+  if (connection.created) console.log(`Created a Vapi connection for ${email} (${connection.id}).`);
+  return connection;
 }
 
 main().catch((err: unknown) => {

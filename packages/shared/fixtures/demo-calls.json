@@ -1,0 +1,191 @@
+{
+  "_note": "Demo mode scenarios on the Dhaka Burger House menu. Each one becomes real Vapi-shaped traffic: status updates, every submit_order tool call in order, then an end-of-call report with requested/confirmed orders. confirmedTotal is in major units, as the agent says it. Hand-written, not captured payloads.",
+  "scenarios": [
+    {
+      "id": "clean-english",
+      "name": "Clean English order",
+      "language": "en",
+      "transcript": "User: Two chicken burgers with extra cheese, large fries and a regular Coke.\nAI: Two chicken burgers with extra cheese, one large French fries and one regular Coke. That's 710 taka. Shall I place it?\nUser: Yes please.",
+      "summary": "Customer ordered two cheesy chicken burgers, large fries and a Coke.",
+      "requested": [
+        { "name": "chicken burger", "quantity": 2, "modifiers": ["extra cheese"] },
+        { "name": "fries", "quantity": 1, "modifiers": ["large"] },
+        { "name": "coke", "quantity": 1, "modifiers": ["regular"] }
+      ],
+      "confirmed": [
+        { "name": "chicken burger", "quantity": 2, "modifiers": ["extra cheese"] },
+        { "name": "french fries", "quantity": 1, "modifiers": ["large"] },
+        { "name": "coke", "quantity": 1, "modifiers": ["regular"] }
+      ],
+      "confirmedTotal": 710,
+      "toolCalls": [
+        [
+          { "name": "Chicken Burger", "quantity": 2, "modifiers": ["Extra Cheese"] },
+          { "name": "French Fries", "quantity": 1, "modifiers": ["Large"] },
+          { "name": "Coke", "quantity": 1, "modifiers": ["Regular"] }
+        ]
+      ]
+    },
+    {
+      "id": "clean-banglish",
+      "name": "Clean Banglish order",
+      "language": "bn",
+      "transcript": "User: 2 ta murgir burger ar ekta coke dien.\nAI: Duita chicken burger ar ekta regular Coke, total 480 taka. Thik ache?\nUser: Ji.",
+      "summary": "Customer ordered two chicken burgers and a Coke in Banglish.",
+      "requested": [
+        { "name": "murgir burger", "quantity": 2, "modifiers": [] },
+        { "name": "coke", "quantity": 1, "modifiers": ["regular"] }
+      ],
+      "confirmed": [
+        { "name": "murgir burger", "quantity": 2, "modifiers": [] },
+        { "name": "coke", "quantity": 1, "modifiers": ["regular"] }
+      ],
+      "confirmedTotal": 480,
+      "toolCalls": [
+        [
+          { "name": "Chicken Burger", "quantity": 2, "modifiers": [] },
+          { "name": "Coke", "quantity": 1, "modifiers": ["Regular"] }
+        ]
+      ]
+    },
+    {
+      "id": "clean-bangla",
+      "name": "Clean Bangla-script order",
+      "language": "bn",
+      "transcript": "User: একটা চিকেন বার্গার এক্সট্রা চিজ দিয়ে আর একটা কোক।\nAI: একটা চিকেন বার্গার এক্সট্রা চিজ আর একটা রেগুলার কোক, মোট ৩০০ টাকা। ঠিক আছে?\nUser: হ্যাঁ।",
+      "summary": "Customer ordered a chicken burger with extra cheese and a Coke in Bangla.",
+      "requested": [
+        { "name": "চিকেন বার্গার", "quantity": 1, "modifiers": ["extra cheese"] },
+        { "name": "কোক", "quantity": 1, "modifiers": ["regular"] }
+      ],
+      "confirmed": [
+        { "name": "চিকেন বার্গার", "quantity": 1, "modifiers": ["extra cheese"] },
+        { "name": "কোক", "quantity": 1, "modifiers": ["regular"] }
+      ],
+      "confirmedTotal": 300,
+      "toolCalls": [
+        [
+          { "name": "Chicken Burger", "quantity": 1, "modifiers": ["Extra Cheese"] },
+          { "name": "Coke", "quantity": 1, "modifiers": ["Regular"] }
+        ]
+      ]
+    },
+    {
+      "id": "quantity-changed",
+      "name": "Kitchen got fewer burgers than confirmed",
+      "language": "en",
+      "transcript": "User: Three beef burgers please.\nAI: Three beef burgers, 840 taka. Placing it now.\nUser: Great.",
+      "summary": "Customer ordered three beef burgers; the ticket had two.",
+      "requested": [{ "name": "beef burger", "quantity": 3, "modifiers": [] }],
+      "confirmed": [{ "name": "beef burger", "quantity": 3, "modifiers": [] }],
+      "confirmedTotal": 840,
+      "toolCalls": [[{ "name": "Beef Burger", "quantity": 2, "modifiers": [] }]]
+    },
+    {
+      "id": "wrong-read-back",
+      "name": "Agent read back the wrong burger",
+      "language": "en",
+      "transcript": "User: Two beef burgers.\nAI: Two cheese burgers, 520 taka?\nUser: Uh, okay.",
+      "summary": "Customer asked for beef burgers; the agent confirmed cheese burgers.",
+      "requested": [{ "name": "beef burger", "quantity": 2, "modifiers": [] }],
+      "confirmed": [{ "name": "cheese burger", "quantity": 2, "modifiers": [] }],
+      "confirmedTotal": 520,
+      "toolCalls": [[{ "name": "Cheese Burger", "quantity": 2, "modifiers": [] }]]
+    },
+    {
+      "id": "forgot-to-submit",
+      "name": "Order confirmed but never sent",
+      "language": "bn",
+      "transcript": "User: Ekta jhal chicken burger.\nAI: Ekta spicy chicken burger, 250 taka. Dhonnobad!\nUser: Thank you.",
+      "summary": "Customer ordered a spicy chicken burger; no ticket was created.",
+      "requested": [{ "name": "jhal chicken burger", "quantity": 1, "modifiers": [] }],
+      "confirmed": [{ "name": "spicy chicken burger", "quantity": 1, "modifiers": [] }],
+      "confirmedTotal": 250,
+      "toolCalls": []
+    },
+    {
+      "id": "declined-pizza",
+      "name": "Agent correctly declined pizza",
+      "language": "en",
+      "transcript": "User: A pizza and a beef burger.\nAI: Sorry, we don't have pizza. One beef burger, 280 taka?\nUser: Fine.",
+      "summary": "Customer asked for pizza, which is not on the menu, and a beef burger.",
+      "requested": [
+        { "name": "pizza", "quantity": 1, "modifiers": [] },
+        { "name": "beef burger", "quantity": 1, "modifiers": [] }
+      ],
+      "confirmed": [{ "name": "beef burger", "quantity": 1, "modifiers": [] }],
+      "confirmedTotal": 280,
+      "toolCalls": [[{ "name": "Beef Burger", "quantity": 1, "modifiers": [] }]]
+    },
+    {
+      "id": "wrong-total",
+      "name": "Agent said the wrong total",
+      "language": "en",
+      "transcript": "User: Double beef burger and masala fries.\nAI: One double beef burger and regular masala fries, 450 taka.\nUser: Okay.",
+      "summary": "The agent quoted 450 taka; the order costs 500.",
+      "requested": [
+        { "name": "double beef burger", "quantity": 1, "modifiers": [] },
+        { "name": "masala fries", "quantity": 1, "modifiers": ["regular"] }
+      ],
+      "confirmed": [
+        { "name": "double beef burger", "quantity": 1, "modifiers": [] },
+        { "name": "masala fries", "quantity": 1, "modifiers": ["regular"] }
+      ],
+      "confirmedTotal": 450,
+      "toolCalls": [
+        [
+          { "name": "Double Beef Burger", "quantity": 1, "modifiers": [] },
+          { "name": "Masala Fries", "quantity": 1, "modifiers": ["Regular"] }
+        ]
+      ]
+    },
+    {
+      "id": "fixed-during-call",
+      "name": "Tool caught a mistake during the call",
+      "language": "en",
+      "transcript": "User: A pizza and a Coke.\nAI: Sorry, pizza isn't on our menu. And what size Coke?\nUser: Then a beef burger, regular Coke.\nAI: One beef burger and a regular Coke, 320 taka. Placing it.",
+      "summary": "The first submission was refused (pizza, Coke without size); the agent fixed it and resubmitted.",
+      "requested": [
+        { "name": "beef burger", "quantity": 1, "modifiers": [] },
+        { "name": "coke", "quantity": 1, "modifiers": ["regular"] }
+      ],
+      "confirmed": [
+        { "name": "beef burger", "quantity": 1, "modifiers": [] },
+        { "name": "coke", "quantity": 1, "modifiers": ["regular"] }
+      ],
+      "confirmedTotal": 320,
+      "toolCalls": [
+        [
+          { "name": "pizza", "quantity": 1, "modifiers": [] },
+          { "name": "coke", "quantity": 1, "modifiers": [] }
+        ],
+        [
+          { "name": "Beef Burger", "quantity": 1, "modifiers": [] },
+          { "name": "Coke", "quantity": 1, "modifiers": ["Regular"] }
+        ]
+      ]
+    },
+    {
+      "id": "unsure-match",
+      "name": "Transcription typo needs a look",
+      "language": "en",
+      "transcript": "User: One chikn brgr.\nAI: One chicken burger, 220 taka?\nUser: Yes.",
+      "summary": "The transcript spelled the item badly; it was matched with low confidence.",
+      "requested": [{ "name": "chikn brgr", "quantity": 1, "modifiers": [] }],
+      "confirmed": [{ "name": "chicken burger", "quantity": 1, "modifiers": [] }],
+      "confirmedTotal": 220,
+      "toolCalls": [[{ "name": "Chicken Burger", "quantity": 1, "modifiers": [] }]]
+    },
+    {
+      "id": "no-read-back",
+      "name": "Sent without reading the order back",
+      "language": "bn",
+      "transcript": "User: Duita boro pani.\nAI: Ok, order dilam.",
+      "summary": "Customer ordered two large waters; the agent never read the order back.",
+      "requested": [{ "name": "pani", "quantity": 2, "modifiers": ["large"] }],
+      "confirmed": null,
+      "confirmedTotal": null,
+      "toolCalls": [[{ "name": "Water", "quantity": 2, "modifiers": ["Large"] }]]
+    }
+  ]
+}

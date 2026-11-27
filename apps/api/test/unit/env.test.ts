@@ -39,6 +39,13 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...VALID, SECRET_ENC_KEY: "z".repeat(64) })).toThrow(/64 hex/);
   });
 
+  it("reads DEMO_MODE as a boolean that is off unless exactly \"true\"", () => {
+    expect(parseEnv(VALID).DEMO_MODE).toBe(false);
+    expect(parseEnv({ ...VALID, DEMO_MODE: "true" }).DEMO_MODE).toBe(true);
+    expect(parseEnv({ ...VALID, DEMO_MODE: "" }).DEMO_MODE).toBe(false);
+    expect(() => parseEnv({ ...VALID, DEMO_MODE: "yes" })).toThrow(/DEMO_MODE/);
+  });
+
   it("treats an empty PUBLIC_API_URL as not set", () => {
     expect(parseEnv({ ...VALID, PUBLIC_API_URL: "" }).PUBLIC_API_URL).toBeUndefined();
   });
