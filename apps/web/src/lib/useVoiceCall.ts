@@ -1,0 +1,81 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+// A browser voice call to the restaurant's Vapi assistant. The SDK (with its WebRTC library) is
+// loaded only when a call starts, so it does not weigh on every page load.
+
+export type CallState = "idle" | "connecting" | "live" | "ended" | "error";
+
+// The part of the Vapi web SDK we use. Tests pass a fake.
+export type VoiceClient = {
+  on(event: "call-start" | "call-end", listener: () => void): unknown;
+  on(event: "volume-level", listener: (volume: number) => void): unknown;
+  on(event: "error", listener: (error: unknown) => void): unknown;
+  start(assistantId: string): Promise<unknown>;
+  stop(): Promise<void>;
+  removeAllListeners(): unknown;
+};
+export type CreateVoiceClient = (publicKey: string) => Promise<VoiceClient>;
+
+const createVapiClient: CreateVoiceClient = async (publicKey) => {
+  const { default: Vapi } = await import("@vapi-ai/web");
+  return new Vapi(publicKey) as unknown as VoiceClient;
+};
+
+type Config = { publicKey: string; assistantId: string };
+
+export function useVoiceCall({ publicKey, assistantId }: Config, createClient: CreateVoiceClient = createVapiClient) {
+  const [state, setState] = useState<CallState>("idle");
+  const [volume, setVolume] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const client = useRef<VoiceClient | null>(null);
+
+  const start = useCallback(async () => {
+    setState("connecting");
+    setError(null);
+    try {
+      const vapi = client.current ?? (await createClient(publicKey));
+      client.current = vapi;
+      vapi.removeAllListeners();
+      vapi.on("call-start", () => setState("live"));
+      vapi.on("call-end", () => {
+        setState("ended");
+        setVolume(0);
+      });
+      vapi.on("volume-level", setVolume);
+      vapi.on("error", (err) => fail(err));
+      await vapi.start(assistantId);
+    } catch (err) {
+      fail(err);
+    }
+
+    function fail(err: unknown) {
+      setState("error");
+      setVolume(0);
+      setError(errorText(err));
+    }
+  }, [assistantId, createClient, publicKey]);
+
+  const stop = useCallback(async () => {
+    await client.current?.stop();
+  }, []);
+
+  // Leaving the dashboard ends a running call: an open call keeps costing credit.
+  useEffect(
+    () => () => {
+      void client.current?.stop();
+      client.current?.removeAllListeners();
+    },
+    [],
+  );
+
+  return { state, volume, error, start, stop };
+}
+
+function errorText(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  if (typeof err === "object" && err !== null) {
+    const message = (err as { errorMsg?: unknown; message?: unknown }).errorMsg ?? (err as { message?: unknown }).message;
+    if (typeof message === "string") return message;
+  }
+  return "The call failed. Check the microphone permission and try again.";
+}

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { NavLink, useNavigate } from "react-router";
 import { useLogout } from "@/api/auth";
 import { SimulateCall } from "@/components/SimulateCall";
+import { TestCall } from "@/components/TestCall";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -52,6 +53,7 @@ export function AppLayout({ me, children }: AppLayoutProps) {
           ))}
         </nav>
 
+        <TestCall />
         <SimulateCall />
 
         <div className="flex items-center gap-2 md:mt-auto md:grid md:border-t md:pt-4">
