@@ -19,7 +19,8 @@ describe("protected routes", () => {
   it("shows the dashboard shell with the restaurant and user when logged in", async () => {
     mockApi({ "GET /api/me": () => Response.json(DEMO_ME) });
     renderApp("/");
-    expect(await screen.findByRole("heading", { name: "Dhaka Burger House" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Findings" })).toBeTruthy();
+    expect(screen.getByText("Dhaka Burger House")).toBeTruthy();
     expect(screen.getByText("demo@readback.local")).toBeTruthy();
     expect(screen.getByRole("navigation", { name: "Main" })).toBeTruthy();
   });
@@ -36,7 +37,7 @@ describe("API unreachable", () => {
 
     apiUp = true;
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
-    expect(await screen.findByRole("heading", { name: "Dhaka Burger House" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Findings" })).toBeTruthy();
   });
 });
 
@@ -66,7 +67,7 @@ describe("login page", () => {
     await userEvent.type(screen.getByLabelText("Password"), "correct horse battery");
     await userEvent.click(screen.getByRole("button", { name: "Log in" }));
 
-    expect(await screen.findByRole("heading", { name: "Dhaka Burger House" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Findings" })).toBeTruthy();
     await waitFor(() => expect(router.state.location.pathname).toBe("/"));
     const loginCall = fetchMock.mock.calls.find(([url]) => url === "/api/auth/login");
     expect(JSON.parse(String(loginCall?.[1]?.body))).toEqual({

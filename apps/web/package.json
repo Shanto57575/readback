@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@readback/shared": "workspace:*",
+    "@readback/verifier": "workspace:*",
     "@tanstack/react-query": "5.108.4",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
