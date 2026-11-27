@@ -1,0 +1,28 @@
+// A mock kitchen ticket created by the submit_order tool during a call.
+
+enum TicketStatus {
+  new
+  preparing
+  ready
+  done
+}
+
+model KitchenTicket {
+  id             String       @id @default(uuid(7))
+  restaurantId   String
+  callId         String?
+  providerCallId String // kept because the ticket can exist before the Call row is linked
+  items          Json // ResolvedLine[]
+  total          Int // minor units
+  status         TicketStatus @default(new)
+  idempotencyKey String // `${providerCallId}:${toolCallId}`: a repeated tool call makes no second ticket
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  call       Call?      @relation(fields: [callId], references: [id], onDelete: SetNull)
+
+  @@unique([restaurantId, idempotencyKey])
+  @@index([restaurantId, id])
+  @@index([callId])
+}
