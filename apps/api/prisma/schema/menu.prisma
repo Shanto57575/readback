@@ -1,4 +1,5 @@
 // The menu is the source of truth the verifier checks orders against.
+// `position` is the display order inside the parent (file order for imported menus).
 // All prices are integers in minor units (e.g. 4000 = 40.00 BDT).
 
 model MenuItem {
@@ -8,6 +9,7 @@ model MenuItem {
   category     String
   basePrice    Int
   available    Boolean  @default(true)
+  position     Int      @default(0)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -43,6 +45,7 @@ model ModifierGroup {
   required   Boolean @default(false)
   minSelect  Int     @default(0)
   maxSelect  Int     @default(1)
+  position   Int     @default(0)
 
   menuItem  MenuItem   @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
   modifiers Modifier[]
@@ -56,6 +59,7 @@ model Modifier {
   name       String
   priceDelta Int     @default(0)
   available  Boolean @default(true)
+  position   Int     @default(0)
 
   group ModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
 

@@ -23,6 +23,17 @@ describe("buildMenuRows", () => {
     expect(rows.modifiers[0]).toMatchObject({ groupId: rows.groups[0]?.id, name: "Large" });
   });
 
+  it("numbers items, groups and modifiers in file order", () => {
+    const sizes = { name: "Size", modifiers: [{ name: "Regular" }, { name: "Large" }] };
+    const rows = build(
+      { ...coke, modifierGroups: [sizes] },
+      { ...coke, name: "Sprite", aliases: [] },
+    );
+    expect(rows.items.map((item) => item.position)).toEqual([0, 1]);
+    expect(rows.groups.map((group) => group.position)).toEqual([0]);
+    expect(rows.modifiers.map((modifier) => modifier.position)).toEqual([0, 1]);
+  });
+
   it("rejects two aliases that normalize to the same text", () => {
     const pepsi = { ...coke, name: "Pepsi", aliases: ["Coca-Cola"] };
     expect(() => build(coke, pepsi)).toThrow(
