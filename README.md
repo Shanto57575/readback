@@ -86,6 +86,7 @@ your `SEED_DEMO_PASSWORD`.
 | `pnpm db:migrate` | `prisma migrate deploy` on the dev branch |
 | `pnpm db:seed` | `prisma db seed` (safe to run again) |
 | `pnpm replay <fixture>` | POST a Vapi fixture to the local API with valid auth (see below) |
+| `pnpm vapi:setup [--transcriber en|T1|T2]` | Create or update the live Vapi assistant from the menu (see below) |
 | `pnpm --filter @readback/api db:migrate:dev` | create a new migration after changing the schema |
 
 ## The dashboard
@@ -115,6 +116,15 @@ pnpm replay tool-calls-invalid                   # the agent gets a correction, 
 
 Options: `--call-id` replays a fixture as another call, `--email` picks another owner, `--url`
 another API base. A fixture can also be given as a path.
+
+### Live Vapi calls
+
+1. Put `VAPI_PRIVATE_KEY` in `apps/api/.env` and `VITE_VAPI_PUBLIC_KEY` in `apps/web/.env`.
+2. Open a tunnel to the API: `cloudflared tunnel --url http://localhost:4000`, and put the
+   `https://….trycloudflare.com` address in `PUBLIC_API_URL`. The address changes on every run.
+3. `pnpm vapi:setup` creates the assistant (prompt with the menu, `submit_order` tool, webhook,
+   order extraction, 90 s call cap) and prints `VITE_VAPI_ASSISTANT_ID` for `apps/web/.env`.
+   Run it again after the tunnel address, the menu or the transcriber (`--transcriber T1`) changes.
 
 ### About the tests
 

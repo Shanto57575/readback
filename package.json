@@ -14,7 +14,8 @@
     "test": "pnpm -r --workspace-concurrency=1 test",
     "db:migrate": "pnpm --filter @readback/api db:migrate",
     "db:seed": "pnpm --filter @readback/api db:seed",
-    "replay": "pnpm --filter @readback/api replay"
+    "replay": "pnpm --filter @readback/api replay",
+    "vapi:setup": "pnpm --filter @readback/api vapi:setup"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

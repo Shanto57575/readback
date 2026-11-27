@@ -11,7 +11,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "db:seed": "prisma db seed",
-    "replay": "tsx scripts/replay.ts"
+    "replay": "tsx scripts/replay.ts",
+    "vapi:setup": "tsx scripts/vapi-setup.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",

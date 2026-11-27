@@ -43,7 +43,9 @@ export function buildSnapshots(
 function parseOrder(value: unknown, field: string, event: NormalizedCall, logger: Logger) {
   if (value === undefined || value === null) return null;
   const parsed = extractedOrderSchema.safeParse(value);
-  if (parsed.success) return parsed.data;
+  // Vapi's structured-data schema cannot express null, so the extraction prompt asks for an empty
+  // list when there was no order (or no read-back). An order with no lines counts as missing.
+  if (parsed.success) return parsed.data.lines.length > 0 ? parsed.data : null;
   logger.warn({ providerCallId: event.providerCallId, field }, "ignoring malformed extracted order");
   return null;
 }
