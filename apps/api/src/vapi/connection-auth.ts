@@ -5,7 +5,7 @@ import type { PrismaClient } from "../db.js";
 import { HttpError } from "../errors.js";
 import { vapiAdapter } from "./adapter.js";
 
-export type AuthenticatedConnection = { id: string; restaurantId: string };
+export type AuthenticatedConnection = { id: string; restaurantId: string; currency: string };
 
 // Shared by the webhook and the tool route: find the connection named in the URL and check
 // the request was signed with its secret. Unknown connection: 404. Bad auth: 401.
@@ -18,7 +18,14 @@ export async function authenticateVapiRequest(
 ): Promise<AuthenticatedConnection> {
   const connection = await prisma.providerConnection.findUnique({
     where: { id: String(req.params.connectionId) },
-    select: { id: true, restaurantId: true, authMode: true, secretEncrypted: true },
+    // The currency comes along so the tool route needs no extra round trip.
+    select: {
+      id: true,
+      restaurantId: true,
+      authMode: true,
+      secretEncrypted: true,
+      restaurant: { select: { currency: true } },
+    },
   });
   if (!connection) throw new HttpError(404, "NOT_FOUND", "Unknown connection");
 
@@ -31,7 +38,7 @@ export async function authenticateVapiRequest(
     throw new HttpError(401, "UNAUTHENTICATED", "Invalid credentials");
   }
   if (result.hmacFormat) logger.info({ hmacFormat: result.hmacFormat }, "HMAC format matched");
-  return { id: connection.id, restaurantId: connection.restaurantId };
+  return { id: connection.id, restaurantId: connection.restaurantId, currency: connection.restaurant.currency };
 }
 
 // The raw body as JSON, or a 400.

@@ -21,6 +21,7 @@ export async function processEvent(prisma: PrismaClient, logger: Logger, eventId
   });
   if (!event || event.processedAt) return;
 
+  const started = performance.now();
   try {
     const normalized = vapiAdapter.normalize(event.payload);
     const { restaurantId, restaurant } = event.connection;
@@ -29,6 +30,9 @@ export async function processEvent(prisma: PrismaClient, logger: Logger, eventId
       where: { id: eventId },
       data: { processedAt: new Date(), error: null, attempts: { increment: 1 } },
     });
+    // Compare with the webhook's responseTime in the request log: the 200 went out first.
+    const processingMs = Math.round(performance.now() - started);
+    logger.info({ eventId, type: event.type, processingMs }, "webhook event processed");
   } catch (err) {
     const error = (err instanceof Error ? err.message : String(err)).slice(0, 1000);
     await prisma.webhookEvent.update({ where: { id: eventId }, data: { error, attempts: { increment: 1 } } });
