@@ -125,6 +125,8 @@ another API base. A fixture can also be given as a path.
 3. `pnpm vapi:setup` creates the assistant (prompt with the menu, `submit_order` tool, webhook,
    order extraction, 90 s call cap) and prints `VITE_VAPI_ASSISTANT_ID` for `apps/web/.env`.
    Run it again after the tunnel address, the menu or the transcriber (`--transcriber T1`) changes.
+4. Optional, dev only: `VAPI_CAPTURE_DIR=".captures"` saves every real Vapi request body to
+   `apps/api/.captures/` (git-ignored; it holds transcripts) for turning into test fixtures.
 
 ### About the tests
 

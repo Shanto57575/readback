@@ -5,20 +5,22 @@ import { HttpError } from "../errors.js";
 import { Prisma } from "../generated/prisma/client.js";
 import type { EventProcessor } from "../processing/event-processor.js";
 import { vapiAdapter } from "./adapter.js";
+import { capturePayload } from "./capture.js";
 import { authenticateVapiRequest, parseJsonBody } from "./connection-auth.js";
 
-type Deps = { prisma: PrismaClient; logger: Logger; secretEncKey: Buffer; processor: EventProcessor };
+type Deps = { prisma: PrismaClient; logger: Logger; secretEncKey: Buffer; processor: EventProcessor; captureDir?: string };
 
 // Vapi server messages (architecture doc, section 6):
 // verify -> store the raw event -> answer 200 -> process after the response.
 // A duplicate (same connection + dedup key) is acknowledged with 200 and not stored again.
-export function createWebhookRouter({ prisma, logger, secretEncKey, processor }: Deps): Router {
+export function createWebhookRouter({ prisma, logger, secretEncKey, processor, captureDir }: Deps): Router {
   const router = Router();
   // The raw bytes are needed to check an HMAC signature, so JSON parsing happens here.
   const rawJson = express.raw({ type: () => true, limit: "5mb" });
 
   router.post("/api/webhooks/vapi/:connectionId", rawJson, async (req, res) => {
     const connection = await authenticateVapiRequest(prisma, secretEncKey, logger, req);
+    await capturePayload(captureDir, "webhook", req, logger);
     const payload = parseJsonBody(req);
     const envelope = vapiAdapter.envelope(payload);
     const dedupKey = vapiAdapter.dedupKey(payload);

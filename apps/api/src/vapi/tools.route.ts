@@ -3,20 +3,22 @@ import type { Logger } from "pino";
 import type { PrismaClient } from "../db.js";
 import { HttpError } from "../errors.js";
 import { submitOrder, type ToolResult } from "../tools/submit-order.js";
+import { capturePayload } from "./capture.js";
 import { authenticateVapiRequest, parseJsonBody } from "./connection-auth.js";
 import { toolCallsSchema } from "./payload.schema.js";
 
-type Deps = { prisma: PrismaClient; logger: Logger; secretEncKey: Buffer };
+type Deps = { prisma: PrismaClient; logger: Logger; secretEncKey: Buffer; captureDir?: string };
 
 // Vapi tool calls during a live call. The answer is always HTTP 200 with
 // { results: [{ toolCallId, result }] } (or `error` instead of `result`): Vapi ignores any
 // other status. Only auth failures and unreadable bodies get a 4xx.
-export function createToolsRouter({ prisma, logger, secretEncKey }: Deps): Router {
+export function createToolsRouter({ prisma, logger, secretEncKey, captureDir }: Deps): Router {
   const router = Router();
   const rawJson = express.raw({ type: () => true, limit: "1mb" });
 
   router.post("/api/vapi/:connectionId/tools", rawJson, async (req, res) => {
     const connection = await authenticateVapiRequest(prisma, secretEncKey, logger, req);
+    await capturePayload(captureDir, "tool-calls", req, logger);
     const parsed = toolCallsSchema.safeParse(parseJsonBody(req));
     if (!parsed.success) throw new HttpError(400, "BAD_PAYLOAD", "Expected a tool-calls message");
 
