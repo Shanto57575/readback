@@ -1,8 +1,13 @@
 import { Navigate, type RouteObject } from "react-router";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import { DashboardPage } from "@/pages/DashboardPage";
+import { CallDetailPage } from "@/pages/CallDetailPage";
+import { CallsPage } from "@/pages/CallsPage";
+import { FindingsPage } from "@/pages/FindingsPage";
 import { LoginPage } from "@/pages/LoginPage";
+import { MenuPage } from "@/pages/MenuPage";
 import { RegisterPage } from "@/pages/RegisterPage";
+import { StatsPage } from "@/pages/StatsPage";
+import { TicketsPage } from "@/pages/TicketsPage";
 
 // Shared by the real browser router (main.tsx) and the memory router in tests.
 export const routes: RouteObject[] = [
@@ -10,7 +15,15 @@ export const routes: RouteObject[] = [
   { path: "/register", element: <RegisterPage /> },
   {
     element: <ProtectedRoute />,
-    children: [{ index: true, element: <DashboardPage /> }],
+    children: [
+      // The findings queue is the home page: lead with problems, not calls.
+      { index: true, element: <FindingsPage /> },
+      { path: "calls", element: <CallsPage /> },
+      { path: "calls/:id", element: <CallDetailPage /> },
+      { path: "tickets", element: <TicketsPage /> },
+      { path: "menu", element: <MenuPage /> },
+      { path: "stats", element: <StatsPage /> },
+    ],
   },
   // Unknown URLs go home; ProtectedRoute then sends logged-out visitors to /login.
   { path: "*", element: <Navigate to="/" replace /> },

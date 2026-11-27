@@ -5,11 +5,18 @@ import { useLogout } from "@/api/auth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// Sections that arrive in phase 3. Shown so the shell has its final shape.
-const UPCOMING_SECTIONS = ["Calls", "Findings", "Menu", "Stats"];
+// Findings come first: the dashboard leads with problems, not with calls.
+const NAV_ITEMS = [
+  { to: "/", label: "Findings", end: true },
+  { to: "/calls", label: "Calls", end: false },
+  { to: "/tickets", label: "Kitchen", end: false },
+  { to: "/menu", label: "Menu", end: false },
+  { to: "/stats", label: "Stats", end: false },
+];
 
 type AppLayoutProps = { me: MeResponse; children: ReactNode };
 
+// A sidebar on wide screens; on phones it becomes a bar on top with scrollable links.
 export function AppLayout({ me, children }: AppLayoutProps) {
   const logout = useLogout();
   const navigate = useNavigate();
@@ -19,34 +26,32 @@ export function AppLayout({ me, children }: AppLayoutProps) {
   }
 
   return (
-    <div className="flex min-h-svh">
-      <aside className="flex w-60 shrink-0 flex-col border-r bg-sidebar p-4 text-sidebar-foreground">
-        <p className="px-2 text-lg font-semibold tracking-tight">Readback</p>
-        <p className="mb-6 px-2 text-sm text-muted-foreground">{me.restaurant.name}</p>
+    <div className="flex min-h-svh flex-col md:flex-row">
+      <aside className="flex shrink-0 flex-col gap-3 border-b bg-sidebar p-4 text-sidebar-foreground md:w-56 md:border-r md:border-b-0">
+        <div>
+          <p className="px-2 text-lg font-semibold tracking-tight">Readback</p>
+          <p className="px-2 text-sm text-muted-foreground">{me.restaurant.name}</p>
+        </div>
 
-        <nav aria-label="Main" className="grid gap-1 text-sm">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              cn("rounded-md px-2 py-1.5", isActive ? "bg-sidebar-accent font-medium" : "hover:bg-sidebar-accent")
-            }
-          >
-            Dashboard
-          </NavLink>
-          {UPCOMING_SECTIONS.map((section) => (
-            <span
-              key={section}
-              aria-disabled="true"
-              className="flex items-center justify-between rounded-md px-2 py-1.5 text-muted-foreground"
+        <nav aria-label="Main" className="flex gap-1 overflow-x-auto text-sm md:grid">
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) =>
+                cn(
+                  "rounded-md px-2 py-1.5 whitespace-nowrap",
+                  isActive ? "bg-sidebar-accent font-medium" : "hover:bg-sidebar-accent",
+                )
+              }
             >
-              {section}
-              <span className="text-xs">phase 3</span>
-            </span>
+              {item.label}
+            </NavLink>
           ))}
         </nav>
 
-        <div className="mt-auto grid gap-2 border-t pt-4">
+        <div className="flex items-center gap-2 md:mt-auto md:grid md:border-t md:pt-4">
           <p className="truncate px-2 text-sm" title={me.user.email}>
             {me.user.email}
           </p>
@@ -56,7 +61,7 @@ export function AppLayout({ me, children }: AppLayoutProps) {
         </div>
       </aside>
 
-      <main className="flex-1 p-8">{children}</main>
+      <main className="min-w-0 flex-1 p-4 md:p-8">{children}</main>
     </div>
   );
 }

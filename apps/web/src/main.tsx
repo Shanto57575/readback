@@ -6,7 +6,8 @@ import { routes } from "@/routes";
 import "./index.css";
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } },
+  // Server state lives in this cache; it refreshes when the window regains focus.
+  defaultOptions: { queries: { staleTime: 15_000, refetchOnWindowFocus: true } },
 });
 const router = createBrowserRouter(routes);
 
