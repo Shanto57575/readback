@@ -1,4 +1,4 @@
-import type { CallSummary, FindingResponse, SnapshotResponse, TicketResponse } from "@readback/shared";
+import type { CallDetail, FindingResponse, SnapshotResponse, TicketResponse } from "@readback/shared";
 import { parseTicketLines } from "../tickets/ticket-lines.js";
 import { iso } from "./pagination.js";
 
@@ -14,10 +14,14 @@ type CallRow = {
   durationSec: number | null;
   costMicros: number | null;
   detectedLanguage: string | null;
+  transcriberConfig: string | null;
+  recordingUrl: string | null;
   createdAt: Date;
 };
 
-export function toCallBase(call: CallRow): Omit<CallSummary, "openFindings"> {
+type CallBase = Omit<CallDetail, "transcriptOriginal" | "summaryEn" | "snapshots" | "findings" | "tickets">;
+
+export function toCallBase(call: CallRow): CallBase {
   return {
     id: call.id,
     providerCallId: call.providerCallId,
@@ -28,15 +32,23 @@ export function toCallBase(call: CallRow): Omit<CallSummary, "openFindings"> {
     durationSec: call.durationSec,
     costMicros: call.costMicros,
     detectedLanguage: call.detectedLanguage,
+    transcriberConfig: call.transcriberConfig,
+    recordingUrl: call.recordingUrl,
     createdAt: call.createdAt.toISOString(),
   };
 }
 
-type FindingRow = Omit<FindingResponse, "reviewedAt" | "createdAt" | "evidence"> & {
+type FindingRow = Omit<FindingResponse, "reviewedAt" | "createdAt" | "evidence" | "call"> & {
   evidence: unknown;
   reviewedAt: Date | null;
   createdAt: Date;
+  call: { id: string; providerCallId: string; startedAt: Date | null; createdAt: Date };
 };
+
+// Every finding query includes this, so a row can link to its call and show the call time.
+export const findingCallSelect = {
+  call: { select: { id: true, providerCallId: true, startedAt: true, createdAt: true } },
+} as const;
 
 export function toFinding(finding: FindingRow): FindingResponse {
   return {
@@ -49,6 +61,12 @@ export function toFinding(finding: FindingRow): FindingResponse {
     reviewStatus: finding.reviewStatus,
     reviewedAt: iso(finding.reviewedAt),
     createdAt: finding.createdAt.toISOString(),
+    call: {
+      id: finding.call.id,
+      providerCallId: finding.call.providerCallId,
+      startedAt: iso(finding.call.startedAt),
+      createdAt: finding.call.createdAt.toISOString(),
+    },
   };
 }
 

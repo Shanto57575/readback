@@ -14,6 +14,7 @@ model Call {
   transcriptOriginal String?
   summaryEn          String?
   transcriberConfig  String? // label used by the phase-4 experiment
+  recordingUrl       String? // artifact.recordingUrl (http/https only)
   raw                Json? // latest raw payload; null when the tool created the call first
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt

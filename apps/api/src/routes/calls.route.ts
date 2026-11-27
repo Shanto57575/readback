@@ -1,10 +1,20 @@
-import { pageQuerySchema, type CallDetail } from "@readback/shared";
+import { callsQuerySchema, type CallDetail, type CallSummary } from "@readback/shared";
 import { Router } from "express";
 import { getAuth } from "../auth/require-auth.js";
 import type { PrismaClient } from "../db.js";
 import { notFound } from "../menu/db-errors.js";
+import { createdAtRange } from "./date-range.js";
 import { afterCursor, newestFirst, toPage } from "./pagination.js";
-import { toCallBase, toFinding, toSnapshots, toTicket } from "./read-mappers.js";
+import { findingCallSelect, toCallBase, toFinding, toSnapshots, toTicket } from "./read-mappers.js";
+
+type Severity = "high" | "medium" | "low";
+
+function findingCountsOf(findings: { severity: Severity; reviewStatus: string }[]) {
+  const counts = { high: 0, medium: 0, low: 0 };
+  for (const finding of findings) counts[finding.severity] += 1;
+  const open = findings.filter((finding) => finding.reviewStatus === "open").length;
+  return { counts, open };
+}
 
 // Mounted at /api/calls behind requireAuth. Every query filters by the session's restaurantId.
 export function createCallsRouter(prisma: PrismaClient): Router {
@@ -12,15 +22,30 @@ export function createCallsRouter(prisma: PrismaClient): Router {
 
   router.get("/", async (req, res) => {
     const { restaurantId } = getAuth(req);
-    const { cursor, limit } = pageQuerySchema.parse(req.query);
+    const query = callsQuerySchema.parse(req.query);
+    const hasFindings = query.hasFindings === undefined ? {} : { findings: query.hasFindings ? { some: {} } : { none: {} } };
     const rows = await prisma.call.findMany({
-      where: { restaurantId, ...afterCursor(cursor) },
+      where: {
+        restaurantId,
+        ...hasFindings,
+        ...(query.language ? { detectedLanguage: query.language } : {}),
+        ...createdAtRange(query),
+        ...afterCursor(query.cursor),
+      },
       orderBy: newestFirst,
-      take: limit + 1,
+      take: query.limit + 1,
       omit: { raw: true, transcriptOriginal: true, summaryEn: true },
-      include: { _count: { select: { findings: { where: { reviewStatus: "open" } } } } },
+      include: {
+        findings: { select: { severity: true, reviewStatus: true } },
+        tickets: { select: { status: true }, orderBy: newestFirst, take: 1 },
+      },
     });
-    res.json(toPage(rows, limit, (call) => ({ ...toCallBase(call), openFindings: call._count.findings })));
+    res.json(
+      toPage(rows, query.limit, (call): CallSummary => {
+        const { counts, open } = findingCountsOf(call.findings);
+        return { ...toCallBase(call), openFindings: open, findingCounts: counts, ticketStatus: call.tickets[0]?.status ?? null };
+      }),
+    );
   });
 
   router.get("/:id", async (req, res) => {
@@ -31,7 +56,7 @@ export function createCallsRouter(prisma: PrismaClient): Router {
       include: {
         snapshots: true,
         // Postgres sorts an enum in declaration order: high, medium, low.
-        findings: { orderBy: [{ severity: "asc" }, { id: "asc" }] },
+        findings: { orderBy: [{ severity: "asc" }, { id: "asc" }], include: findingCallSelect },
         tickets: { orderBy: newestFirst },
       },
     });

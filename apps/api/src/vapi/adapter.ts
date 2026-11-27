@@ -75,10 +75,16 @@ function normalizeReport(message: EndOfCallReport, raw: unknown): NormalizedCall
     durationSec: startedAt && endedAt ? Math.round((endedAt.getTime() - startedAt.getTime()) / 1000) : undefined,
     costMicros: message.cost === undefined ? undefined : Math.round(message.cost * 1_000_000),
     transcript: message.artifact?.transcript,
+    recordingUrl: httpUrlOrUndefined(message.artifact?.recordingUrl),
     summary: message.analysis?.summary,
     ...structuredDataOf(message),
     raw,
   };
+}
+
+// The dashboard puts this in an <audio> tag, so only plain web URLs are kept.
+function httpUrlOrUndefined(value: string | undefined): string | undefined {
+  return value && /^https?:\/\/\S+$/i.test(value) ? value : undefined;
 }
 
 // Legacy analysis.structuredData wins when present; otherwise artifact.structuredOutputs is

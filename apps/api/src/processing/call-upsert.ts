@@ -49,6 +49,7 @@ function callFields(existing: ExistingCall, event: NormalizedCall) {
     durationSec: event.durationSec,
     costMicros: event.costMicros,
     transcriptOriginal: event.transcript,
+    recordingUrl: event.recordingUrl,
     summaryEn: event.summary,
     detectedLanguage: event.detectedLanguage,
     raw: isReport || fillGap ? (event.raw as Prisma.InputJsonValue) : undefined,

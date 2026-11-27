@@ -43,6 +43,7 @@ export const endOfCallReportSchema = z.looseObject({
     artifact: z
       .looseObject({
         transcript: z.string().optional(),
+        recordingUrl: z.string().optional(), // deprecated in favour of `recording` (shape unverified)
         structuredOutputs: structuredOutputs.optional(),
       })
       .optional(),

@@ -72,6 +72,16 @@ describe("normalize", () => {
     });
   });
 
+  it("keeps an http(s) recording URL and drops anything else", () => {
+    const report = (recordingUrl: string) => ({
+      message: { type: "end-of-call-report", call: { id: "c" }, artifact: { recordingUrl } },
+    });
+    expect(vapiAdapter.normalize(report("https://storage.vapi.ai/r.wav"))?.recordingUrl).toBe(
+      "https://storage.vapi.ai/r.wav",
+    );
+    expect(vapiAdapter.normalize(report("javascript:alert(1)"))?.recordingUrl).toBeUndefined();
+  });
+
   it("leaves out fields the report does not have", () => {
     const normalized = vapiAdapter.normalize({ message: { type: "end-of-call-report", call: { id: "c" } } });
     expect(normalized).toMatchObject({ providerCallId: "c", status: "ended" });
