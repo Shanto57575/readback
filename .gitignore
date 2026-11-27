@@ -18,3 +18,6 @@ Thumbs.db
 
 # generated Prisma client (recreated by `prisma generate` on install)
 apps/api/src/generated/
+
+# raw Vapi payloads saved by VAPI_CAPTURE_DIR (personal data: never commit)
+.captures/

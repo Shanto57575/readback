@@ -35,6 +35,7 @@ export type AppDeps = {
   processor: EventProcessor; // processes stored webhook events after the response
   demo?: { enabled: boolean; send: DemoSender }; // DEMO_MODE; off when missing
   voiceBudgetMicros?: number; // VOICE_DAILY_BUDGET_USD in USD millionths; 1 USD when missing
+  vapiCaptureDir?: string; // VAPI_CAPTURE_DIR (dev only): save real Vapi request bodies there
 };
 
 export function createApp(deps: AppDeps): Express {
@@ -53,8 +54,8 @@ export function createApp(deps: AppDeps): Express {
   app.use(originCheck(webOrigin));
 
   app.use(createHealthRouter(() => prisma.$queryRaw`SELECT 1`));
-  app.use(createWebhookRouter({ prisma, logger, secretEncKey, processor }));
-  app.use(createToolsRouter({ prisma, logger, secretEncKey }));
+  app.use(createWebhookRouter({ prisma, logger, secretEncKey, processor, captureDir: deps.vapiCaptureDir }));
+  app.use(createToolsRouter({ prisma, logger, secretEncKey, captureDir: deps.vapiCaptureDir }));
   const demo = deps.demo ?? { enabled: false, send: async () => 404 };
   app.use(createDemoRouter({ prisma, secretEncKey, processor, ...demo }));
   app.use(createAuthRouter({ prisma, isProduction }));
