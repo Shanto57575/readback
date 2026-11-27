@@ -15,6 +15,7 @@ import { createMeRouter } from "./routes/me.route.js";
 import { createMenuItemsRouter } from "./routes/menu-items.route.js";
 import { createMenuModifiersRouter } from "./routes/menu-modifiers.route.js";
 import { createRestaurantRouter } from "./routes/restaurant.route.js";
+import { createToolsRouter } from "./vapi/tools.route.js";
 import { createWebhookRouter } from "./vapi/webhook.route.js";
 
 export type AppDeps = {
@@ -45,6 +46,7 @@ export function createApp(deps: AppDeps): Express {
 
   app.use(createHealthRouter(() => prisma.$queryRaw`SELECT 1`));
   app.use(createWebhookRouter({ prisma, logger, secretEncKey, processor }));
+  app.use(createToolsRouter({ prisma, logger, secretEncKey }));
   app.use(createAuthRouter({ prisma, isProduction }));
   app.use(createMeRouter(prisma));
   app.use(createRestaurantRouter(prisma));

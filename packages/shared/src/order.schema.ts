@@ -18,3 +18,10 @@ export const extractedOrderSchema = z.object({
 
 export type ExtractedLineInput = z.input<typeof extractedLineSchema>;
 export type ExtractedOrderInput = z.input<typeof extractedOrderSchema>;
+
+// Arguments of the submit_order tool the voice agent calls before the order goes to the kitchen.
+export const submitOrderArgsSchema = extractedOrderSchema.extend({
+  customerName: z.string().trim().min(1).max(100).optional(),
+});
+
+export type SubmitOrderArgs = z.input<typeof submitOrderArgsSchema>;
