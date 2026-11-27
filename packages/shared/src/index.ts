@@ -3,3 +3,7 @@ export * from "./menu.schema.js";
 export * from "./menu-import.schema.js";
 export * from "./connection.schema.js";
 export * from "./order.schema.js";
+export * from "./pagination.schema.js";
+export * from "./call.schema.js";
+export * from "./finding.schema.js";
+export * from "./ticket.schema.js";

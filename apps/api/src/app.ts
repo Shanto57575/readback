@@ -9,12 +9,15 @@ import type { PrismaClient } from "./db.js";
 import { errorHandler, notFoundHandler } from "./errors.js";
 import type { EventProcessor } from "./processing/event-processor.js";
 import { createAuthRouter } from "./routes/auth.route.js";
+import { createCallsRouter } from "./routes/calls.route.js";
 import { createConnectionRouter } from "./routes/connection.route.js";
+import { createFindingsRouter } from "./routes/findings.route.js";
 import { createHealthRouter } from "./routes/health.route.js";
 import { createMeRouter } from "./routes/me.route.js";
 import { createMenuItemsRouter } from "./routes/menu-items.route.js";
 import { createMenuModifiersRouter } from "./routes/menu-modifiers.route.js";
 import { createRestaurantRouter } from "./routes/restaurant.route.js";
+import { createTicketsRouter } from "./routes/tickets.route.js";
 import { createToolsRouter } from "./vapi/tools.route.js";
 import { createWebhookRouter } from "./vapi/webhook.route.js";
 
@@ -50,6 +53,9 @@ export function createApp(deps: AppDeps): Express {
   app.use(createAuthRouter({ prisma, isProduction }));
   app.use(createMeRouter(prisma));
   app.use(createRestaurantRouter(prisma));
+  app.use("/api/calls", requireAuth(prisma), createCallsRouter(prisma));
+  app.use("/api/findings", requireAuth(prisma), createFindingsRouter(prisma));
+  app.use("/api/tickets", requireAuth(prisma), createTicketsRouter(prisma));
   app.use(
     "/api/connections",
     requireAuth(prisma),
