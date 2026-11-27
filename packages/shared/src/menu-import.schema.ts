@@ -1,11 +1,11 @@
 import { z } from "zod";
 import {
-  SELECT_RANGE_ERROR,
   basePriceSchema,
   groupFields,
   hasValidSelectRange,
   menuNameSchema,
   priceDeltaSchema,
+  selectRangeError,
 } from "./menu.schema.js";
 
 // The file format of POST /api/menu/import: a whole menu without ids.
@@ -25,7 +25,7 @@ const importGroupSchema = z
     maxSelect: groupFields.maxSelect.default(1),
     modifiers: z.array(importModifierSchema).min(1, "needs at least one modifier").max(50),
   })
-  .refine(hasValidSelectRange, SELECT_RANGE_ERROR);
+  .refine(hasValidSelectRange, selectRangeError());
 
 const importItemSchema = z.strictObject({
   name: menuNameSchema,

@@ -51,6 +51,16 @@ describe("group schemas", () => {
     });
   });
 
+  it("explains a bad range on every schema that checks it", () => {
+    const range = { name: "S", minSelect: 2, maxSelect: 1 };
+    for (const schema of [createGroupSchema, updateGroupSchema]) {
+      expect(schema.safeParse(range).error?.issues[0]).toMatchObject({
+        path: ["minSelect"],
+        message: "must not exceed maxSelect",
+      });
+    }
+  });
+
   it("rejects minSelect above maxSelect and maxSelect 0", () => {
     expect(createGroupSchema.safeParse({ name: "S", minSelect: 2, maxSelect: 1 }).success).toBe(
       false,
