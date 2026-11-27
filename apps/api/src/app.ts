@@ -7,6 +7,7 @@ import { originCheck } from "./auth/origin-check.js";
 import { requireAuth } from "./auth/require-auth.js";
 import type { PrismaClient } from "./db.js";
 import { errorHandler, notFoundHandler } from "./errors.js";
+import type { EventProcessor } from "./processing/event-processor.js";
 import { createAuthRouter } from "./routes/auth.route.js";
 import { createConnectionRouter } from "./routes/connection.route.js";
 import { createHealthRouter } from "./routes/health.route.js";
@@ -14,6 +15,7 @@ import { createMeRouter } from "./routes/me.route.js";
 import { createMenuItemsRouter } from "./routes/menu-items.route.js";
 import { createMenuModifiersRouter } from "./routes/menu-modifiers.route.js";
 import { createRestaurantRouter } from "./routes/restaurant.route.js";
+import { createWebhookRouter } from "./vapi/webhook.route.js";
 
 export type AppDeps = {
   prisma: PrismaClient;
@@ -23,10 +25,12 @@ export type AppDeps = {
   isProduction: boolean;
   secretEncKey: Buffer; // from SECRET_ENC_KEY
   publicApiUrl: string; // base of the webhook and tool URLs handed to Vapi
+  processor: EventProcessor; // processes stored webhook events after the response
 };
 
 export function createApp(deps: AppDeps): Express {
-  const { prisma, logger, webOrigin, sessionSecret, isProduction, secretEncKey, publicApiUrl } = deps;
+  const { prisma, logger, webOrigin, sessionSecret, isProduction, secretEncKey, publicApiUrl, processor } =
+    deps;
   const app = express();
   app.disable("x-powered-by");
   // Behind Render's proxy in production, so `secure` cookies and req.protocol work.
@@ -36,10 +40,11 @@ export function createApp(deps: AppDeps): Express {
   // An array makes `cors` send the allow-origin header only when the request's Origin matches.
   app.use(cors({ origin: [webOrigin], credentials: true }));
   app.use(cookieParser(sessionSecret));
-  app.use(jsonExceptWebhooks());
+  app.use(jsonExceptRawRoutes());
   app.use(originCheck(webOrigin));
 
   app.use(createHealthRouter(() => prisma.$queryRaw`SELECT 1`));
+  app.use(createWebhookRouter({ prisma, logger, secretEncKey, processor }));
   app.use(createAuthRouter({ prisma, isProduction }));
   app.use(createMeRouter(prisma));
   app.use(createRestaurantRouter(prisma));
@@ -61,11 +66,16 @@ export function createApp(deps: AppDeps): Express {
   return app;
 }
 
-// Webhook routes (phase 2) need the raw body to verify signatures, so they skip JSON parsing.
-function jsonExceptWebhooks(): express.RequestHandler {
+// Vapi routes need the raw body to verify signatures, so they skip JSON parsing here and use
+// express.raw() on their own routes.
+export function isRawBodyPath(path: string): boolean {
+  return path.startsWith("/api/webhooks/") || /^\/api\/vapi\/[^/]+\/tools$/.test(path);
+}
+
+function jsonExceptRawRoutes(): express.RequestHandler {
   const parseJson = express.json({ limit: "1mb" });
   return (req, res, next) => {
-    if (req.path.startsWith("/api/webhooks/")) return next();
+    if (isRawBodyPath(req.path)) return next();
     parseJson(req, res, next);
   };
 }

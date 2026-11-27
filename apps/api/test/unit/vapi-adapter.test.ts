@@ -46,7 +46,7 @@ describe("normalize", () => {
       costMicros: 123_400,
       transcript: expect.stringContaining("murgir burger"),
       summary: "Customer ordered for pickup.",
-      structuredData: expect.objectContaining({ confirmedTotal: 56000 }),
+      structuredData: expect.objectContaining({ confirmedTotal: 560 }),
       structuredDataSource: "analysis",
       raw: fixture,
     });

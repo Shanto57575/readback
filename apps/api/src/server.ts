@@ -4,6 +4,7 @@ import { createPrismaClient } from "./db.js";
 import { parseEncKey } from "./crypto/secret-box.js";
 import { parseEnv, publicApiUrlOf } from "./env.js";
 import { createLogger } from "./logger.js";
+import { createEventProcessor, startRetryLoop } from "./processing/event-processor.js";
 
 // Values already set in the shell win over .env (Node's loader never overrides them).
 if (existsSync(".env")) process.loadEnvFile(".env");
@@ -11,6 +12,7 @@ if (existsSync(".env")) process.loadEnvFile(".env");
 const env = parseEnv(process.env);
 const logger = createLogger(env.NODE_ENV);
 const prisma = createPrismaClient(env.DATABASE_URL);
+const processor = createEventProcessor(prisma, logger);
 const app = createApp({
   prisma,
   logger,
@@ -19,15 +21,20 @@ const app = createApp({
   isProduction: env.NODE_ENV === "production",
   secretEncKey: parseEncKey(env.SECRET_ENC_KEY),
   publicApiUrl: publicApiUrlOf(env),
+  processor,
 });
 
 const server = app.listen(env.PORT, () => {
   logger.info(`API listening on http://localhost:${env.PORT}`);
 });
+// Unprocessed webhook events are retried on startup and every 5 minutes.
+const stopRetryLoop = startRetryLoop(processor, logger);
 
 async function shutdown(signal: string): Promise<void> {
   logger.info(`${signal} received, shutting down`);
   server.close();
+  stopRetryLoop();
+  await processor.whenIdle();
   await prisma.$disconnect();
   process.exit(0);
 }
