@@ -1,0 +1,104 @@
+import { verifyCall } from "@readback/verifier";
+import type { Logger } from "pino";
+import type { PrismaClient } from "../db.js";
+import type { Prisma } from "../generated/prisma/client.js";
+import { loadVerifierMenu } from "../menu/verifier-menu.js";
+import { parseTicketLines } from "../tickets/ticket-lines.js";
+import { vapiAdapter } from "../vapi/adapter.js";
+import type { NormalizedCall } from "../vapi/types.js";
+import { upsertCall } from "./call-upsert.js";
+import { buildSnapshots, type SnapshotKind, type Snapshots } from "./snapshots.js";
+
+type Tx = Prisma.TransactionClient;
+const KINDS: SnapshotKind[] = ["requested", "confirmed", "sent"];
+
+// Raw stored event -> call, snapshots and findings. Never throws: a failure is written to the
+// event (error + attempts) and the retry loop tries it again later.
+export async function processEvent(prisma: PrismaClient, logger: Logger, eventId: string): Promise<void> {
+  const event = await prisma.webhookEvent.findUnique({
+    where: { id: eventId },
+    include: { connection: { select: { restaurantId: true, restaurant: { select: { currency: true } } } } },
+  });
+  if (!event || event.processedAt) return;
+
+  try {
+    const normalized = vapiAdapter.normalize(event.payload);
+    const { restaurantId, restaurant } = event.connection;
+    if (normalized) await applyEvent(prisma, logger, restaurantId, restaurant.currency, normalized);
+    await prisma.webhookEvent.update({
+      where: { id: eventId },
+      data: { processedAt: new Date(), error: null, attempts: { increment: 1 } },
+    });
+  } catch (err) {
+    const error = (err instanceof Error ? err.message : String(err)).slice(0, 1000);
+    await prisma.webhookEvent.update({ where: { id: eventId }, data: { error, attempts: { increment: 1 } } });
+    logger.warn({ eventId, error }, "webhook event processing failed");
+  }
+}
+
+async function applyEvent(
+  prisma: PrismaClient,
+  logger: Logger,
+  restaurantId: string,
+  currency: string,
+  event: NormalizedCall,
+): Promise<void> {
+  if (event.eventType !== "end-of-call-report") {
+    await upsertCall(prisma, restaurantId, event);
+    return;
+  }
+
+  const menu = await loadVerifierMenu(prisma, restaurantId);
+  // Call, snapshots and findings change together or not at all.
+  await prisma.$transaction(
+    async (tx) => {
+      const call = await upsertCall(tx, restaurantId, event);
+      const ticket = await tx.kitchenTicket.findFirst({
+        where: { restaurantId, providerCallId: event.providerCallId },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      });
+      const snapshots = buildSnapshots(event, currency, ticket ? parseTicketLines(ticket.items) : null, logger);
+      await replaceSnapshots(tx, call.id, snapshots);
+
+      const findings = verifyCall({
+        requested: snapshots.requested?.order,
+        confirmed: snapshots.confirmed?.order,
+        sent: snapshots.sent?.order,
+        menu,
+        ticketCreated: ticket !== null,
+      });
+      await tx.finding.deleteMany({ where: { callId: call.id } });
+      await tx.finding.createMany({
+        data: findings.map(({ code, severity, message, evidence }) => ({
+          restaurantId,
+          callId: call.id,
+          code,
+          severity,
+          message,
+          evidence: evidence as Prisma.InputJsonValue,
+        })),
+      });
+    },
+    { timeout: 20_000 },
+  );
+}
+
+async function replaceSnapshots(tx: Tx, callId: string, snapshots: Snapshots): Promise<void> {
+  for (const kind of KINDS) {
+    const snapshot = snapshots[kind];
+    if (!snapshot) {
+      await tx.orderSnapshot.deleteMany({ where: { callId, kind } });
+      continue;
+    }
+    const data = {
+      items: snapshot.order.lines as Prisma.InputJsonValue,
+      statedTotal: snapshot.order.statedTotal ?? null,
+      source: snapshot.source,
+    };
+    await tx.orderSnapshot.upsert({
+      where: { callId_kind: { callId, kind } },
+      create: { callId, kind, ...data },
+      update: data,
+    });
+  }
+}

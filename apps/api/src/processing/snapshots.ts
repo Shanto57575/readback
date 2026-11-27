@@ -1,0 +1,49 @@
+import { extractedOrderSchema } from "@readback/shared";
+import type { ExtractedOrder } from "@readback/verifier";
+import type { Logger } from "pino";
+import { ticketToExtractedLines, type TicketLine } from "../tickets/ticket-lines.js";
+import type { NormalizedCall } from "../vapi/types.js";
+import { majorToMinor } from "./money.js";
+
+export type SnapshotKind = "requested" | "confirmed" | "sent";
+type Source = "analysis" | "structured_output" | "tool_call";
+export type Snapshot = { order: ExtractedOrder; source: Source };
+export type Snapshots = Partial<Record<SnapshotKind, Snapshot>>;
+
+// The three versions of the order:
+// - requested: structured data `requestedOrder` (what the customer asked for)
+// - confirmed: structured data `confirmedOrder`, with `confirmedTotal` (major units, as spoken)
+// - sent: the kitchen ticket the tool created, if any
+// Extraction is LLM output and can be malformed: a bad one counts as missing and is logged,
+// because retrying would not change it.
+export function buildSnapshots(
+  event: NormalizedCall,
+  currency: string,
+  ticketLines: TicketLine[] | null,
+  logger: Logger,
+): Snapshots {
+  const data = event.structuredData ?? {};
+  const source = event.structuredDataSource ?? "analysis";
+  const snapshots: Snapshots = {};
+
+  const requested = parseOrder(data.requestedOrder, "requestedOrder", event, logger);
+  if (requested) snapshots.requested = { order: requested, source };
+
+  const confirmed = parseOrder(data.confirmedOrder, "confirmedOrder", event, logger);
+  if (confirmed) {
+    const statedTotal = typeof data.confirmedTotal === "number" ? majorToMinor(data.confirmedTotal, currency) : null;
+    const order = statedTotal === null ? confirmed : { ...confirmed, statedTotal };
+    snapshots.confirmed = { order, source };
+  }
+
+  if (ticketLines) snapshots.sent = { order: { lines: ticketToExtractedLines(ticketLines) }, source: "tool_call" };
+  return snapshots;
+}
+
+function parseOrder(value: unknown, field: string, event: NormalizedCall, logger: Logger) {
+  if (value === undefined || value === null) return null;
+  const parsed = extractedOrderSchema.safeParse(value);
+  if (parsed.success) return parsed.data;
+  logger.warn({ providerCallId: event.providerCallId, field }, "ignoring malformed extracted order");
+  return null;
+}
