@@ -1,0 +1,59 @@
+{
+  "_fixture": "hand-written, replace with captured payload in phase 4",
+  "message": {
+    "type": "end-of-call-report",
+    "endedReason": "customer-ended-call",
+    "startedAt": "2026-11-20T12:00:00.000Z",
+    "endedAt": "2026-11-20T12:02:05.000Z",
+    "cost": 0.1234,
+    "call": {
+      "id": "call-clean-1"
+    },
+    "artifact": {
+      "transcript": "User: 2 ta murgir burger extra cheese ar ekta coke.\nAI: 2 chicken burgers with extra cheese and one regular Coke, total 560 taka?\nUser: Ji.",
+      "messages": []
+    },
+    "analysis": {
+      "summary": "Customer ordered for pickup.",
+      "structuredData": {
+        "requestedOrder": {
+          "lines": [
+            {
+              "name": "murgir burger",
+              "quantity": 2,
+              "modifiers": [
+                "extra cheese"
+              ]
+            },
+            {
+              "name": "coke",
+              "quantity": 1,
+              "modifiers": [
+                "regular"
+              ]
+            }
+          ]
+        },
+        "confirmedOrder": {
+          "lines": [
+            {
+              "name": "murgir burger",
+              "quantity": 2,
+              "modifiers": [
+                "extra cheese"
+              ]
+            },
+            {
+              "name": "coke",
+              "quantity": 1,
+              "modifiers": [
+                "regular"
+              ]
+            }
+          ]
+        },
+        "confirmedTotal": 56000
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "_fixture": "hand-written, replace with captured payload in phase 4",
+  "message": {
+    "type": "status-update",
+    "status": "in-progress",
+    "call": {
+      "id": "call-clean-1"
+    }
+  }
+}
