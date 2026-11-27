@@ -16,6 +16,8 @@ export const envSchema = z.object({
     .enum(["true", "false", ""])
     .default("false")
     .transform((value) => value === "true"),
+  // Live test calls stop for the day once Vapi costs reach this many US dollars.
+  VOICE_DAILY_BUDGET_USD: z.coerce.number().min(0).max(1000).default(1),
   PUBLIC_API_URL: z.preprocess(
     (value) => (value === "" ? undefined : value),
     z.url({ protocol: /^https?$/ }).optional(),

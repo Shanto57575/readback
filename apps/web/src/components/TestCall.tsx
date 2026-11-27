@@ -1,5 +1,7 @@
+import type { VoiceBudgetResponse } from "@readback/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useCheckVoiceBudget } from "@/api/voice";
 import { Button } from "@/components/ui/button";
 import { useVoiceCall, type CallState, type CreateVoiceClient } from "@/lib/useVoiceCall";
 
@@ -25,7 +27,27 @@ type BoxProps = { publicKey: string; assistantId: string; createClient?: CreateV
 function TestCallBox({ publicKey, assistantId, createClient }: BoxProps) {
   const call = useVoiceCall({ publicKey, assistantId }, createClient);
   const queryClient = useQueryClient();
+  const checkBudget = useCheckVoiceBudget();
+  const [budget, setBudget] = useState<VoiceBudgetResponse | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [budgetError, setBudgetError] = useState<string | null>(null);
   const busy = call.state === "connecting" || call.state === "live";
+  const blocked = budget !== null && !budget.allowed;
+
+  // No call starts without a fresh "allowed" from the API: every call spends credit.
+  async function placeCall() {
+    setChecking(true);
+    setBudgetError(null);
+    try {
+      const latest = await checkBudget();
+      setBudget(latest);
+      if (latest.allowed) void call.start();
+    } catch (err) {
+      setBudgetError(err instanceof Error ? err.message : "Could not check today's voice budget");
+    } finally {
+      setChecking(false);
+    }
+  }
 
   // The end-of-call report arrives a few seconds after hang-up; refresh the lists once it may be in.
   useEffect(() => {
@@ -42,19 +64,31 @@ function TestCallBox({ publicKey, assistantId, createClient }: BoxProps) {
           End call
         </Button>
       ) : (
-        <Button size="sm" onClick={() => void call.start()}>
+        <Button size="sm" onClick={() => void placeCall()} disabled={checking || blocked}>
           Place a test order
         </Button>
       )}
       {call.state === "live" && <VolumeMeter volume={call.volume} />}
-      {call.state === "error" ? (
-        <p role="alert" className="text-destructive">{call.error}</p>
+      {blocked ? (
+        <p role="alert" className="text-destructive">
+          Today's voice budget ({formatUsd(budget.limitMicros)}) is used up. Raise VOICE_DAILY_BUDGET_USD or wait until tomorrow (UTC).
+        </p>
+      ) : budgetError || call.state === "error" ? (
+        <p role="alert" className="text-destructive">{budgetError ?? call.error}</p>
       ) : (
         <p role="status" className="text-muted-foreground">{STATUS_TEXT[call.state]}</p>
+      )}
+      {budget && (
+        <p className="text-muted-foreground">
+          Spent today: {formatUsd(budget.spentMicros)} of {formatUsd(budget.limitMicros)}
+        </p>
       )}
     </div>
   );
 }
+
+// Dollars with cents for the budget line (micros are USD millionths).
+const formatUsd = (micros: number) => `$${(micros / 1_000_000).toFixed(2)}`;
 
 // How loud the agent is right now (0–1), so you can see it is talking.
 function VolumeMeter({ volume }: { volume: number }) {

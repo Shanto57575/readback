@@ -84,7 +84,7 @@ describe("demo mode", () => {
     await userEvent.selectOptions(await screen.findByLabelText("Scenario"), "quantity-changed");
     await userEvent.click(screen.getByRole("button", { name: "Simulate call" }));
 
-    const status = await screen.findByRole("status", { name: "" });
+    const status = await within(screen.getByLabelText("Demo mode")).findByRole("status");
     expect(status.textContent).toContain("Kitchen got fewer burgers than confirmed");
     expect(within(status).getByRole("link", { name: "open call" }).getAttribute("href")).toBe("/calls/c9");
     expect(fetchMock).toHaveBeenCalledWith("/api/demo/simulate", expect.objectContaining({ body: '{"scenario":"quantity-changed"}' }));
