@@ -4,11 +4,14 @@ import express, { type Express } from "express";
 import type { Logger } from "pino";
 import { pinoHttp } from "pino-http";
 import { originCheck } from "./auth/origin-check.js";
+import { requireAuth } from "./auth/require-auth.js";
 import type { PrismaClient } from "./db.js";
 import { errorHandler, notFoundHandler } from "./errors.js";
 import { createAuthRouter } from "./routes/auth.route.js";
 import { createHealthRouter } from "./routes/health.route.js";
 import { createMeRouter } from "./routes/me.route.js";
+import { createMenuItemsRouter } from "./routes/menu-items.route.js";
+import { createMenuModifiersRouter } from "./routes/menu-modifiers.route.js";
 import { createRestaurantRouter } from "./routes/restaurant.route.js";
 
 export type AppDeps = {
@@ -37,6 +40,13 @@ export function createApp(deps: AppDeps): Express {
   app.use(createAuthRouter({ prisma, isProduction }));
   app.use(createMeRouter(prisma));
   app.use(createRestaurantRouter(prisma));
+  // Every menu route needs a login.
+  app.use(
+    "/api/menu",
+    requireAuth(prisma),
+    createMenuItemsRouter(prisma),
+    createMenuModifiersRouter(prisma),
+  );
 
   app.use(notFoundHandler);
   app.use(errorHandler);
