@@ -1,0 +1,35 @@
+{
+  "name": "Drink without a required size",
+  "menu": "dhaka-burger-house",
+  "requested": {
+    "lines": [
+      {
+        "name": "coke",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "confirmed": {
+    "lines": [
+      {
+        "name": "coke",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "sent": {
+    "lines": [
+      {
+        "name": "coke",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "ticketCreated": true,
+  "expectedFindingCodes": [
+    "MISSING_REQUIRED_MODIFIER"
+  ]
+}

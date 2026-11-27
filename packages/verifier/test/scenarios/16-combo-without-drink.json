@@ -1,0 +1,35 @@
+{
+  "name": "Combo without its required drink choice",
+  "menu": "dhaka-burger-house",
+  "requested": {
+    "lines": [
+      {
+        "name": "chicken combo",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "confirmed": {
+    "lines": [
+      {
+        "name": "chicken combo",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "sent": {
+    "lines": [
+      {
+        "name": "chicken combo",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "ticketCreated": true,
+  "expectedFindingCodes": [
+    "MISSING_REQUIRED_MODIFIER"
+  ]
+}

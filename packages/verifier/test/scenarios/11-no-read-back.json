@@ -1,0 +1,26 @@
+{
+  "name": "Ticket sent with no read-back",
+  "menu": "dhaka-burger-house",
+  "requested": {
+    "lines": [
+      {
+        "name": "beef burger",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "sent": {
+    "lines": [
+      {
+        "name": "Beef Burger",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "ticketCreated": true,
+  "expectedFindingCodes": [
+    "NO_READBACK"
+  ]
+}

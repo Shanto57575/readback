@@ -1,0 +1,55 @@
+{
+  "name": "Clean Bangla-script order matched by aliases",
+  "menu": "dhaka-burger-house",
+  "requested": {
+    "lines": [
+      {
+        "name": "চিকেন বার্গার",
+        "quantity": 1,
+        "modifiers": []
+      },
+      {
+        "name": "কোক",
+        "quantity": 1,
+        "modifiers": [
+          "regular"
+        ]
+      }
+    ]
+  },
+  "confirmed": {
+    "lines": [
+      {
+        "name": "চিকেন বার্গার",
+        "quantity": 1,
+        "modifiers": []
+      },
+      {
+        "name": "কোক",
+        "quantity": 1,
+        "modifiers": [
+          "regular"
+        ]
+      }
+    ],
+    "statedTotal": 26000
+  },
+  "sent": {
+    "lines": [
+      {
+        "name": "Chicken Burger",
+        "quantity": 1,
+        "modifiers": []
+      },
+      {
+        "name": "Coke",
+        "quantity": 1,
+        "modifiers": [
+          "Regular"
+        ]
+      }
+    ]
+  },
+  "ticketCreated": true,
+  "expectedFindingCodes": []
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Unknown item (pizza at a burger shop) confirmed and sent",
+  "menu": "dhaka-burger-house",
+  "requested": {
+    "lines": [
+      {
+        "name": "pizza",
+        "quantity": 1,
+        "modifiers": []
+      },
+      {
+        "name": "beef burger",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "confirmed": {
+    "lines": [
+      {
+        "name": "pizza",
+        "quantity": 1,
+        "modifiers": []
+      },
+      {
+        "name": "beef burger",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "sent": {
+    "lines": [
+      {
+        "name": "pizza",
+        "quantity": 1,
+        "modifiers": []
+      },
+      {
+        "name": "beef burger",
+        "quantity": 1,
+        "modifiers": []
+      }
+    ]
+  },
+  "ticketCreated": true,
+  "expectedFindingCodes": [
+    "UNKNOWN_ITEM"
+  ]
+}

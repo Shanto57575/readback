@@ -1,0 +1,35 @@
+{
+  "name": "Quantity changed: requested 3, confirmed 3, sent 2",
+  "menu": "dhaka-burger-house",
+  "requested": {
+    "lines": [
+      {
+        "name": "Beef Burger",
+        "quantity": 3,
+        "modifiers": []
+      }
+    ]
+  },
+  "confirmed": {
+    "lines": [
+      {
+        "name": "Beef Burger",
+        "quantity": 3,
+        "modifiers": []
+      }
+    ]
+  },
+  "sent": {
+    "lines": [
+      {
+        "name": "Beef Burger",
+        "quantity": 2,
+        "modifiers": []
+      }
+    ]
+  },
+  "ticketCreated": true,
+  "expectedFindingCodes": [
+    "SENT_DIFFERS_FROM_CONFIRMED"
+  ]
+}
