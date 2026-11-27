@@ -22,13 +22,22 @@ export function buildMenuRows(restaurantId: string, menu: MenuImport) {
     menu.items.flatMap((item) => item.aliases),
   );
 
-  const items = menu.items.map((source) => ({ id: randomUUIDv7(), source }));
+  // `position` records the file order, so the menu reads back the way it was written.
+  const items = menu.items.map((source, position) => ({ id: randomUUIDv7(), position, source }));
   const groups = items.flatMap((item) =>
-    item.source.modifierGroups.map((source) => ({ id: randomUUIDv7(), menuItemId: item.id, source })),
+    item.source.modifierGroups.map((source, position) => ({
+      id: randomUUIDv7(),
+      menuItemId: item.id,
+      position,
+      source,
+    })),
   );
 
   return {
-    items: items.map(({ id, source }) => itemRow(id, restaurantId, source)),
+    items: items.map(({ id, position, source }) => ({
+      ...itemRow(id, restaurantId, source),
+      position,
+    })),
     aliases: items.flatMap(({ id, source }) =>
       source.aliases.map((alias) => ({
         restaurantId,
@@ -37,12 +46,12 @@ export function buildMenuRows(restaurantId: string, menu: MenuImport) {
         normalized: normalizeText(alias),
       })),
     ),
-    groups: groups.map(({ id, menuItemId, source }) => {
+    groups: groups.map(({ id, menuItemId, position, source }) => {
       const { name, required, minSelect, maxSelect } = source;
-      return { id, menuItemId, name, required, minSelect, maxSelect };
+      return { id, menuItemId, position, name, required, minSelect, maxSelect };
     }),
     modifiers: groups.flatMap(({ id, source }) =>
-      source.modifiers.map((modifier) => ({ groupId: id, ...modifier })),
+      source.modifiers.map((modifier, position) => ({ groupId: id, position, ...modifier })),
     ),
   };
 }

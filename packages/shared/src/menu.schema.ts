@@ -44,7 +44,10 @@ export function hasValidSelectRange(group: { minSelect?: number; maxSelect?: num
   return group.minSelect <= group.maxSelect;
 }
 
-export const SELECT_RANGE_ERROR = { message: "must not exceed maxSelect", path: ["minSelect"] };
+export const SELECT_RANGE_MESSAGE = "minSelect: must not exceed maxSelect";
+
+// A new object each time: Zod modifies the options object passed to refine().
+export const selectRangeError = () => ({ message: "must not exceed maxSelect", path: ["minSelect"] });
 
 export const createGroupSchema = z
   .object({
@@ -53,13 +56,13 @@ export const createGroupSchema = z
     minSelect: groupFields.minSelect.default(0),
     maxSelect: groupFields.maxSelect.default(1),
   })
-  .refine(hasValidSelectRange, SELECT_RANGE_ERROR);
+  .refine(hasValidSelectRange, selectRangeError());
 
 // When only one of minSelect/maxSelect is sent, the API must re-check against the stored group.
 export const updateGroupSchema = z
   .object(groupFields)
   .partial()
-  .refine(hasValidSelectRange, SELECT_RANGE_ERROR);
+  .refine(hasValidSelectRange, selectRangeError());
 
 export const modifierFields = { name: menuNameSchema, priceDelta: priceDeltaSchema };
 
