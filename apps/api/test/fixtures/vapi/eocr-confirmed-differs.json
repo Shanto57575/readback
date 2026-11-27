@@ -1,0 +1,55 @@
+{
+  "_fixture": "hand-written, replace with captured payload in phase 4",
+  "message": {
+    "type": "end-of-call-report",
+    "endedReason": "customer-ended-call",
+    "startedAt": "2026-11-20T12:00:00.000Z",
+    "endedAt": "2026-11-20T12:02:05.000Z",
+    "cost": 0.1234,
+    "call": {
+      "id": "call-differs-1"
+    },
+    "artifact": {
+      "transcript": "User: Two beef burgers and large fries.\nAI: One beef burger and large fries, 430 taka?\nUser: Okay.",
+      "messages": []
+    },
+    "analysis": {
+      "summary": "Customer ordered for pickup.",
+      "structuredData": {
+        "requestedOrder": {
+          "lines": [
+            {
+              "name": "beef burger",
+              "quantity": 2,
+              "modifiers": []
+            },
+            {
+              "name": "french fries",
+              "quantity": 1,
+              "modifiers": [
+                "large"
+              ]
+            }
+          ]
+        },
+        "confirmedOrder": {
+          "lines": [
+            {
+              "name": "beef burger",
+              "quantity": 1,
+              "modifiers": []
+            },
+            {
+              "name": "french fries",
+              "quantity": 1,
+              "modifiers": [
+                "large"
+              ]
+            }
+          ]
+        },
+        "confirmedTotal": 43000
+      }
+    }
+  }
+}

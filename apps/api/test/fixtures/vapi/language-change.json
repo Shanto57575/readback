@@ -1,0 +1,10 @@
+{
+  "_fixture": "hand-written, replace with captured payload in phase 4",
+  "message": {
+    "type": "language-change-detected",
+    "language": "bn",
+    "call": {
+      "id": "call-clean-1"
+    }
+  }
+}

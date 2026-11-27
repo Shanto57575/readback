@@ -1,0 +1,11 @@
+{
+  "_fixture": "hand-written, replace with captured payload in phase 4",
+  "message": {
+    "type": "status-update",
+    "status": "ended",
+    "endedReason": "customer-ended-call",
+    "call": {
+      "id": "call-clean-1"
+    }
+  }
+}

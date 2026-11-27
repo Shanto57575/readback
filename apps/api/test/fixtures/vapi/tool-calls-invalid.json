@@ -1,0 +1,32 @@
+{
+  "_fixture": "hand-written, replace with captured payload in phase 4",
+  "message": {
+    "type": "tool-calls",
+    "call": {
+      "id": "call-invalid-1"
+    },
+    "toolCallList": [
+      {
+        "id": "toolcall-invalid-1",
+        "type": "function",
+        "function": {
+          "name": "submit_order",
+          "arguments": {
+            "lines": [
+              {
+                "name": "pizza",
+                "quantity": 1,
+                "modifiers": []
+              },
+              {
+                "name": "coke",
+                "quantity": 1,
+                "modifiers": []
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

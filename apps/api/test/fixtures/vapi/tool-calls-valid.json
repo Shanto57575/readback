@@ -1,0 +1,37 @@
+{
+  "_fixture": "hand-written, replace with captured payload in phase 4",
+  "message": {
+    "type": "tool-calls",
+    "call": {
+      "id": "call-clean-1"
+    },
+    "toolCallList": [
+      {
+        "id": "toolcall-clean-1",
+        "type": "function",
+        "function": {
+          "name": "submit_order",
+          "arguments": {
+            "lines": [
+              {
+                "name": "murgir burger",
+                "quantity": 2,
+                "modifiers": [
+                  "extra cheese"
+                ]
+              },
+              {
+                "name": "coke",
+                "quantity": 1,
+                "modifiers": [
+                  "regular"
+                ]
+              }
+            ],
+            "customerName": "Rahim"
+          }
+        }
+      }
+    ]
+  }
+}
