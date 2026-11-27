@@ -4,7 +4,7 @@ Readback checks orders taken by AI voice agents for restaurants. It compares wha
 **asked for**, what the agent **read back**, and what was **sent to the kitchen** against the
 real menu, and flags the differences that cost money. See [`docs/00-README.md`](docs/00-README.md).
 
-**Status:** phase 2 done: menu + verifier (phase 1), Vapi webhooks, `submit_order` tool, findings and mock kitchen tickets, all tested with fixture payloads.
+**Status:** phase 3 done: the review dashboard (findings queue, calls, three-way order diff, kitchen board, menu editor with phrase tester, stats, demo mode) on top of the verifier (phase 1) and Vapi ingestion (phase 2). Everything runs on fixture data; live Vapi is phase 4.
 
 ## Stack
 
@@ -59,6 +59,7 @@ Both are git-ignored; never commit them.
 | `SEED_DEMO_PASSWORD` | password for the demo users | not needed |
 | `SECRET_ENC_KEY` | 64 random hex chars (encrypts Vapi secrets) | any 64 hex chars |
 | `PUBLIC_API_URL` | empty until phase 4 (tunnel URL) | empty |
+| `DEMO_MODE` | `true` to show "Simulate call" (dev and demos only) | not needed |
 
 Generate a secret with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
 Use `sslmode=verify-full` in the URLs.
@@ -86,6 +87,19 @@ your `SEED_DEMO_PASSWORD`.
 | `pnpm db:seed` | `prisma db seed` (safe to run again) |
 | `pnpm replay <fixture>` | POST a Vapi fixture to the local API with valid auth (see below) |
 | `pnpm --filter @readback/api db:migrate:dev` | create a new migration after changing the schema |
+
+## The dashboard
+
+| Page | What it shows |
+|---|---|
+| `/` Findings | Open problems, newest first, in plain words. Filter by severity, problem and date. Review with **Real error** / **False positive**, or the keys `j`/`k` (move), `e`, `f` |
+| `/calls` | Every call: time, duration, language, transcriber, findings by severity, ticket status |
+| `/calls/:id` | Call facts, the **three-way order diff** (requested / confirmed / sent to kitchen, computed by the verifier in the browser), findings with evidence, transcript, English summary, recording |
+| `/tickets` | Mock kitchen board: New → Preparing → Ready → Done |
+| `/menu` | Availability toggles, aliases, option groups, **Import JSON**, and **Test a phrase** (runs the verifier in the browser) |
+| `/stats` | Calls, orders, % with high-severity findings, value at risk, false-positive rate, top problems |
+
+**Demo mode:** start the API with `DEMO_MODE=true` (for example in `apps/api/.env`). A "Simulate call" box then appears in the sidebar: it pushes one of 11 scenarios (`packages/shared/fixtures/demo-calls.json`) through the real tool and webhook routes, so a demo works with zero voice credit.
 
 ### Replaying Vapi calls (no Vapi account needed)
 
