@@ -25,6 +25,7 @@ const app = createApp({
   processor,
   // Demo traffic goes to this server itself, through the real Vapi routes.
   demo: { enabled: env.DEMO_MODE, send: httpSender(`http://localhost:${env.PORT}`) },
+  voiceBudgetMicros: Math.round(env.VOICE_DAILY_BUDGET_USD * 1_000_000),
 });
 if (env.DEMO_MODE) logger.warn("DEMO_MODE is on: the dashboard can simulate calls");
 

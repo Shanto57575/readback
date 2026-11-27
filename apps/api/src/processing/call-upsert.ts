@@ -1,6 +1,7 @@
 import type { PrismaClient } from "../db.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import type { NormalizedCall } from "../vapi/types.js";
+import { recordSpend } from "./spend.js";
 
 type Tx = Prisma.TransactionClient | PrismaClient;
 
@@ -25,6 +26,12 @@ export async function upsertCall(tx: Tx, restaurantId: string, event: Normalized
   const call = existing
     ? await tx.call.update({ where: key, data })
     : await tx.call.create({ data: { ...data, restaurantId, providerCallId } });
+
+  // Only the change in cost is added, so the same report processed twice counts once.
+  if (event.costMicros !== undefined) {
+    const at = event.endedAt ?? event.startedAt ?? new Date();
+    await recordSpend(tx, restaurantId, at, event.costMicros - (existing?.costMicros ?? 0));
+  }
 
   // A ticket created by the tool before the call row existed gets linked now.
   await tx.kitchenTicket.updateMany({

@@ -8,3 +8,4 @@ export * from "./call.schema.js";
 export * from "./finding.schema.js";
 export * from "./ticket.schema.js";
 export * from "./stats.schema.js";
+export * from "./voice.schema.js";

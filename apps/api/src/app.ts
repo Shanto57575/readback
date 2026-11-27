@@ -20,6 +20,7 @@ import { createMenuModifiersRouter } from "./routes/menu-modifiers.route.js";
 import { createRestaurantRouter } from "./routes/restaurant.route.js";
 import { createStatsRouter } from "./routes/stats.route.js";
 import { createTicketsRouter } from "./routes/tickets.route.js";
+import { createVoiceRouter } from "./routes/voice.route.js";
 import { createToolsRouter } from "./vapi/tools.route.js";
 import { createWebhookRouter } from "./vapi/webhook.route.js";
 
@@ -33,6 +34,7 @@ export type AppDeps = {
   publicApiUrl: string; // base of the webhook and tool URLs handed to Vapi
   processor: EventProcessor; // processes stored webhook events after the response
   demo?: { enabled: boolean; send: DemoSender }; // DEMO_MODE; off when missing
+  voiceBudgetMicros?: number; // VOICE_DAILY_BUDGET_USD in USD millionths; 1 USD when missing
 };
 
 export function createApp(deps: AppDeps): Express {
@@ -62,6 +64,7 @@ export function createApp(deps: AppDeps): Express {
   app.use("/api/findings", requireAuth(prisma), createFindingsRouter(prisma));
   app.use("/api/tickets", requireAuth(prisma), createTicketsRouter(prisma));
   app.use("/api/stats", requireAuth(prisma), createStatsRouter(prisma));
+  app.use("/api/voice", requireAuth(prisma), createVoiceRouter({ prisma, budgetMicros: deps.voiceBudgetMicros ?? 1_000_000 }));
   app.use(
     "/api/connections",
     requireAuth(prisma),
