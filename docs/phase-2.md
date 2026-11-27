@@ -116,9 +116,9 @@ Hand-write **skeleton** payloads using only the field names listed above, and ma
 
 ## Definition of done
 
-- [ ] All tests are green, and `pnpm replay` works against the local API
-- [ ] The webhook returns 200 before processing finishes (proven by a test or a log timing)
-- [ ] Every assumption about the payload is listed in `docs/verification-log.md` as "to confirm
+- [x] All tests are green, and `pnpm replay` works against the local API
+- [x] The webhook returns 200 before processing finishes (proven by a test or a log timing)
+- [x] Every assumption about the payload is listed in `docs/verification-log.md` as "to confirm
       in phase 4"
 
 ## Out of scope

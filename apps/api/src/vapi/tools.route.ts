@@ -21,10 +21,7 @@ export function createToolsRouter({ prisma, logger, secretEncKey }: Deps): Route
     if (!parsed.success) throw new HttpError(400, "BAD_PAYLOAD", "Expected a tool-calls message");
 
     const { call, toolCallList } = parsed.data.message;
-    const { currency } = await prisma.restaurant.findUniqueOrThrow({
-      where: { id: connection.restaurantId },
-      select: { currency: true },
-    });
+    const { currency } = connection;
 
     const results: ToolResult[] = [];
     for (const toolCall of toolCallList) {
