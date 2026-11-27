@@ -30,7 +30,9 @@ export function CallDetailPage() {
 
   const data = call.data;
   return (
-    <div className="grid max-w-6xl gap-6">
+    // minmax(0, 1fr): the column may shrink below the diff table's width, so on a phone the
+    // table scrolls sideways inside its card instead of pushing the page off screen.
+    <div className="grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6">
       <PageHeader
         title={`Call ${formatDateTime(data.startedAt ?? data.createdAt)}`}
         description={data.providerCallId}
@@ -43,10 +45,10 @@ export function CallDetailPage() {
       </Section>
 
       <Section title={`Findings (${data.findings.length})`}>
-        <CallFindings findings={data.findings} />
+        <CallFindings findings={data.findings} currency={currency} />
       </Section>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2">
         <Section title="Transcript (as stored)">
           <p className="max-h-96 overflow-y-auto text-sm whitespace-pre-wrap">{data.transcriptOriginal ?? "No transcript."}</p>
         </Section>

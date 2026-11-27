@@ -1,10 +1,10 @@
 import type { FindingResponse } from "@readback/shared";
 import { ReviewButtons } from "@/components/findings/ReviewButtons";
 import { SeverityBadge } from "@/components/findings/SeverityBadge";
-import { findingLabel } from "@/lib/findings";
+import { findingLabel, findingMessage } from "@/lib/findings";
 
 // Every finding with the exact values the verifier compared, so a reviewer sees why it fired.
-export function CallFindings({ findings }: { findings: FindingResponse[] }) {
+export function CallFindings({ findings, currency }: { findings: FindingResponse[]; currency: string }) {
   if (findings.length === 0) {
     return <p className="text-sm text-muted-foreground">No findings: every check passed.</p>;
   }
@@ -17,7 +17,7 @@ export function CallFindings({ findings }: { findings: FindingResponse[] }) {
             <p className="flex-1 font-medium">{findingLabel(finding.code)}</p>
             <ReviewButtons finding={finding} />
           </div>
-          <p className="text-sm">{finding.message}</p>
+          <p className="text-sm">{findingMessage(finding, currency)}</p>
           <Evidence evidence={finding.evidence} />
         </li>
       ))}
