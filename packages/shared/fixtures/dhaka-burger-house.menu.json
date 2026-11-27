@@ -1,0 +1,363 @@
+{
+  "items": [
+    {
+      "name": "Chicken Burger",
+      "category": "Burgers",
+      "basePrice": 22000,
+      "available": true,
+      "aliases": [
+        "chicken burger",
+        "চিকেন বার্গার",
+        "মুরগির বার্গার",
+        "murgir burger"
+      ],
+      "modifierGroups": [
+        {
+          "name": "Extras",
+          "required": false,
+          "minSelect": 0,
+          "maxSelect": 2,
+          "modifiers": [
+            {
+              "name": "Extra Cheese",
+              "priceDelta": 4000
+            },
+            {
+              "name": "No Onion",
+              "priceDelta": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Beef Burger",
+      "category": "Burgers",
+      "basePrice": 28000,
+      "available": true,
+      "aliases": [
+        "beef burger",
+        "বিফ বার্গার",
+        "গরুর বার্গার",
+        "gorur burger"
+      ],
+      "modifierGroups": [
+        {
+          "name": "Extras",
+          "required": false,
+          "minSelect": 0,
+          "maxSelect": 2,
+          "modifiers": [
+            {
+              "name": "Extra Cheese",
+              "priceDelta": 4000
+            },
+            {
+              "name": "No Onion",
+              "priceDelta": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cheese Burger",
+      "category": "Burgers",
+      "basePrice": 26000,
+      "available": true,
+      "aliases": [
+        "cheese burger",
+        "cheeseburger",
+        "চিজ বার্গার"
+      ],
+      "modifierGroups": [
+        {
+          "name": "Extras",
+          "required": false,
+          "minSelect": 0,
+          "maxSelect": 2,
+          "modifiers": [
+            {
+              "name": "Extra Cheese",
+              "priceDelta": 4000
+            },
+            {
+              "name": "No Onion",
+              "priceDelta": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Double Beef Burger",
+      "category": "Burgers",
+      "basePrice": 38000,
+      "available": true,
+      "aliases": [
+        "double beef burger",
+        "ডাবল বিফ বার্গার",
+        "double gorur burger"
+      ],
+      "modifierGroups": [
+        {
+          "name": "Extras",
+          "required": false,
+          "minSelect": 0,
+          "maxSelect": 2,
+          "modifiers": [
+            {
+              "name": "Extra Cheese",
+              "priceDelta": 4000
+            },
+            {
+              "name": "No Onion",
+              "priceDelta": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spicy Chicken Burger",
+      "category": "Burgers",
+      "basePrice": 25000,
+      "available": true,
+      "aliases": [
+        "spicy chicken burger",
+        "স্পাইসি চিকেন বার্গার",
+        "jhal chicken burger",
+        "ঝাল চিকেন বার্গার"
+      ],
+      "modifierGroups": [
+        {
+          "name": "Extras",
+          "required": false,
+          "minSelect": 0,
+          "maxSelect": 2,
+          "modifiers": [
+            {
+              "name": "Extra Cheese",
+              "priceDelta": 4000
+            },
+            {
+              "name": "No Onion",
+              "priceDelta": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Veggie Burger",
+      "category": "Burgers",
+      "basePrice": 20000,
+      "available": false,
+      "aliases": [
+        "veggie burger",
+        "vegetable burger",
+        "ভেজি বার্গার",
+        "sobji burger"
+      ],
+      "modifierGroups": [
+        {
+          "name": "Extras",
+          "required": false,
+          "minSelect": 0,
+          "maxSelect": 2,
+          "modifiers": [
+            {
+              "name": "Extra Cheese",
+              "priceDelta": 4000
+            },
+            {
+              "name": "No Onion",
+              "priceDelta": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "French Fries",
+      "category": "Fries",
+      "basePrice": 10000,
+      "available": true,
+      "aliases": [
+        "french fries",
+        "fries",
+        "ফ্রেঞ্চ ফ্রাই",
+        "ফ্রাই"
+      ],
+      "modifierGroups": [
+        {
+          "name": "Size",
+          "required": true,
+          "minSelect": 1,
+          "maxSelect": 1,
+          "modifiers": [
+            {
+              "name": "Regular",
+              "priceDelta": 0
+            },
+            {
+              "name": "Large",
+              "priceDelta": 5000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Masala Fries",
+      "category": "Fries",
+      "basePrice": 12000,
+      "available": true,
+      "aliases": [
+        "masala fries",
+        "মসলা ফ্রাই",
+        "moshla fries"
+      ],
+      "modifierGroups": [
+        {
+          "name": "Size",
+          "required": true,
+          "minSelect": 1,
+          "maxSelect": 1,
+          "modifiers": [
+            {
+              "name": "Regular",
+              "priceDelta": 0
+            },
+            {
+              "name": "Large",
+              "priceDelta": 5000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Coke",
+      "category": "Drinks",
+      "basePrice": 4000,
+      "available": true,
+      "aliases": [
+        "coke",
+        "coca cola",
+        "কোক",
+        "কোকা কোলা"
+      ],
+      "modifierGroups": [
+        {
+          "name": "Size",
+          "required": true,
+          "minSelect": 1,
+          "maxSelect": 1,
+          "modifiers": [
+            {
+              "name": "Regular",
+              "priceDelta": 0
+            },
+            {
+              "name": "Large",
+              "priceDelta": 2000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sprite",
+      "category": "Drinks",
+      "basePrice": 4000,
+      "available": true,
+      "aliases": [
+        "sprite",
+        "স্প্রাইট"
+      ],
+      "modifierGroups": [
+        {
+          "name": "Size",
+          "required": true,
+          "minSelect": 1,
+          "maxSelect": 1,
+          "modifiers": [
+            {
+              "name": "Regular",
+              "priceDelta": 0
+            },
+            {
+              "name": "Large",
+              "priceDelta": 2000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Water",
+      "category": "Drinks",
+      "basePrice": 2000,
+      "available": true,
+      "aliases": [
+        "water",
+        "mineral water",
+        "pani",
+        "পানি"
+      ],
+      "modifierGroups": [
+        {
+          "name": "Size",
+          "required": true,
+          "minSelect": 1,
+          "maxSelect": 1,
+          "modifiers": [
+            {
+              "name": "Regular",
+              "priceDelta": 0
+            },
+            {
+              "name": "Large",
+              "priceDelta": 2000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chicken Burger Combo",
+      "category": "Combos",
+      "basePrice": 35000,
+      "available": true,
+      "aliases": [
+        "chicken burger combo",
+        "chicken combo",
+        "চিকেন কম্বো",
+        "murgir combo"
+      ],
+      "modifierGroups": [
+        {
+          "name": "Drink",
+          "required": true,
+          "minSelect": 1,
+          "maxSelect": 1,
+          "modifiers": [
+            {
+              "name": "Coke",
+              "priceDelta": 0
+            },
+            {
+              "name": "Sprite",
+              "priceDelta": 0
+            },
+            {
+              "name": "Water",
+              "priceDelta": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

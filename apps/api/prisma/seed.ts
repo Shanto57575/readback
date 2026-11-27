@@ -1,7 +1,10 @@
 import { existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { menuImportSchema } from "@readback/shared";
+import dhakaMenu from "@readback/shared/fixtures/dhaka-burger-house.menu.json" with { type: "json" };
 import { hashPassword } from "../src/auth/password.js";
 import { createPrismaClient, type PrismaClient } from "../src/db.js";
+import { importMenu } from "../src/menu/import-menu.js";
 
 // Two restaurants: the demo one, and a second one used to check tenant isolation by hand.
 export const SEED_RESTAURANTS = [
@@ -33,6 +36,17 @@ export async function seed(prisma: PrismaClient, password: string): Promise<void
       data: { ...restaurant, users: { create: { email: ownerEmail, passwordHash } } },
     });
   }
+  await seedDemoMenu(prisma);
+}
+
+// Loads the demo menu only into an empty one, so re-seeding never wipes edits.
+async function seedDemoMenu(prisma: PrismaClient): Promise<void> {
+  const { restaurantId } = await prisma.user.findUniqueOrThrow({
+    where: { email: SEED_RESTAURANTS[0].ownerEmail },
+  });
+  const existingItems = await prisma.menuItem.count({ where: { restaurantId } });
+  if (existingItems > 0) return;
+  await importMenu(prisma, restaurantId, menuImportSchema.parse(dhakaMenu));
 }
 
 async function main(): Promise<void> {

@@ -227,6 +227,9 @@ importers:
       '@readback/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@readback/verifier':
+        specifier: workspace:*
+        version: link:../../packages/verifier
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7

@@ -1,0 +1,63 @@
+// The menu is the source of truth the verifier checks orders against.
+// All prices are integers in minor units (e.g. 4000 = 40.00 BDT).
+
+model MenuItem {
+  id           String   @id @default(uuid(7))
+  restaurantId String
+  name         String
+  category     String
+  basePrice    Int
+  available    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  restaurant     Restaurant      @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  aliases        MenuAlias[]
+  modifierGroups ModifierGroup[]
+
+  // Two items with the same name would make matching by name ambiguous.
+  @@unique([restaurantId, name])
+  @@index([restaurantId])
+}
+
+// Other ways a customer may say an item name (English, Bangla script, Banglish).
+// restaurantId is repeated here so the database can keep aliases unique per restaurant.
+model MenuAlias {
+  id           String @id @default(uuid(7))
+  restaurantId String
+  menuItemId   String
+  alias        String
+  normalized   String // normalizeText(alias) from @readback/verifier
+
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+
+  @@unique([restaurantId, normalized])
+  @@index([menuItemId])
+}
+
+// A choice attached to one item, e.g. "Size". Tenant scoping goes through the item.
+model ModifierGroup {
+  id         String  @id @default(uuid(7))
+  menuItemId String
+  name       String
+  required   Boolean @default(false)
+  minSelect  Int     @default(0)
+  maxSelect  Int     @default(1)
+
+  menuItem  MenuItem   @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  modifiers Modifier[]
+
+  @@index([menuItemId])
+}
+
+model Modifier {
+  id         String  @id @default(uuid(7))
+  groupId    String
+  name       String
+  priceDelta Int     @default(0)
+  available  Boolean @default(true)
+
+  group ModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+}
