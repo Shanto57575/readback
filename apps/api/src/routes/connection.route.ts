@@ -40,16 +40,13 @@ export function createConnectionRouter({ prisma, secretEncKey, publicApiUrl }: D
     res.json(toResponse(connection));
   });
 
-  // Creates the connection, or replaces its secret (the old secret stops working at once).
+  // Creates the connection, or replaces its secret (the old secret stops working at once). A
+  // linked assistant stays linked; after a rotation, run vapi:setup so Vapi sends the new secret.
   router.post("/vapi", async (req, res) => {
     const { restaurantId } = getAuth(req);
-    const { authMode, assistantId } = createConnectionSchema.parse(req.body ?? {});
+    const { authMode } = createConnectionSchema.parse(req.body ?? {});
     const secret = generateSecret();
-    const data = {
-      authMode,
-      assistantId: assistantId ?? null,
-      secretEncrypted: encryptSecret(secret, secretEncKey),
-    };
+    const data = { authMode, secretEncrypted: encryptSecret(secret, secretEncKey) };
 
     const existing = await prisma.providerConnection.findUnique({ where: { restaurantId } });
     const connection = existing

@@ -2,9 +2,10 @@ import { z } from "zod";
 
 // Request and responses of /api/connections/vapi.
 
+// No assistantId here: only the server links an assistant (pnpm vapi:setup). A client-chosen id
+// would let any account pull another restaurant's calls and recordings through our Vapi key.
 export const createConnectionSchema = z.object({
   authMode: z.enum(["bearer", "hmac"]).default("bearer"),
-  assistantId: z.string().trim().min(1).max(200).optional(),
 });
 
 export type CreateConnectionInput = z.input<typeof createConnectionSchema>;

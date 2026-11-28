@@ -6,6 +6,7 @@ import { Prisma } from "../generated/prisma/client.js";
 import type { EventProcessor } from "../processing/event-processor.js";
 import { vapiAdapter } from "./adapter.js";
 import { capturePayload } from "./capture.js";
+import { redactVapiPayload } from "./redact.js";
 import { authenticateVapiRequest, parseJsonBody } from "./connection-auth.js";
 
 type Deps = { prisma: PrismaClient; logger: Logger; secretEncKey: Buffer; processor: EventProcessor; captureDir?: string };
@@ -20,8 +21,9 @@ export function createWebhookRouter({ prisma, logger, secretEncKey, processor, c
 
   router.post("/api/webhooks/vapi/:connectionId", rawJson, async (req, res) => {
     const connection = await authenticateVapiRequest(prisma, secretEncKey, logger, req);
-    await capturePayload(captureDir, "webhook", req, logger);
-    const payload = parseJsonBody(req);
+    // Our secret is copied into the body by Vapi: it is redacted before anything is kept.
+    const payload = redactVapiPayload(parseJsonBody(req));
+    await capturePayload(captureDir, "webhook", payload, logger);
     const envelope = vapiAdapter.envelope(payload);
     const dedupKey = vapiAdapter.dedupKey(payload);
     if (!envelope || !dedupKey) {

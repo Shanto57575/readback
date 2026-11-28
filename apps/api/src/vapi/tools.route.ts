@@ -18,8 +18,9 @@ export function createToolsRouter({ prisma, logger, secretEncKey, captureDir }: 
 
   router.post("/api/vapi/:connectionId/tools", rawJson, async (req, res) => {
     const connection = await authenticateVapiRequest(prisma, secretEncKey, logger, req);
-    await capturePayload(captureDir, "tool-calls", req, logger);
-    const parsed = toolCallsSchema.safeParse(parseJsonBody(req));
+    const body = parseJsonBody(req);
+    await capturePayload(captureDir, "tool-calls", body, logger);
+    const parsed = toolCallsSchema.safeParse(body);
     if (!parsed.success) throw new HttpError(400, "BAD_PAYLOAD", "Expected a tool-calls message");
 
     const { call, toolCallList } = parsed.data.message;

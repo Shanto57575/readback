@@ -78,11 +78,12 @@ export function createCallsRouter(prisma: PrismaClient, recordingLink?: Recordin
   // Redirects the <audio> player to a short-lived link for this call's recording.
   router.get("/:id/recording", async (req, res) => {
     const { restaurantId } = getAuth(req);
-    const call = await prisma.call.findFirst({
-      where: { id: req.params.id, restaurantId, recordingUrl: { not: null } },
-      select: { providerCallId: true },
-    });
-    const link = call && recordingLink ? await recordingLink(call.providerCallId) : null;
+    const [call, connection] = await Promise.all([
+      prisma.call.findFirst({ where: { id: req.params.id, restaurantId, recordingUrl: { not: null } }, select: { providerCallId: true } }),
+      prisma.providerConnection.findUnique({ where: { restaurantId }, select: { assistantId: true } }),
+    ]);
+    const assistantId = connection?.assistantId;
+    const link = call && assistantId && recordingLink ? await recordingLink(call.providerCallId, assistantId) : null;
     if (!link) throw notFound("Recording");
     res.set("Cache-Control", "no-store").redirect(302, link);
   });
