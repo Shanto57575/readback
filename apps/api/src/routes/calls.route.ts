@@ -3,6 +3,7 @@ import { Router } from "express";
 import { getAuth } from "../auth/require-auth.js";
 import type { PrismaClient } from "../db.js";
 import { notFound } from "../menu/db-errors.js";
+import type { RecordingLink } from "../vapi/recording.js";
 import { createdAtRange } from "./date-range.js";
 import { afterCursor, newestFirst, toPage } from "./pagination.js";
 import { findingCallSelect, toCallBase, toFinding, toSnapshots, toTicket } from "./read-mappers.js";
@@ -17,7 +18,8 @@ function findingCountsOf(findings: { severity: Severity; reviewStatus: string }[
 }
 
 // Mounted at /api/calls behind requireAuth. Every query filters by the session's restaurantId.
-export function createCallsRouter(prisma: PrismaClient): Router {
+// Without a recordingLink (no VAPI_PRIVATE_KEY) recordings are not available.
+export function createCallsRouter(prisma: PrismaClient, recordingLink?: RecordingLink): Router {
   const router = Router();
 
   router.get("/", async (req, res) => {
@@ -71,6 +73,18 @@ export function createCallsRouter(prisma: PrismaClient): Router {
       tickets: call.tickets.map(toTicket),
     };
     res.json(detail);
+  });
+
+  // Redirects the <audio> player to a short-lived link for this call's recording.
+  router.get("/:id/recording", async (req, res) => {
+    const { restaurantId } = getAuth(req);
+    const call = await prisma.call.findFirst({
+      where: { id: req.params.id, restaurantId, recordingUrl: { not: null } },
+      select: { providerCallId: true },
+    });
+    const link = call && recordingLink ? await recordingLink(call.providerCallId) : null;
+    if (!link) throw notFound("Recording");
+    res.set("Cache-Control", "no-store").redirect(302, link);
   });
 
   return router;

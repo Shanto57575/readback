@@ -18,6 +18,8 @@ export const envSchema = z.object({
     .transform((value) => value === "true"),
   // Live test calls stop for the day once Vapi costs reach this many US dollars.
   VOICE_DAILY_BUDGET_USD: z.coerce.number().min(0).max(1000).default(1),
+  // Server-side Vapi API key (recordings, reconciliation). Never sent to the browser.
+  VAPI_PRIVATE_KEY: z.preprocess((value) => (value === "" ? undefined : value), z.string().optional()),
   // Dev only: a folder where every authenticated Vapi request body is saved (for fixtures).
   VAPI_CAPTURE_DIR: z.preprocess((value) => (value === "" ? undefined : value), z.string().optional()),
   PUBLIC_API_URL: z.preprocess(
