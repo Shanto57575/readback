@@ -16,10 +16,22 @@ export type VoiceClient = {
 };
 export type CreateVoiceClient = (publicKey: string) => Promise<VoiceClient>;
 
+type VapiClass = new (publicKey: string) => unknown;
+
 const createVapiClient: CreateVoiceClient = async (publicKey) => {
-  const { default: Vapi } = await import("@vapi-ai/web");
-  return new Vapi(publicKey) as unknown as VoiceClient;
+  const Vapi = vapiClassOf(await import("@vapi-ai/web"));
+  return new Vapi(publicKey) as VoiceClient;
 };
+
+// The SDK is CommonJS (`exports.default = Vapi`). Depending on how the bundler wraps it, the
+// class is at `module.default` or one level deeper at `module.default.default`.
+export function vapiClassOf(module: unknown): VapiClass {
+  const outer = (module as { default?: unknown }).default;
+  const inner = (outer as { default?: unknown } | undefined)?.default;
+  const found = typeof outer === "function" ? outer : inner;
+  if (typeof found !== "function") throw new Error("Could not load the Vapi web SDK");
+  return found as VapiClass;
+}
 
 type Config = { publicKey: string; assistantId: string };
 
