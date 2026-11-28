@@ -37,7 +37,7 @@ describe("correctionMessage", () => {
       "BDT",
     );
     expect(message).toBe(
-      "Not submitted. 'pizza' is not on the menu. Coke needs a size: Regular or Large. Please fix the order and submit again.",
+      "Not submitted. 'pizza' is not on the menu. Coke needs a size: Regular or Large. Please fix the order with the customer and try again.",
     );
   });
 
@@ -60,7 +60,7 @@ describe("correctionMessage", () => {
     expect(message).toContain("'Huge' is not available for Coke.");
     expect(message).toContain("Coke allows only 1 size choice(s).");
     expect(message).toContain("A quantity of 50 for Coke is not allowed (1 to 20).");
-    expect(message).toContain("The total is 560 BDT, not 500 BDT.");
+    expect(message).toContain("The total is 560 taka, not 500 taka.");
     expect(message).toContain("raw NO_READBACK");
     expect(message).not.toMatch(/\n/);
   });
@@ -77,6 +77,6 @@ describe("submittedMessage", () => {
   it("gives the total and a short ticket number", () => {
     const id = "019a1b2c-3d4e-7f00-8abc-def012345678";
     expect(shortTicketId(id)).toBe("345678");
-    expect(submittedMessage(56000, "BDT", id)).toBe("Order submitted. Total 560 BDT. Ticket #345678.");
+    expect(submittedMessage(56000, "BDT", id)).toBe("Order submitted. Total 560 taka. Ticket #345678.");
   });
 });

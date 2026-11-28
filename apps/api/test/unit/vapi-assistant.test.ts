@@ -69,9 +69,22 @@ describe("buildSystemPrompt", () => {
     expect(prompt).not.toContain("Jumbo");
   });
 
-  it("tells the agent to read back before submitting", () => {
-    expect(prompt).toMatch(/read the whole order back/);
-    expect(prompt).toMatch(/Call submit_order only after/);
+  it("has the agent read back check_order's total instead of adding prices itself", () => {
+    expect(prompt).toMatch(/Never add up prices yourself/);
+    expect(prompt).toMatch(/read back exactly its items and total/);
+    expect(prompt).toMatch(/Call submit_order only after the customer says yes/);
+  });
+
+  it("speaks money as taka, never the currency code, and never says the restaurant name", () => {
+    expect(prompt).toContain('"560 taka"');
+    expect(prompt).not.toContain("BDT");
+    expect(prompt).not.toContain("Dhaka Burger House");
+  });
+
+  it("asks before guessing and hangs up when done", () => {
+    expect(prompt).toContain('"Anything else?"');
+    expect(prompt).toMatch(/replaces an item or is added, ask/);
+    expect(prompt).toMatch(/use the endCall tool to hang up/);
   });
 });
 
@@ -80,9 +93,26 @@ describe("buildAssistantConfig", () => {
     const config = buildAssistantConfig(input);
     expect(config.server).toMatchObject({ url: input.webhookUrl, headers: { "X-Vapi-Secret": "s3cret" } });
     expect(config.server.backoffPlan).toEqual({ type: "exponential", maxRetries: 5, baseDelaySeconds: 1 });
-    const [tool] = config.model.tools;
-    expect(tool?.function.name).toBe("submit_order");
-    expect(tool?.server).toMatchObject({ url: input.toolUrl, headers: { "X-Vapi-Secret": "s3cret" } });
+    const functions = config.model.tools.filter((tool) => "function" in tool);
+    expect(functions.map((tool) => tool.function.name)).toEqual(["check_order", "submit_order"]);
+    for (const tool of functions) {
+      expect(tool.server).toMatchObject({ url: input.toolUrl, headers: { "X-Vapi-Secret": "s3cret" } });
+    }
+  });
+
+  it("lets the agent hang up and caps stuck calls at 3 minutes", () => {
+    const config = buildAssistantConfig(input);
+    expect(config.model.tools).toContainEqual({ type: "endCall" });
+    expect(MAX_CALL_SECONDS).toBe(180);
+  });
+
+  it("uses LiveKit turn detection for English only (it does not support Bangla)", () => {
+    expect(buildAssistantConfig(input).startSpeakingPlan).toEqual({ smartEndpointingPlan: { provider: "livekit" } });
+    expect("startSpeakingPlan" in buildAssistantConfig({ ...input, transcriber: "T1" })).toBe(false);
+  });
+
+  it("turns off Vapi's unused success evaluation", () => {
+    expect(buildAssistantConfig(input).analysisPlan.successEvaluationPlan).toEqual({ enabled: false });
   });
 
   it("caps call length and asks for the messages the processor reads", () => {

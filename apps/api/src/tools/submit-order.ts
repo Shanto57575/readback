@@ -47,7 +47,7 @@ export async function submitOrder(prisma: PrismaClient, input: SubmitOrderInput)
   return { toolCallId, result: submittedMessage(ticket.total, currency, ticket.id, ticket.replaced) };
 }
 
-function parseArguments(raw: unknown): unknown {
+export function parseArguments(raw: unknown): unknown {
   if (typeof raw !== "string") return raw;
   try {
     return JSON.parse(raw);
@@ -103,7 +103,7 @@ async function saveTicket(prisma: PrismaClient, ticket: NewTicket) {
   }
 }
 
-function withModifierNames(lines: ResolvedLine[], menu: Menu): TicketLine[] {
+export function withModifierNames(lines: ResolvedLine[], menu: Menu): TicketLine[] {
   const names = new Map(
     menu.items.flatMap((item) =>
       item.modifierGroups.flatMap((group) => group.modifiers.map((m) => [m.id, m.name] as const)),
