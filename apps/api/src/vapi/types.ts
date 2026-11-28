@@ -25,6 +25,7 @@ export type NormalizedCall = {
   recordingUrl?: string; // http(s) only
   summary?: string;
   detectedLanguage?: string;
+  transcriberConfig?: string; // phase-4 experiment label (T1, T2, en)
   // Holds requestedOrder / confirmedOrder / confirmedTotal; checked by the processor.
   structuredData?: Record<string, unknown>;
   structuredDataSource?: StructuredDataSource;

@@ -77,9 +77,19 @@ function normalizeReport(message: EndOfCallReport, raw: unknown): NormalizedCall
     transcript: message.artifact?.transcript,
     recordingUrl: httpUrlOrUndefined(message.artifact?.recordingUrl),
     summary: message.analysis?.summary,
+    transcriberConfig: transcriberLabelOf(message),
     ...structuredDataOf(message),
     raw,
   };
+}
+
+// The experiment label vapi:setup puts in the assistant's metadata; Vapi copies the assistant
+// into the report (verified on a live call). GET /call has no assistant, so reconciled calls
+// have no label.
+function transcriberLabelOf(message: EndOfCallReport): string | undefined {
+  const assistant = (message as { assistant?: { metadata?: { transcriberConfig?: unknown } } }).assistant;
+  const label = assistant?.metadata?.transcriberConfig;
+  return typeof label === "string" && label.length <= 40 ? label : undefined;
 }
 
 // The dashboard puts this in an <audio> tag, so only plain web URLs are kept.

@@ -115,3 +115,15 @@ describe("normalize", () => {
     expect(() => vapiAdapter.normalize(noStatus)).toThrow();
   });
 });
+
+describe("transcriber label", () => {
+  const report = (metadata: unknown) => ({ message: { type: "end-of-call-report", call: { id: "c" }, assistant: { metadata } } });
+  it("is read from the assistant metadata Vapi copies into the report", () => {
+    expect(vapiAdapter.normalize(report({ app: "readback", transcriberConfig: "T2" }))?.transcriberConfig).toBe("T2");
+  });
+  it("is left out when missing or not a short string", () => {
+    expect(vapiAdapter.normalize(report(undefined))?.transcriberConfig).toBeUndefined();
+    expect(vapiAdapter.normalize(report({ transcriberConfig: 7 }))?.transcriberConfig).toBeUndefined();
+    expect(vapiAdapter.normalize(report({ transcriberConfig: "x".repeat(41) }))?.transcriberConfig).toBeUndefined();
+  });
+});

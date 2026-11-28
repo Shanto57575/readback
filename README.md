@@ -87,6 +87,7 @@ your `SEED_DEMO_PASSWORD`.
 | `pnpm db:seed` | `prisma db seed` (safe to run again) |
 | `pnpm replay <fixture>` | POST a Vapi fixture to the local API with valid auth (see below) |
 | `pnpm vapi:setup [--transcriber en|T1|T2]` | Create or update the live Vapi assistant from the menu (see below) |
+| `pnpm reconcile` | Fetch ended Vapi calls of the last 3 days whose report never arrived (the API also does this every 15 min) |
 | `pnpm --filter @readback/api db:migrate:dev` | create a new migration after changing the schema |
 
 ## The dashboard

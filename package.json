@@ -15,7 +15,8 @@
     "db:migrate": "pnpm --filter @readback/api db:migrate",
     "db:seed": "pnpm --filter @readback/api db:seed",
     "replay": "pnpm --filter @readback/api replay",
-    "vapi:setup": "pnpm --filter @readback/api vapi:setup"
+    "vapi:setup": "pnpm --filter @readback/api vapi:setup",
+    "reconcile": "pnpm --filter @readback/api reconcile"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

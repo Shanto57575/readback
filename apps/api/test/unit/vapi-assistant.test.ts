@@ -88,7 +88,7 @@ describe("buildAssistantConfig", () => {
   it("caps call length and asks for the messages the processor reads", () => {
     const config = buildAssistantConfig(input);
     expect(config.maxDurationSeconds).toBe(MAX_CALL_SECONDS);
-    expect(config.serverMessages).toEqual(["status-update", "end-of-call-report", "language-changed"]);
+    expect(config.serverMessages).toEqual(["status-update", "end-of-call-report", "language-change-detected"]);
     expect(config.analysisPlan.structuredDataPlan.schema.required).toContain("confirmedOrder");
   });
 
