@@ -17,8 +17,9 @@ export function correctionMessage(findings: Finding[], menu: Menu, currency: str
   return oneLine(`Not submitted. ${unique.join(" ")} Please fix the order and submit again.`);
 }
 
-export function submittedMessage(total: number, currency: string, ticketId: string): string {
-  return `Order submitted. Total ${formatMoney(total, currency)}. Ticket #${shortTicketId(ticketId)}.`;
+export function submittedMessage(total: number, currency: string, ticketId: string, replaced = false): string {
+  const what = replaced ? "Order updated" : "Order submitted";
+  return `${what}. Total ${formatMoney(total, currency)}. Ticket #${shortTicketId(ticketId)}.`;
 }
 
 // The last 6 characters of the id are random in a UUIDv7, and easy to read out.
