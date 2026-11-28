@@ -59,6 +59,7 @@ function callFields(existing: ExistingCall, event: NormalizedCall) {
     recordingUrl: event.recordingUrl,
     summaryEn: event.summary,
     detectedLanguage: event.detectedLanguage,
+    transcriberConfig: event.transcriberConfig,
     raw: isReport || fillGap ? (event.raw as Prisma.InputJsonValue) : undefined,
   };
 }

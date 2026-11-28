@@ -30,3 +30,11 @@ export async function vapiRequest<T>(
   if (!res.ok) throw new VapiApiError(res.status, text);
   return (text ? JSON.parse(text) : null) as T;
 }
+
+// GET /call for one assistant, newest first (Vapi's default). limit max is 1000.
+export function vapiListCalls(privateKey: string, fetchImpl: VapiFetch = fetch) {
+  return <T>(assistantId: string, createdAfter: Date) => {
+    const query = new URLSearchParams({ assistantId, createdAtGt: createdAfter.toISOString(), limit: "1000" });
+    return vapiRequest<T[]>(privateKey, "GET", `/call?${query}`, undefined, fetchImpl);
+  };
+}

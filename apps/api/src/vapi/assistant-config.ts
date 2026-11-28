@@ -52,7 +52,7 @@ export function buildAssistantConfig(input: AssistantInput) {
       messages: [{ role: "system", content: buildSystemPrompt(input.restaurantName, input.menu, input.currency) }],
       tools: [submitOrderTool(input.toolUrl, headers)],
     },
-    serverMessages: ["status-update", "end-of-call-report", "language-changed"],
+    serverMessages: ["status-update", "end-of-call-report", "language-change-detected"],
     server: {
       url: input.webhookUrl,
       headers,
