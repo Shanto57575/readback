@@ -140,3 +140,11 @@ describe("vapiRequest", () => {
     await expect(vapiRequest("pk", "GET", "/call", undefined, fetchImpl)).rejects.toBeInstanceOf(VapiApiError);
   });
 });
+
+describe("STRUCTURED_DATA_PROMPT", () => {
+  it("keeps sizes and options out of item names (live call: \"regular Coke\" was not matched)", async () => {
+    const { STRUCTURED_DATA_PROMPT } = await import("../../src/vapi/assistant-prompt.js");
+    expect(STRUCTURED_DATA_PROMPT).toContain('is name "fries" with modifiers ["large"]');
+    expect(STRUCTURED_DATA_PROMPT).toContain("{{schema}}");
+  });
+});

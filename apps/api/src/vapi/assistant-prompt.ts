@@ -48,6 +48,7 @@ export const STRUCTURED_DATA_PROMPT = [
   "- confirmedOrder: exactly what the AGENT read back and the customer accepted. If the agent never read the order back, use an empty lines list.",
   "- confirmedTotal: the total the agent said in the read-back, as a number. Use -1 if the agent said no total.",
   "- Keep item and choice names as spoken. Do not translate or correct them.",
+  "- Sizes and options are modifiers, never part of the name: \"1 large fries\" is name \"fries\" with modifiers [\"large\"]; \"a regular Coke\" is name \"Coke\" with modifiers [\"regular\"].",
   "- If there was no order at all, use empty lines lists and orderPlaced false.",
   "",
   "Json Schema:\n{{schema}}",
