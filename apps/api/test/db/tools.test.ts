@@ -34,7 +34,7 @@ describe("submit_order tool", () => {
 
     const [ticket] = await ticketsOf(connection);
     expect(res.body).toEqual({
-      results: [{ toolCallId: "toolcall-clean-1", result: `Order submitted. Total 560 BDT. Ticket #${ticket!.id.replace(/-/g, "").slice(-6).toUpperCase()}.` }],
+      results: [{ toolCallId: "toolcall-clean-1", result: `Order submitted. Total 560 taka. Ticket #${ticket!.id.replace(/-/g, "").slice(-6).toUpperCase()}.` }],
     });
     expect(ticket).toMatchObject({ providerCallId: "call-clean-1", idempotencyKey: "call-clean-1:toolcall-clean-1", total: 56000, status: "new" });
     expect(ticket!.items).toEqual([
@@ -56,7 +56,7 @@ describe("submit_order tool", () => {
     expect(res.body).toEqual({
       results: [{
         toolCallId: "toolcall-invalid-1",
-        result: "Not submitted. 'pizza' is not on the menu. Coke needs a size: Regular or Large. Please fix the order and submit again.",
+        result: "Not submitted. 'pizza' is not on the menu. Coke needs a size: Regular or Large. Please fix the order with the customer and try again.",
       }],
     });
     expect(await prisma.kitchenTicket.count({ where: { providerCallId: "call-invalid-1" } })).toBe(0);
@@ -65,7 +65,7 @@ describe("submit_order tool", () => {
   it("accepts arguments sent as a JSON string", async () => {
     const args = JSON.stringify({ lines: [{ name: "pani", quantity: 1, modifiers: ["large"] }] });
     const res = await callTool(connection, toolCall("call-string-args", "t-1", args));
-    expect(res.body.results[0].result).toMatch(/^Order submitted\. Total 40 BDT\./);
+    expect(res.body.results[0].result).toMatch(/^Order submitted\. Total 40 taka\./);
   });
 
   it("answers with an error result for bad arguments, an empty order or an unknown tool", async () => {
@@ -119,7 +119,7 @@ describe("the customer changes the order during the call", () => {
     const tickets = await ticketsOf(connection);
     expect(tickets).toHaveLength(1);
     expect(tickets[0]).toMatchObject({ total: 84000, idempotencyKey: "change-1:t2", status: "new" });
-    expect(res.body.results[0].result).toMatch(/^Order updated\. Total 840 BDT\. Ticket #/);
+    expect(res.body.results[0].result).toMatch(/^Order updated\. Total 840 taka\. Ticket #/);
   });
 
   it("leaves a ticket the kitchen started alone and opens a new one", async () => {
@@ -178,5 +178,45 @@ describe("tool call then end-of-call report", () => {
     const call = await findingsOf("call-e2e-changed");
     expect(call.findings.map((f) => f.code)).toEqual(["SENT_DIFFERS_FROM_CONFIRMED"]);
     expect(call.findings[0]?.evidence).toMatchObject({ confirmed: 3, sent: 2 });
+  });
+});
+
+describe("check_order tool", () => {
+  let connection: TestConnection;
+  beforeAll(async () => {
+    connection = (await setupVapiRestaurant(app, "tool-check@example.com")).connection;
+  });
+  const check = (args: unknown, toolCallId = "q1") => callTool(connection, toolCall("check-1", toolCallId, args, "check_order"));
+
+  it("answers with the order in menu names and the exact total, and creates no ticket", async () => {
+    // The live call where the agent said 730 taka for this order (it costs 830).
+    const order = {
+      lines: [
+        { name: "beef burger", quantity: 2, modifiers: ["extra cheese"] },
+        { name: "coke", quantity: 1, modifiers: ["regular"] },
+        { name: "fries", quantity: 1, modifiers: ["large"] },
+      ],
+    };
+    const res = await check(order).expect(200);
+    expect(res.body).toEqual({
+      results: [
+        {
+          toolCallId: "q1",
+          result:
+            "Valid. Order: 2 Beef Burger (Extra Cheese); 1 Coke (Regular); 1 French Fries (Large). Total 830 taka. Read back exactly these items and this total.",
+        },
+      ],
+    });
+    expect(await ticketsOf(connection)).toHaveLength(0);
+  });
+
+  it("explains what to fix, like submit_order, without creating anything", async () => {
+    const res = await check({ lines: [{ name: "pizza", quantity: 1, modifiers: [] }, { name: "coke", quantity: 1, modifiers: [] }] }).expect(200);
+    expect(res.body.results[0].result).toBe(
+      "Not valid yet. 'pizza' is not on the menu. Coke needs a size: Regular or Large. Please fix the order with the customer and try again.",
+    );
+    expect((await check({ lines: [] }, "q2")).body.results[0].result).toBe("Not valid yet. The order is empty.");
+    expect((await check("not json", "q3")).body.results[0]).toHaveProperty("error");
+    expect(await ticketsOf(connection)).toHaveLength(0);
   });
 });

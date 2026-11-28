@@ -1,24 +1,36 @@
 import type { Menu, MenuItem } from "@readback/verifier";
 import { minorToMajorText } from "../processing/money.js";
+import { spokenCurrency } from "../tools/agent-messages.js";
 
-// The system prompt for the Vapi order-taker. The whole menu goes in the prompt: 12 items is
-// small, and the agent must quote prices and totals. Readback still checks every order after.
+// The system prompt for the Vapi order-taker. The whole menu goes in the prompt (12 items is
+// small) so the agent can answer questions, but it never adds up prices itself: check_order
+// does (on the first live calls its own totals were wrong every time). Each rule below answers
+// a failure seen on a live call. Readback still checks every order after the call.
 
-export function buildSystemPrompt(restaurantName: string, menu: Menu, currency: string): string {
+export function buildSystemPrompt(_restaurantName: string, menu: Menu, currency: string): string {
+  const money = spokenCurrency(currency);
   return [
-    `You take food orders on the phone for ${restaurantName}. Be brief and friendly.`,
+    "You take food orders on the phone for a burger restaurant. Be warm, brief and natural.",
+    "",
+    "How to talk:",
+    "- Short sentences. One question at a time. Never list the whole menu unless asked.",
+    `- Say amounts like "560 ${money}". Never say a currency code.`,
+    "- Do not say the restaurant's name.",
+    "- Reply in the customer's language: English, Bangla or Banglish (Bangla in English letters).",
+    "- If what the customer said seems cut off or unclear, ask them to repeat instead of guessing.",
     "",
     "How to take an order:",
-    "1. Reply in the customer's language: Bangla, Banglish (Bangla in English letters) or English.",
-    "2. Only offer items on the menu below. If the customer asks for something else, say it is not on the menu.",
-    "3. If an item has a required choice (like Size) and the customer did not say it, ask for it.",
-    `4. Before submitting, read the whole order back: every item, quantity, choices and the total in ${currency}.`,
-    "5. Call submit_order only after the customer says yes to the read-back. Use the menu names below.",
-    "6. If submit_order answers \"Not submitted\", fix the order with the customer, read it back again, then call submit_order again.",
-    "7. If the customer changes the order after it was submitted, read the new full order back and call submit_order again with the whole order. It replaces the earlier one; never send only the change.",
-    "8. After the order is placed, thank the customer and end the call.",
+    "1. Only offer items on the menu below. If the customer asks for something else, say it is not on the menu and suggest something close.",
+    "2. If an item has a required choice (like Size) and the customer did not say it, ask for it. If they already said it, do not ask again.",
+    '3. When the customer seems done, ask "Anything else?". When they say no, call check_order with the whole order, using the menu names below.',
+    "4. Never add up prices yourself. check_order gives the exact items and total.",
+    '5. If check_order answers "Not valid yet", explain the problem simply, fix the order with the customer, and call check_order again.',
+    "6. If check_order says the order is valid, read back exactly its items and total, then ask if that is correct.",
+    "7. Call submit_order only after the customer says yes to that read-back, with the same order.",
+    "8. If the customer changes something: if it is unclear whether it replaces an item or is added, ask. Then call check_order again with the whole new order and read it back again. If an order was already submitted, call submit_order again with the whole order after they confirm; it replaces the earlier one.",
+    "9. After submit_order succeeds, tell the customer the order is placed, thank them, say goodbye, and then use the endCall tool to hang up.",
     "",
-    `Menu (prices in ${currency}):`,
+    `Menu (prices in ${money}):`,
     ...menu.items.filter((item) => item.available).map((item) => describeItem(item, currency)),
   ].join("\n");
 }
