@@ -104,3 +104,18 @@ describe("live test call", () => {
     expect(screen.getByRole("alert").textContent).toBe("Meeting has ended");
   });
 });
+
+describe("vapiClassOf", () => {
+  class Fake {}
+  it("finds the SDK class however the bundler wrapped the CommonJS module", async () => {
+    const { vapiClassOf } = await import("@/lib/useVoiceCall");
+    expect(vapiClassOf({ default: Fake })).toBe(Fake);
+    expect(vapiClassOf({ default: { default: Fake, __esModule: true } })).toBe(Fake);
+    expect(() => vapiClassOf({ default: {} })).toThrow("Could not load the Vapi web SDK");
+  });
+
+  it("finds the class in the real installed SDK", async () => {
+    const { vapiClassOf } = await import("@/lib/useVoiceCall");
+    expect(typeof vapiClassOf(await import("@vapi-ai/web"))).toBe("function");
+  });
+});
