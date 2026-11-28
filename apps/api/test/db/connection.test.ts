@@ -57,16 +57,24 @@ describe("Vapi connection", () => {
 
   it("rotates the secret and keeps the same URLs", async () => {
     const before = await owner.get("/api/connections/vapi");
-    const res = await createConnection(owner, { authMode: "hmac", assistantId: "asst_123" });
+    // The linked assistant (set only by vapi:setup) survives a rotation.
+    await getTestPrisma().providerConnection.update({ where: { restaurantId }, data: { assistantId: "asst_linked" } });
+    const res = await createConnection(owner, { authMode: "hmac" });
     expect(res.status).toBe(200);
     expect(res.body.webhookUrl).toBe(before.body.webhookUrl);
-    expect(res.body.connection).toMatchObject({ authMode: "hmac", assistantId: "asst_123" });
+    expect(res.body.connection).toMatchObject({ authMode: "hmac", assistantId: "asst_linked" });
 
     const stored = await getTestPrisma().providerConnection.findUniqueOrThrow({
       where: { restaurantId },
     });
     expect(decryptSecret(stored.secretEncrypted, TEST_ENC_KEY)).toBe(res.body.secret);
     expect(await getTestPrisma().providerConnection.count({ where: { restaurantId } })).toBe(1);
+  });
+
+  it("never lets the client choose the assistant (another restaurant's calls would follow)", async () => {
+    const res = await createConnection(owner, { authMode: "hmac", assistantId: "someone-elses-assistant" });
+    expect(res.status).toBe(200);
+    expect(res.body.connection.assistantId).toBe("asst_linked");
   });
 
   it("rejects an unknown auth mode", async () => {

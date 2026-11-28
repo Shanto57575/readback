@@ -1,6 +1,7 @@
 import type { Logger } from "pino";
 import type { PrismaClient } from "../db.js";
 import { Prisma } from "../generated/prisma/client.js";
+import { redactVapiPayload } from "../vapi/redact.js";
 import type { EventProcessor } from "./event-processor.js";
 
 // Vapi does not retry webhooks unless told to, and a tunnel can be down. Reconciliation asks
@@ -81,8 +82,8 @@ export function reportFromCall(call: VapiCall): Prisma.InputJsonValue {
     artifact: call.artifact,
     analysis: call.analysis,
   };
-  // JSON drops undefined fields, as Vapi's own payloads do.
-  return JSON.parse(JSON.stringify({ message, reconciled: true })) as Prisma.InputJsonValue;
+  // JSON drops undefined fields, as Vapi's own payloads do. Redacted like webhook payloads.
+  return redactVapiPayload(JSON.parse(JSON.stringify({ message, reconciled: true }))) as Prisma.InputJsonValue;
 }
 
 export function startReconcileLoop(run: () => Promise<number>, logger: Logger, intervalMs = RECONCILE_INTERVAL_MS) {
