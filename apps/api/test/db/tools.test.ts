@@ -105,6 +105,41 @@ describe("submit_order tool", () => {
   });
 });
 
+describe("the customer changes the order during the call", () => {
+  let connection: TestConnection;
+  beforeAll(async () => {
+    connection = (await setupVapiRestaurant(app, "tool-change@example.com")).connection;
+  });
+  const burgers = (quantity: number) => ({ lines: [{ name: "beef burger", quantity, modifiers: [] }] });
+
+  it("replaces the call's ticket while the kitchen has not started it", async () => {
+    await callTool(connection, toolCall("change-1", "t1", burgers(2))).expect(200);
+    const res = await callTool(connection, toolCall("change-1", "t2", burgers(3))).expect(200);
+
+    const tickets = await ticketsOf(connection);
+    expect(tickets).toHaveLength(1);
+    expect(tickets[0]).toMatchObject({ total: 84000, idempotencyKey: "change-1:t2", status: "new" });
+    expect(res.body.results[0].result).toMatch(/^Order updated\. Total 840 BDT\. Ticket #/);
+  });
+
+  it("leaves a ticket the kitchen started alone and opens a new one", async () => {
+    const [started] = await ticketsOf(connection);
+    await prisma.kitchenTicket.update({ where: { id: started!.id }, data: { status: "preparing" } });
+    await callTool(connection, toolCall("change-1", "t3", burgers(1))).expect(200);
+
+    const tickets = await ticketsOf(connection);
+    expect(tickets.map((t) => [t.status, t.total])).toEqual([
+      ["preparing", 84000],
+      ["new", 28000],
+    ]);
+  });
+
+  it("never touches another call's ticket", async () => {
+    await callTool(connection, toolCall("change-2", "t1", burgers(1))).expect(200);
+    expect(await ticketsOf(connection)).toHaveLength(3);
+  });
+});
+
 describe("tool call then end-of-call report", () => {
   let connection: TestConnection;
   beforeAll(async () => {
