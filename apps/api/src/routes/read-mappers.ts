@@ -33,7 +33,8 @@ export function toCallBase(call: CallRow): CallBase {
     costMicros: call.costMicros,
     detectedLanguage: call.detectedLanguage,
     transcriberConfig: call.transcriberConfig,
-    recordingUrl: call.recordingUrl,
+    // Our own link: Vapi's stored URL is private (see vapi/recording.ts).
+    recordingUrl: call.recordingUrl ? `/api/calls/${call.id}/recording` : null,
     createdAt: call.createdAt.toISOString(),
   };
 }

@@ -22,6 +22,7 @@ import { createStatsRouter } from "./routes/stats.route.js";
 import { createTicketsRouter } from "./routes/tickets.route.js";
 import { createVoiceRouter } from "./routes/voice.route.js";
 import { createToolsRouter } from "./vapi/tools.route.js";
+import type { RecordingLink } from "./vapi/recording.js";
 import { createWebhookRouter } from "./vapi/webhook.route.js";
 
 export type AppDeps = {
@@ -36,6 +37,7 @@ export type AppDeps = {
   demo?: { enabled: boolean; send: DemoSender }; // DEMO_MODE; off when missing
   voiceBudgetMicros?: number; // VOICE_DAILY_BUDGET_USD in USD millionths; 1 USD when missing
   vapiCaptureDir?: string; // VAPI_CAPTURE_DIR (dev only): save real Vapi request bodies there
+  recordingLink?: RecordingLink; // from VAPI_PRIVATE_KEY; recordings are unavailable without it
 };
 
 export function createApp(deps: AppDeps): Express {
@@ -61,7 +63,7 @@ export function createApp(deps: AppDeps): Express {
   app.use(createAuthRouter({ prisma, isProduction }));
   app.use(createMeRouter(prisma));
   app.use(createRestaurantRouter(prisma));
-  app.use("/api/calls", requireAuth(prisma), createCallsRouter(prisma));
+  app.use("/api/calls", requireAuth(prisma), createCallsRouter(prisma, deps.recordingLink));
   app.use("/api/findings", requireAuth(prisma), createFindingsRouter(prisma));
   app.use("/api/tickets", requireAuth(prisma), createTicketsRouter(prisma));
   app.use("/api/stats", requireAuth(prisma), createStatsRouter(prisma));

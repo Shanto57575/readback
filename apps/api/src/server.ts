@@ -6,6 +6,7 @@ import { parseEnv, publicApiUrlOf } from "./env.js";
 import { createLogger } from "./logger.js";
 import { httpSender } from "./demo/demo.route.js";
 import { createEventProcessor, startRetryLoop } from "./processing/event-processor.js";
+import { vapiRecordingLink } from "./vapi/recording.js";
 
 // Values already set in the shell win over .env (Node's loader never overrides them).
 if (existsSync(".env")) process.loadEnvFile(".env");
@@ -27,6 +28,7 @@ const app = createApp({
   demo: { enabled: env.DEMO_MODE, send: httpSender(`http://localhost:${env.PORT}`) },
   voiceBudgetMicros: Math.round(env.VOICE_DAILY_BUDGET_USD * 1_000_000),
   // Never in production: payloads hold transcripts with customers' personal data.
+  recordingLink: env.VAPI_PRIVATE_KEY ? vapiRecordingLink(env.VAPI_PRIVATE_KEY) : undefined,
   vapiCaptureDir: env.NODE_ENV === "production" ? undefined : env.VAPI_CAPTURE_DIR,
 });
 if (env.DEMO_MODE) logger.warn("DEMO_MODE is on: the dashboard can simulate calls");
