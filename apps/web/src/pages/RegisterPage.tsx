@@ -1,9 +1,10 @@
 import { registerSchema } from "@readback/shared";
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { useMe, useRegister } from "@/api/auth";
 import { AuthCard } from "@/components/AuthCard";
 import { FormField } from "@/components/FormField";
+import { PasswordField } from "@/components/PasswordField";
 import { Button } from "@/components/ui/button";
 import { toFieldErrors, type FieldErrors } from "@/lib/form-errors";
 
@@ -17,7 +18,7 @@ export function RegisterPage() {
 
   if (me.data) return <Navigate to="/" replace />;
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const parsed = registerSchema.safeParse({
@@ -44,13 +45,25 @@ export function RegisterPage() {
       }
     >
       <form className="grid gap-4" onSubmit={handleSubmit} noValidate>
-        <FormField name="restaurantName" label="Restaurant name" error={errors.restaurantName} />
-        <FormField name="email" label="Email" type="email" autoComplete="email" error={errors.email} />
         <FormField
+          name="restaurantName"
+          label="Restaurant name"
+          placeholder="e.g. Dhaka Burger House"
+          error={errors.restaurantName}
+        />
+        <FormField
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@restaurant.com"
+          error={errors.email}
+        />
+        <PasswordField
           name="password"
           label="Password (at least 8 characters)"
-          type="password"
           autoComplete="new-password"
+          placeholder="At least 8 characters"
           error={errors.password}
         />
         {register.error && (

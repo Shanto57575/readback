@@ -94,6 +94,32 @@ describe("login page", () => {
   });
 });
 
+describe("password eye button and placeholders", () => {
+  it("shows and hides the password without submitting the form", async () => {
+    const fetchMock = mockApi({ "GET /api/me": unauthenticated });
+    renderApp("/login");
+    const password = (await screen.findByLabelText("Password")) as HTMLInputElement;
+    await userEvent.type(password, "secret123");
+    expect(password.type).toBe("password");
+
+    await userEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(password.type).toBe("text");
+    expect(password.value).toBe("secret123");
+
+    await userEvent.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(password.type).toBe("password");
+    expect(fetchMock).not.toHaveBeenCalledWith("/api/auth/login", expect.anything());
+  });
+
+  it("gives every field a placeholder", async () => {
+    mockApi({ "GET /api/me": unauthenticated });
+    renderApp("/register");
+    expect(await screen.findByPlaceholderText("e.g. Dhaka Burger House")).toBeTruthy();
+    expect(screen.getByPlaceholderText("you@restaurant.com")).toBeTruthy();
+    expect(screen.getByPlaceholderText("At least 8 characters")).toBeTruthy();
+  });
+});
+
 describe("register and logout", () => {
   it("register page validates the restaurant name and password length", async () => {
     mockApi({ "GET /api/me": unauthenticated });
