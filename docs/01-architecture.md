@@ -55,6 +55,7 @@ docs/                                these docs + verification-log.md
 | `Call` | id, restaurantId, providerCallId, status, endedReason?, startedAt?, endedAt?, durationSec?, costUsd?, detectedLanguage?, transcriptOriginal?, summaryEn?, transcriberConfig? (label used in the experiment), raw (Json) | **unique(restaurantId, providerCallId)** |
 | `OrderSnapshot` | id, callId, kind ("requested" \| "confirmed" \| "sent"), items (Json, see ExtractedOrder), statedTotal? (int), source ("analysis" \| "structured_output" \| "tool_call") | unique(callId, kind) |
 | `KitchenTicket` | id, restaurantId, callId?, items (Json, resolved lines), total (int), status ("new" \| "preparing" \| "ready" \| "done"), idempotencyKey | unique(restaurantId, idempotencyKey) |
+| `OrderQuote` | id, restaurantId, providerCallId, toolCallId, items (Json, resolved lines), total (int) | unique(restaurantId, providerCallId, toolCallId). One per valid `check_order` call; the latest is the call's confirmed snapshot (added 2026-12-02) |
 | `Finding` | id, restaurantId, callId, code, severity ("high" \| "medium" \| "low"), message, evidence (Json), reviewStatus ("open" \| "confirmed_error" \| "false_positive"), reviewedAt? | index(restaurantId, reviewStatus) |
 | `DailySpend` | restaurantId, date, usd | unique(restaurantId, date) |
 
@@ -119,9 +120,16 @@ verifyCall(input: { requested?, confirmed?, sent?, menu, ticketCreated: boolean 
 The evidence on each finding must hold the exact values compared, so a reviewer can see why it
 fired.
 
-**Honest limitation, to be stated in the UI and the write-up:** the requested and confirmed
-snapshots come from LLM extraction in Vapi's post-call analysis, so extraction itself can be
-wrong. That's why there's a review queue and a measured false-positive rate.
+**Honest limitation, to be stated in the UI and the write-up:** the requested snapshot comes from
+LLM extraction in Vapi's post-call analysis, so extraction itself can be wrong. That's why there's
+a review queue and a measured false-positive rate.
+
+**Confirmed comes from the tool when it can (since 2026-12-02).** The agent reads back exactly
+what `check_order` returned, so the latest saved quote is the confirmed snapshot (source
+`tool_call`). Only the stated total still comes from the analysis (`confirmedTotal`, what the
+agent actually said), so a misread total is still caught. Calls without a quote fall back to the
+analysis `confirmedOrder`. A live Bangla call showed why: the agent mispronounced "বড় কোক", the
+analysis copied it, and a correct call got 3 false findings.
 
 ## 6. Webhook flow
 

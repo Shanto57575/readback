@@ -10,18 +10,18 @@ type Source = "analysis" | "structured_output" | "tool_call";
 export type Snapshot = { order: ExtractedOrder; source: Source };
 export type Snapshots = Partial<Record<SnapshotKind, Snapshot>>;
 
+// What the tools saved during the call: the latest check_order quote and the kitchen ticket.
+export type ToolOrders = { quote: TicketLine[] | null; ticket: TicketLine[] | null };
+
 // The three versions of the order:
 // - requested: structured data `requestedOrder` (what the customer asked for)
-// - confirmed: structured data `confirmedOrder`, with `confirmedTotal` (major units, as spoken)
+// - confirmed: the latest check_order quote, which is exactly what the agent read back. Without
+//   one, structured data `confirmedOrder`. Either way the stated total is `confirmedTotal` (major
+//   units, as the agent said it), so a misread total still shows up.
 // - sent: the kitchen ticket the tool created, if any
 // Extraction is LLM output and can be malformed: a bad one counts as missing and is logged,
 // because retrying would not change it.
-export function buildSnapshots(
-  event: NormalizedCall,
-  currency: string,
-  ticketLines: TicketLine[] | null,
-  logger: Logger,
-): Snapshots {
+export function buildSnapshots(event: NormalizedCall, currency: string, tools: ToolOrders, logger: Logger): Snapshots {
   const data = event.structuredData ?? {};
   const source = event.structuredDataSource ?? "analysis";
   const snapshots: Snapshots = {};
@@ -29,14 +29,16 @@ export function buildSnapshots(
   const requested = parseOrder(data.requestedOrder, "requestedOrder", event, logger);
   if (requested) snapshots.requested = { order: requested, source };
 
-  const confirmed = parseOrder(data.confirmedOrder, "confirmedOrder", event, logger);
-  if (confirmed) {
-    const statedTotal = typeof data.confirmedTotal === "number" ? majorToMinor(data.confirmedTotal, currency) : null;
-    const order = statedTotal === null ? confirmed : { ...confirmed, statedTotal };
-    snapshots.confirmed = { order, source };
+  const statedTotal = typeof data.confirmedTotal === "number" ? majorToMinor(data.confirmedTotal, currency) : null;
+  const withTotal = (order: ExtractedOrder) => (statedTotal === null ? order : { ...order, statedTotal });
+  const extracted = parseOrder(data.confirmedOrder, "confirmedOrder", event, logger);
+  if (tools.quote) {
+    snapshots.confirmed = { order: withTotal({ lines: ticketToExtractedLines(tools.quote) }), source: "tool_call" };
+  } else if (extracted) {
+    snapshots.confirmed = { order: withTotal(extracted), source };
   }
 
-  if (ticketLines) snapshots.sent = { order: { lines: ticketToExtractedLines(ticketLines) }, source: "tool_call" };
+  if (tools.ticket) snapshots.sent = { order: { lines: ticketToExtractedLines(tools.ticket) }, source: "tool_call" };
   return snapshots;
 }
 

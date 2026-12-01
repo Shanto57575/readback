@@ -11,6 +11,8 @@ import { buildSnapshots, type SnapshotKind, type Snapshots } from "./snapshots.j
 
 type Tx = Prisma.TransactionClient;
 const KINDS: SnapshotKind[] = ["requested", "confirmed", "sent"];
+// uuid v7 ids grow with time, so they break ties between rows created in the same millisecond.
+const LATEST_FIRST: { createdAt?: "desc"; id?: "desc" }[] = [{ createdAt: "desc" }, { id: "desc" }];
 
 // Raw stored event -> call, snapshots and findings. Never throws: a failure is written to the
 // event (error + attempts) and the retry loop tries it again later.
@@ -57,11 +59,14 @@ async function applyEvent(
   await prisma.$transaction(
     async (tx) => {
       const call = await upsertCall(tx, restaurantId, event);
-      const ticket = await tx.kitchenTicket.findFirst({
-        where: { restaurantId, providerCallId: event.providerCallId },
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      });
-      const snapshots = buildSnapshots(event, currency, ticket ? parseTicketLines(ticket.items) : null, logger);
+      const latest = { where: { restaurantId, providerCallId: event.providerCallId }, orderBy: LATEST_FIRST };
+      const ticket = await tx.kitchenTicket.findFirst(latest);
+      const quote = await tx.orderQuote.findFirst(latest);
+      const tools = {
+        ticket: ticket ? parseTicketLines(ticket.items) : null,
+        quote: quote ? parseTicketLines(quote.items) : null,
+      };
+      const snapshots = buildSnapshots(event, currency, tools, logger);
       await replaceSnapshots(tx, call.id, snapshots);
 
       const findings = verifyCall({

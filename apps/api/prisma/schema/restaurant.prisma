@@ -12,5 +12,6 @@ model Restaurant {
   calls      Call[]
   findings   Finding[]
   tickets    KitchenTicket[]
+  quotes     OrderQuote[]
   dailySpend DailySpend[]
 }

@@ -1,6 +1,7 @@
 import { MAX_QTY_PER_LINE, dedupeFindings, makeFinding } from "./findings.js";
 import { ACCEPT, matchItem, type ItemMatch } from "./match.js";
 import { resolveModifiers } from "./modifiers.js";
+import { moveModifierOutOfName } from "./split-name.js";
 import type { ExtractedLine, ExtractedOrder, Finding, Menu, ResolvedLine } from "./types.js";
 
 export type ResolveResult = { lines: ResolvedLine[]; findings: Finding[] };
@@ -39,7 +40,8 @@ export function resolveOrder(order: ExtractedOrder, menu: Menu): ResolveResult {
   return { lines: merged, findings: dedupeFindings(findings) };
 }
 
-function resolveLine(line: ExtractedLine, menu: Menu, findings: Finding[]): ResolvedLine | null {
+function resolveLine(spoken: ExtractedLine, menu: Menu, findings: Finding[]): ResolvedLine | null {
+  const line = moveModifierOutOfName(spoken, menu);
   const match = matchItem(line.name, menu);
   if (!match) {
     findings.push(

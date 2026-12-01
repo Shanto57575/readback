@@ -26,3 +26,21 @@ model KitchenTicket {
   @@index([restaurantId, id])
   @@index([callId])
 }
+
+// The order the agent read back, as check_order priced it during the call: menu names and the
+// exact total. The latest one of a call is its "confirmed" snapshot, so Readback does not depend on
+// the post-call LLM to tell what was confirmed (it once turned a mispronounced "বড় কোক" into an
+// unknown item). Like a ticket, it can exist before the Call row.
+model OrderQuote {
+  id             String   @id @default(uuid(7))
+  restaurantId   String
+  providerCallId String
+  toolCallId     String // Vapi may send the same tool call again: one quote per tool call
+  items          Json // TicketLine[]
+  total          Int // minor units
+  createdAt      DateTime @default(now())
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([restaurantId, providerCallId, toolCallId])
+}

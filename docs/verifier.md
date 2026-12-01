@@ -57,7 +57,10 @@ they are confirmed or sent. A quantity of 1.5 or −1 is priced at 0 so money st
 
 ## Known limitations
 
-- **Extraction can be wrong.** Requested and confirmed come from LLM post-call analysis, so a
+- **A modifier said inside the item name is moved out**, but only on exact matches: "বড় কোক",
+  "large coke" and "coke large" become Coke + Large (`split-name.ts`). Anything fuzzy stays as it
+  is, so a real unknown item is still reported.
+- **Extraction can be wrong.** Requested (and confirmed, when there was no `check_order` quote) comes from LLM post-call analysis, so a
   finding may be the extractor's mistake. That is why findings go to a review queue.
 - **No sentence splitting.** "2 ta murgir burger ar ekta coke" must arrive already split into
   lines with numeric quantities. Words like "ekta" are not parsed.

@@ -1,0 +1,455 @@
+{
+ "_fixture": "captured from a real Vapi web call (2026-12-01); URLs and account ids replaced",
+ "message": {
+  "timestamp": 1796148587451,
+  "type": "tool-calls",
+  "toolCalls": [
+   {
+    "id": "call_vFaJdeFQaLpsgypVnkAX0r5M",
+    "type": "function",
+    "function": {
+     "name": "check_order",
+     "arguments": {
+      "lines": [
+       {
+        "name": "Beef Burger",
+        "quantity": 2,
+        "modifiers": []
+       },
+       {
+        "name": "Coke",
+        "quantity": 1,
+        "modifiers": [
+         "Large"
+        ]
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "toolCallList": [
+   {
+    "id": "call_vFaJdeFQaLpsgypVnkAX0r5M",
+    "type": "function",
+    "function": {
+     "name": "check_order",
+     "arguments": {
+      "lines": [
+       {
+        "name": "Beef Burger",
+        "quantity": 2,
+        "modifiers": []
+       },
+       {
+        "name": "Coke",
+        "quantity": 1,
+        "modifiers": [
+         "Large"
+        ]
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "toolWithToolCallList": [
+   {
+    "type": "function",
+    "function": {
+     "name": "check_order",
+     "parameters": {
+      "type": "object",
+      "required": [
+       "lines"
+      ],
+      "properties": {
+       "lines": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "name",
+          "quantity",
+          "modifiers"
+         ],
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "Item name"
+          },
+          "quantity": {
+           "type": "integer",
+           "description": "How many"
+          },
+          "modifiers": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "Choices like size or extra cheese"
+          }
+         }
+        }
+       },
+       "customerName": {
+        "type": "string",
+        "description": "The customer's name, if they gave one"
+       }
+      }
+     },
+     "description": "Check the order against the menu and get the exact items and total to read back. Creates no order. Call it before every read-back."
+    },
+    "server": {
+     "url": "https://redacted.invalid/url",
+     "timeoutSeconds": 20
+    },
+    "messages": [],
+    "toolCall": {
+     "id": "call_vFaJdeFQaLpsgypVnkAX0r5M",
+     "type": "function",
+     "function": {
+      "name": "check_order",
+      "arguments": {
+       "lines": [
+        {
+         "name": "Beef Burger",
+         "quantity": 2,
+         "modifiers": []
+        },
+        {
+         "name": "Coke",
+         "quantity": 1,
+         "modifiers": [
+          "Large"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   }
+  ],
+  "artifact": {
+   "messages": [
+    {
+     "role": "system",
+     "message": "You take food orders on the phone for a burger restaurant. Be warm, brief and natural.\n\nHow to talk:\n- Short sentences. One question at a time. Never list the whole menu unless asked.\n- Say amounts like \"560 taka\". Never say a currency code.\n- Do not say the restaurant's name.\n- Reply in the customer's language: English, Bangla or Banglish (Bangla in English letters).\n- If what the customer said seems cut off or unclear, ask them to repeat instead of guessing.\n\nHow to take an order:\n1. Only offer items on the menu below. If the customer asks for something else, say it is not on the menu and suggest something close.\n2. If an item has a required choice (like Size) and the customer did not say it, ask for it. If they already said it, do not ask again.\n3. When the customer seems done, ask \"Anything else?\". When they say no, call check_order with the whole order, using the menu names below.\n4. Never add up prices yourself. check_order gives the exact items and total.\n5. If check_order answe...",
+     "time": 1796148557158,
+     "secondsFromStart": 0
+    },
+    {
+     "role": "bot",
+     "message": "আসসালামু আলাইকুম কী অর্ডার করবেন?",
+     "time": 1796148559549,
+     "endTime": 1796148562498.9995,
+     "secondsFromStart": 2.24,
+     "duration": 2079.99951171875,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "user",
+     "message": "এটা কুরুর বার্গার। আর একটা পরকক দিন।",
+     "time": 1796148564389,
+     "endTime": 1796148567339.001,
+     "secondsFromStart": 7.08,
+     "duration": 2880.0009765625,
+     "metadata": {
+      "wordLevelConfidence": [
+       {
+        "word": "এটা",
+        "start": 7.08,
+        "end": 7.56,
+        "confidence": 0.34936523,
+        "punctuated_word": "এটা"
+       },
+       {
+        "word": "কুরুর",
+        "start": 7.56,
+        "end": 8.04,
+        "confidence": 0.48657227,
+        "punctuated_word": "কুরুর"
+       },
+       {
+        "word": "বার্গার।",
+        "start": 8.04,
+        "end": 8.52,
+        "confidence": 0.6525879,
+        "punctuated_word": "বার্গার।"
+       },
+       {
+        "word": "আর",
+        "start": 8.59,
+        "end": 8.91,
+        "confidence": 0.60302734,
+        "punctuated_word": "আর"
+       },
+       {
+        "word": "একটা",
+        "start": 8.91,
+        "end": 9.150001,
+        "confidence": 0.9741211,
+        "punctuated_word": "একটা"
+       },
+       {
+        "word": "পরকক",
+        "start": 9.150001,
+        "end": 9.71,
+        "confidence": 0.45784506,
+        "punctuated_word": "পরকক"
+       },
+       {
+        "word": "দিন।",
+        "start": 9.71,
+        "end": 10.030001,
+        "confidence": 0.98095703,
+        "punctuated_word": "দিন।"
+       }
+      ]
+     },
+     "confidence": 0.48657227,
+     "confidenceSource": "derived"
+    },
+    {
+     "role": "bot",
+     "message": "আপনি কি গরুর বার্গার বলতে চাচ্ছেন? আরেকটা গরুর বার্গার নাকি অন্য কিছু?",
+     "time": 1796148570289,
+     "endTime": 1796148575329,
+     "secondsFromStart": 12.98,
+     "duration": 4239.9990234375,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "user",
+     "message": "ব্লু বলছে দুইটা গরু বার্গার, আরেকটা বড় কোক দিন।",
+     "time": 1796148577299,
+     "endTime": 1796148580179,
+     "secondsFromStart": 19.99,
+     "duration": 2880,
+     "metadata": {
+      "wordLevelConfidence": [
+       {
+        "word": "ব্লু",
+        "start": 19.99,
+        "end": 20.310001,
+        "confidence": 0.3544922,
+        "punctuated_word": "ব্লু"
+       },
+       {
+        "word": "বলছে",
+        "start": 20.310001,
+        "end": 20.550001,
+        "confidence": 0.58251953,
+        "punctuated_word": "বলছে"
+       },
+       {
+        "word": "দুইটা",
+        "start": 20.550001,
+        "end": 20.95,
+        "confidence": 0.6645508,
+        "punctuated_word": "দুইটা"
+       },
+       {
+        "word": "গরু",
+        "start": 20.95,
+        "end": 21.27,
+        "confidence": 0.8276367,
+        "punctuated_word": "গরু"
+       },
+       {
+        "word": "বার্গার",
+        "start": 21.27,
+        "end": 21.75,
+        "confidence": 0.6392822,
+        "punctuated_word": "বার্গার,"
+       },
+       {
+        "word": "আরেকটা",
+        "start": 21.75,
+        "end": 21.99,
+        "confidence": 0.52685547,
+        "punctuated_word": "আরেকটা"
+       },
+       {
+        "word": "বড়",
+        "start": 21.99,
+        "end": 22.310001,
+        "confidence": 0.81152344,
+        "punctuated_word": "বড়"
+       },
+       {
+        "word": "কোক",
+        "start": 22.310001,
+        "end": 22.550001,
+        "confidence": 0.57385254,
+        "punctuated_word": "কোক"
+       },
+       {
+        "word": "দিন।",
+        "start": 22.550001,
+        "end": 22.87,
+        "confidence": 0.7495117,
+        "punctuated_word": "দিন।"
+       }
+      ]
+     },
+     "confidence": 0.6392822,
+     "confidenceSource": "provider"
+    },
+    {
+     "toolCalls": [
+      {
+       "id": "call_vFaJdeFQaLpsgypVnkAX0r5M",
+       "type": "function",
+       "function": {
+        "name": "check_order",
+        "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Beef Burger\",\n      \"quantity\": 2,\n      \"modifiers\": []\n    },\n    {\n      \"name\": \"Coke\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Large\"]\n    }\n  ]\n}"
+       }
+      }
+     ],
+     "role": "tool_calls",
+     "message": "",
+     "time": 1796148587445,
+     "secondsFromStart": 30.136
+    }
+   ],
+   "messagesOpenAIFormatted": [
+    {
+     "role": "system",
+     "content": "You take food orders on the phone for a burger restaurant. Be warm, brief and natural.\n\nHow to talk:\n- Short sentences. One question at a time. Never list the whole menu unless asked.\n- Say amounts like \"560 taka\". Never say a currency code.\n- Do not say the restaurant's name.\n- Reply in the customer's language: English, Bangla or Banglish (Bangla in English letters).\n- If what the customer said seems cut off or unclear, ask them to repeat instead of guessing.\n\nHow to take an order:\n1. Only offer items on the menu below. If the customer asks for something else, say it is not on the menu and suggest something close.\n2. If an item has a required choice (like Size) and the customer did not say it, ask for it. If they already said it, do not ask again.\n3. When the customer seems done, ask \"Anything else?\". When they say no, call check_order with the whole order, using the menu names below.\n4. Never add up prices yourself. check_order gives the exact items and total.\n5. If check_order answe..."
+    },
+    {
+     "role": "assistant",
+     "content": "আসসালামু আলাইকুম কী অর্ডার করবেন?"
+    },
+    {
+     "role": "user",
+     "content": "এটা কুরুর বার্গার। আর একটা পরকক দিন।"
+    },
+    {
+     "role": "assistant",
+     "content": "আপনি কি গরুর বার্গার বলতে চাচ্ছেন? আরেকটা গরুর বার্গার নাকি অন্য কিছু?"
+    },
+    {
+     "role": "user",
+     "content": "ব্লু বলছে দুইটা গরু বার্গার, আরেকটা বড় কোক দিন।"
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_vFaJdeFQaLpsgypVnkAX0r5M",
+       "type": "function",
+       "function": {
+        "name": "check_order",
+        "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Beef Burger\",\n      \"quantity\": 2,\n      \"modifiers\": []\n    },\n    {\n      \"name\": \"Coke\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Large\"]\n    }\n  ]\n}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_vFaJdeFQaLpsgypVnkAX0r5M",
+     "content": "Tool Result Still Pending But Proceed Further If Possible."
+    }
+   ],
+   "variables": {
+    "now": "Dec 1, 2026, 6:09 PM UTC",
+    "currentDateTime": "Tuesday, December 1, 2026 at 6:09 PM UTC",
+    "date": "Dec 1, 2026 UTC",
+    "time": "6:09 PM UTC",
+    "year": "2026",
+    "month": "December",
+    "day": "1",
+    "transport": {
+     "conversationType": "voice",
+     "provider": "daily",
+     "videoRecordingEnabled": false,
+     "assistantVideoEnabled": false,
+     "roomDeleteOnUserLeaveEnabled": true,
+     "callUrl": "https://redacted.invalid/callUrl"
+    },
+    "call": {
+     "id": "01a232cb-f4c7-7000-9f5d-ef38df2d64eb",
+     "type": "webCall",
+     "status": "queued",
+     "createdAt": "2026-12-01T18:09:16.999Z",
+     "transport": {
+      "conversationType": "voice",
+      "provider": "daily",
+      "videoRecordingEnabled": false,
+      "assistantVideoEnabled": false,
+      "roomDeleteOnUserLeaveEnabled": true,
+      "callUrl": "https://redacted.invalid/callUrl"
+     }
+    }
+   },
+   "variableValues": {
+    "now": "Dec 1, 2026, 6:09 PM UTC",
+    "currentDateTime": "Tuesday, December 1, 2026 at 6:09 PM UTC",
+    "date": "Dec 1, 2026 UTC",
+    "time": "6:09 PM UTC",
+    "year": "2026",
+    "month": "December",
+    "day": "1",
+    "transport": {
+     "conversationType": "voice",
+     "provider": "daily",
+     "videoRecordingEnabled": false,
+     "assistantVideoEnabled": false,
+     "roomDeleteOnUserLeaveEnabled": true,
+     "callUrl": "https://redacted.invalid/callUrl"
+    },
+    "call": {
+     "id": "01a232cb-f4c7-7000-9f5d-ef38df2d64eb",
+     "type": "webCall",
+     "status": "queued",
+     "createdAt": "2026-12-01T18:09:16.999Z",
+     "transport": {
+      "conversationType": "voice",
+      "provider": "daily",
+      "videoRecordingEnabled": false,
+      "assistantVideoEnabled": false,
+      "roomDeleteOnUserLeaveEnabled": true,
+      "callUrl": "https://redacted.invalid/callUrl"
+     }
+    }
+   }
+  },
+  "call": {
+   "id": "01a232cb-f4c7-7000-9f5d-ef38df2d64eb",
+   "orgId": "org-redacted",
+   "createdAt": "2026-12-01T18:09:16.999Z",
+   "updatedAt": "2026-12-01T18:09:16.999Z",
+   "type": "webCall",
+   "cost": 0,
+   "monitor": {
+    "listenUrl": "https://redacted.invalid/listenUrl",
+    "controlUrl": "https://redacted.invalid/controlUrl"
+   },
+   "transport": {
+    "conversationType": "voice",
+    "provider": "daily",
+    "videoRecordingEnabled": false,
+    "assistantVideoEnabled": false,
+    "roomDeleteOnUserLeaveEnabled": true,
+    "callUrl": "https://redacted.invalid/callUrl"
+   },
+   "webCallUrl": "https://redacted.invalid/webCallUrl",
+   "status": "queued",
+   "assistantId": "assistant-redacted",
+   "assistantVersion": "v8"
+  },
+  "assistant": {
+   "metadata": {
+    "app": "readback",
+    "transcriberConfig": "T1"
+   }
+  },
+  "assistantVersion": "v8"
+ }
+}

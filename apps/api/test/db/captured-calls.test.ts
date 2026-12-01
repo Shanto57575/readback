@@ -78,3 +78,26 @@ describe("captured Bangla call (experiment T1, script S1)", () => {
     expect(price?.evidence).toMatchObject({ statedTotal: 82_000, computedTotal: 62_000 });
   });
 });
+
+describe("captured Bangla calls on the current agent (2026-12-01)", () => {
+  // The agent mispronounced "বড় কোক" as "বট কোক" and the post-call analysis copied that into
+  // confirmedOrder; it also wrote the requested Coke as "বড় কোক" with no size. Before quotes and
+  // the name split, this correct call got 3 false findings, then 1.
+  it("T1 S1: the check_order quote is the confirmed order, so a correct call has no findings", async () => {
+    const { connection } = await setupVapiRestaurant(app, "captured-r2@example.com");
+    await replay(connection, ["bn-t1-s1-r2-check-order", "bn-t1-s1-r2-submit-order"], ["bn-t1-s1-r2-eocr"]);
+    const call = await callOf(connection, "01a232cb-f4c7-7000-9f5d-ef38df2d64eb");
+    expect(call.tickets.map((t) => t.total)).toEqual([62_000]);
+    expect(codesOf(call)).toEqual([]);
+  });
+
+  it("T2 S1: a call that really went wrong is still flagged", async () => {
+    const { connection } = await setupVapiRestaurant(app, "captured-t2@example.com");
+    await replay(connection, ["bn-t2-s1-check-order"], ["bn-t2-s1-eocr"]);
+    const call = await callOf(connection, "01a232d1-0ec2-7000-ab3e-8a546d91220c");
+    expect(call.tickets).toEqual([]);
+    // The agent read back a garbled total, confirmed a burger the caller never asked for, and the
+    // caller hung up before submit_order.
+    expect(codesOf(call)).toEqual(["CONFIRMED_DIFFERS_FROM_REQUESTED", "PRICE_MISMATCH", "TICKET_MISSING"]);
+  });
+});
