@@ -1,0 +1,571 @@
+{
+ "_fixture": "captured from a real Vapi web call (2026-11-28); URLs and account ids replaced",
+ "message": {
+  "timestamp": 1795874174760,
+  "type": "status-update",
+  "status": "ended",
+  "endedReason": "assistant-ended-call",
+  "artifact": {
+   "messages": [
+    {
+     "role": "system",
+     "message": "You take food orders on the phone for a burger restaurant. Be warm, brief and natural.\n\nHow to talk:\n- Short sentences. One question at a time. Never list the whole menu unless asked.\n- Say amounts like \"560 taka\". Never say a currency code.\n- Do not say the restaurant's name.\n- Reply in the customer's language: English, Bangla or Banglish (Bangla in English letters).\n- If what the customer said seems cut off or unclear, ask them to repeat instead of guessing.\n\nHow to take an order:\n1. Only offer items on the menu below. If the customer asks for something else, say it is not on the menu and suggest something close.\n2. If an item has a required choice (like Size) and the customer did not say it, ask for it. If they already said it, do not ask again.\n3. When the customer seems done, ask \"Anything else?\". When they say no, call check_order with the whole order, using the menu names below.\n4. Never add up prices yourself. check_order gives the exact items and total.\n5. If check_order answe...",
+     "time": 1795874116152,
+     "secondsFromStart": 0
+    },
+    {
+     "role": "bot",
+     "message": "Hi. Thanks for calling. What would you like to order today?",
+     "time": 1795874118776,
+     "endTime": 1795874121686.0002,
+     "secondsFromStart": 2.48,
+     "duration": 2320.000244140625,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "user",
+     "message": "Chicken burgers with extra cheese and a regular Coke.",
+     "time": 1795874124656,
+     "endTime": 1795874127675.999,
+     "secondsFromStart": 8.36,
+     "duration": 2879.998046875,
+     "metadata": {
+      "wordLevelConfidence": [
+       {
+        "word": "chicken",
+        "start": 8.36,
+        "end": 9,
+        "confidence": 0.7294922,
+        "punctuated_word": "Chicken"
+       },
+       {
+        "word": "burgers",
+        "start": 9,
+        "end": 9.4,
+        "confidence": 0.69091797,
+        "punctuated_word": "burgers"
+       },
+       {
+        "word": "with",
+        "start": 9.4,
+        "end": 9.639999,
+        "confidence": 0.93408203,
+        "punctuated_word": "with"
+       },
+       {
+        "word": "extra",
+        "start": 9.78,
+        "end": 10.099999,
+        "confidence": 0.99902344,
+        "punctuated_word": "extra"
+       },
+       {
+        "word": "cheese",
+        "start": 10.099999,
+        "end": 10.42,
+        "confidence": 1,
+        "punctuated_word": "cheese"
+       },
+       {
+        "word": "and",
+        "start": 10.42,
+        "end": 10.66,
+        "confidence": 0.9941406,
+        "punctuated_word": "and"
+       },
+       {
+        "word": "a",
+        "start": 10.66,
+        "end": 10.82,
+        "confidence": 0.9716797,
+        "punctuated_word": "a"
+       },
+       {
+        "word": "regular",
+        "start": 10.82,
+        "end": 11.059999,
+        "confidence": 0.99902344,
+        "punctuated_word": "regular"
+       },
+       {
+        "word": "coke",
+        "start": 11.059999,
+        "end": 11.379999,
+        "confidence": 0.96606445,
+        "punctuated_word": "Coke."
+       }
+      ]
+     },
+     "confidence": 0.7294922,
+     "confidenceSource": "derived"
+    },
+    {
+     "role": "bot",
+     "message": "How many chicken burgers would you like? And for the Coke, would you like regular or large size?",
+     "time": 1795874129806,
+     "endTime": 1795874134646,
+     "secondsFromStart": 13.51,
+     "duration": 4320.0009765625,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "user",
+     "message": "I already say 2 chicken burgers with extra cheese and a regular Coke.",
+     "time": 1795874136485.999,
+     "endTime": 1795874140916,
+     "secondsFromStart": 20.1899990234375,
+     "duration": 4080.0009765625,
+     "metadata": {
+      "wordLevelConfidence": [
+       {
+        "word": "i",
+        "start": 20.189999,
+        "end": 20.429998,
+        "confidence": 0.75146484,
+        "punctuated_word": "I"
+       },
+       {
+        "word": "already",
+        "start": 20.429998,
+        "end": 20.829998,
+        "confidence": 0.9790039,
+        "punctuated_word": "already"
+       },
+       {
+        "word": "say",
+        "start": 20.829998,
+        "end": 21.07,
+        "confidence": 0.5263672,
+        "punctuated_word": "say"
+       },
+       {
+        "word": "2",
+        "start": 21.42,
+        "end": 21.66,
+        "confidence": 0.9614258,
+        "punctuated_word": "2"
+       },
+       {
+        "word": "chicken",
+        "start": 21.66,
+        "end": 22.06,
+        "confidence": 1,
+        "punctuated_word": "chicken"
+       },
+       {
+        "word": "burgers",
+        "start": 22.06,
+        "end": 22.54,
+        "confidence": 0.99121094,
+        "punctuated_word": "burgers"
+       },
+       {
+        "word": "with",
+        "start": 22.54,
+        "end": 22.86,
+        "confidence": 0.9951172,
+        "punctuated_word": "with"
+       },
+       {
+        "word": "extra",
+        "start": 22.86,
+        "end": 23.26,
+        "confidence": 1,
+        "punctuated_word": "extra"
+       },
+       {
+        "word": "cheese",
+        "start": 23.26,
+        "end": 23.58,
+        "confidence": 1,
+        "punctuated_word": "cheese"
+       },
+       {
+        "word": "and",
+        "start": 23.58,
+        "end": 23.9,
+        "confidence": 0.9902344,
+        "punctuated_word": "and"
+       },
+       {
+        "word": "a",
+        "start": 23.9,
+        "end": 24.06,
+        "confidence": 0.9199219,
+        "punctuated_word": "a"
+       },
+       {
+        "word": "regular",
+        "start": 24.06,
+        "end": 24.380001,
+        "confidence": 0.9980469,
+        "punctuated_word": "regular"
+       },
+       {
+        "word": "coke",
+        "start": 24.380001,
+        "end": 24.62,
+        "confidence": 0.9387207,
+        "punctuated_word": "Coke."
+       }
+      ]
+     },
+     "confidence": 0.75146484,
+     "confidenceSource": "derived"
+    },
+    {
+     "role": "bot",
+     "message": "1 moment. You ordered 2 chicken burgers with extra cheese,",
+     "time": 1795874143696,
+     "endTime": 1795874148906,
+     "secondsFromStart": 27.4,
+     "duration": 3040.0009765625,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "toolCalls": [
+      {
+       "id": "call_ZQpQL2lu3HkEwiB8ov3vIMXX",
+       "type": "function",
+       "function": {
+        "name": "check_order",
+        "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Chicken Burger\",\n      \"quantity\": 2,\n      \"modifiers\": [\"Extra Cheese\"]\n    },\n    {\n      \"name\": \"Coke\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Regular\"]\n    }\n  ]\n}"
+       }
+      }
+     ],
+     "role": "tool_calls",
+     "message": "",
+     "time": 1795874148257,
+     "secondsFromStart": 31.961
+    },
+    {
+     "role": "bot",
+     "message": "and 1 regular Coke.",
+     "time": 1795874149186,
+     "endTime": 1795874150306,
+     "secondsFromStart": 32.89,
+     "duration": 1120,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "tool_call_result",
+     "time": 1795874150610,
+     "secondsFromStart": 34.314,
+     "name": "check_order",
+     "toolType": "function",
+     "result": "Valid. Order: 2 Chicken Burger (Extra Cheese); 1 Coke (Regular). Total 560 taka. Read back exactly these items and this total.",
+     "metadata": {},
+     "toolCallId": "call_ZQpQL2lu3HkEwiB8ov3vIMXX"
+    },
+    {
+     "role": "bot",
+     "message": "Total is 560 taco. Is that correct?",
+     "time": 1795874150726,
+     "endTime": 1795874153656,
+     "secondsFromStart": 34.43,
+     "duration": 2560,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "user",
+     "message": "Yes.",
+     "time": 1795874155236,
+     "endTime": 1795874155556,
+     "secondsFromStart": 38.94,
+     "duration": 320,
+     "metadata": {
+      "wordLevelConfidence": [
+       {
+        "word": "yes",
+        "start": 38.94,
+        "end": 39.26,
+        "confidence": 0.9074707,
+        "punctuated_word": "Yes."
+       }
+      ]
+     },
+     "confidence": 0.9074707,
+     "confidenceSource": "provider"
+    },
+    {
+     "role": "bot",
+     "message": "Give me a moment. Your order for 2 chicken burgers with",
+     "time": 1795874157226,
+     "endTime": 1795874162396,
+     "secondsFromStart": 40.93,
+     "duration": 2559.998046875,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "toolCalls": [
+      {
+       "id": "call_6zNWIyuwyCaQ1TGTMhYIRAE2",
+       "type": "function",
+       "function": {
+        "name": "submit_order",
+        "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Chicken Burger\",\n      \"quantity\": 2,\n      \"modifiers\": [\"Extra Cheese\"]\n    },\n    {\n      \"name\": \"Coke\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Regular\"]\n    }\n  ]\n}"
+       }
+      }
+     ],
+     "role": "tool_calls",
+     "message": "",
+     "time": 1795874162365,
+     "secondsFromStart": 46.069
+    },
+    {
+     "role": "bot",
+     "message": "extra cheese, and 1 regular Coke is placed.",
+     "time": 1795874162466,
+     "endTime": 1795874165056.002,
+     "secondsFromStart": 46.17,
+     "duration": 2400.001953125,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "tool_call_result",
+     "time": 1795874164240,
+     "secondsFromStart": 47.944,
+     "name": "submit_order",
+     "toolType": "function",
+     "result": "Order submitted. Total 560 taka. Ticket #706D73.",
+     "metadata": {},
+     "toolCallId": "call_6zNWIyuwyCaQ1TGTMhYIRAE2"
+    },
+    {
+     "toolCalls": [
+      {
+       "id": "call_rX0AT7HuYFj9jBWKAUA2RWnT",
+       "type": "function",
+       "function": {
+        "name": "endCall",
+        "arguments": "{}"
+       }
+      }
+     ],
+     "role": "tool_calls",
+     "message": "",
+     "time": 1795874165273,
+     "secondsFromStart": 48.977
+    },
+    {
+     "role": "bot",
+     "message": "Goodbye.",
+     "time": 1795874165576.003,
+     "endTime": 1795874165976,
+     "secondsFromStart": 49.2800029296875,
+     "duration": 399.9970703125,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "tool_call_result",
+     "time": 1795874172248,
+     "secondsFromStart": 55.952,
+     "name": "endCall",
+     "toolType": "endCall",
+     "result": "Success.",
+     "toolCallId": "call_rX0AT7HuYFj9jBWKAUA2RWnT"
+    }
+   ],
+   "messagesOpenAIFormatted": [
+    {
+     "role": "system",
+     "content": "You take food orders on the phone for a burger restaurant. Be warm, brief and natural.\n\nHow to talk:\n- Short sentences. One question at a time. Never list the whole menu unless asked.\n- Say amounts like \"560 taka\". Never say a currency code.\n- Do not say the restaurant's name.\n- Reply in the customer's language: English, Bangla or Banglish (Bangla in English letters).\n- If what the customer said seems cut off or unclear, ask them to repeat instead of guessing.\n\nHow to take an order:\n1. Only offer items on the menu below. If the customer asks for something else, say it is not on the menu and suggest something close.\n2. If an item has a required choice (like Size) and the customer did not say it, ask for it. If they already said it, do not ask again.\n3. When the customer seems done, ask \"Anything else?\". When they say no, call check_order with the whole order, using the menu names below.\n4. Never add up prices yourself. check_order gives the exact items and total.\n5. If check_order answe..."
+    },
+    {
+     "role": "assistant",
+     "content": "Hi. Thanks for calling. What would you like to order today?"
+    },
+    {
+     "role": "user",
+     "content": "Chicken burgers with extra cheese and a regular Coke."
+    },
+    {
+     "role": "assistant",
+     "content": "How many chicken burgers would you like? And for the Coke, would you like regular or large size?"
+    },
+    {
+     "role": "user",
+     "content": "I already say 2 chicken burgers with extra cheese and a regular Coke."
+    },
+    {
+     "role": "assistant",
+     "content": "1 moment. You ordered 2 chicken burgers with extra cheese,",
+     "tool_calls": [
+      {
+       "id": "call_ZQpQL2lu3HkEwiB8ov3vIMXX",
+       "type": "function",
+       "function": {
+        "name": "check_order",
+        "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Chicken Burger\",\n      \"quantity\": 2,\n      \"modifiers\": [\"Extra Cheese\"]\n    },\n    {\n      \"name\": \"Coke\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Regular\"]\n    }\n  ]\n}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_ZQpQL2lu3HkEwiB8ov3vIMXX",
+     "content": "Valid. Order: 2 Chicken Burger (Extra Cheese); 1 Coke (Regular). Total 560 taka. Read back exactly these items and this total."
+    },
+    {
+     "role": "assistant",
+     "content": "and 1 regular Coke. Total is 560 taco. Is that correct?"
+    },
+    {
+     "role": "user",
+     "content": "Yes."
+    },
+    {
+     "role": "assistant",
+     "content": "Give me a moment. Your order for 2 chicken burgers with",
+     "tool_calls": [
+      {
+       "id": "call_6zNWIyuwyCaQ1TGTMhYIRAE2",
+       "type": "function",
+       "function": {
+        "name": "submit_order",
+        "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Chicken Burger\",\n      \"quantity\": 2,\n      \"modifiers\": [\"Extra Cheese\"]\n    },\n    {\n      \"name\": \"Coke\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Regular\"]\n    }\n  ]\n}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_6zNWIyuwyCaQ1TGTMhYIRAE2",
+     "content": "Order submitted. Total 560 taka. Ticket #706D73."
+    },
+    {
+     "role": "assistant",
+     "content": "extra cheese, and 1 regular Coke is placed.",
+     "tool_calls": [
+      {
+       "id": "call_rX0AT7HuYFj9jBWKAUA2RWnT",
+       "type": "function",
+       "function": {
+        "name": "endCall",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_rX0AT7HuYFj9jBWKAUA2RWnT",
+     "content": "Success."
+    },
+    {
+     "role": "assistant",
+     "content": "Goodbye."
+    }
+   ],
+   "variables": {
+    "now": "Nov 28, 2026, 1:55 PM UTC",
+    "currentDateTime": "Saturday, November 28, 2026 at 1:55 PM UTC",
+    "date": "Nov 28, 2026 UTC",
+    "time": "1:55 PM UTC",
+    "year": "2026",
+    "month": "November",
+    "day": "28",
+    "transport": {
+     "conversationType": "voice",
+     "provider": "daily",
+     "videoRecordingEnabled": false,
+     "assistantVideoEnabled": false,
+     "roomDeleteOnUserLeaveEnabled": true,
+     "callUrl": "https://redacted.invalid/callUrl"
+    },
+    "call": {
+     "id": "01a22270-5144-7004-b69d-91c8ec29116a",
+     "type": "webCall",
+     "status": "queued",
+     "createdAt": "2026-11-28T13:55:15.908Z",
+     "transport": {
+      "conversationType": "voice",
+      "provider": "daily",
+      "videoRecordingEnabled": false,
+      "assistantVideoEnabled": false,
+      "roomDeleteOnUserLeaveEnabled": true,
+      "callUrl": "https://redacted.invalid/callUrl"
+     }
+    }
+   },
+   "variableValues": {
+    "now": "Nov 28, 2026, 1:55 PM UTC",
+    "currentDateTime": "Saturday, November 28, 2026 at 1:55 PM UTC",
+    "date": "Nov 28, 2026 UTC",
+    "time": "1:55 PM UTC",
+    "year": "2026",
+    "month": "November",
+    "day": "28",
+    "transport": {
+     "conversationType": "voice",
+     "provider": "daily",
+     "videoRecordingEnabled": false,
+     "assistantVideoEnabled": false,
+     "roomDeleteOnUserLeaveEnabled": true,
+     "callUrl": "https://redacted.invalid/callUrl"
+    },
+    "call": {
+     "id": "01a22270-5144-7004-b69d-91c8ec29116a",
+     "type": "webCall",
+     "status": "queued",
+     "createdAt": "2026-11-28T13:55:15.908Z",
+     "transport": {
+      "conversationType": "voice",
+      "provider": "daily",
+      "videoRecordingEnabled": false,
+      "assistantVideoEnabled": false,
+      "roomDeleteOnUserLeaveEnabled": true,
+      "callUrl": "https://redacted.invalid/callUrl"
+     }
+    }
+   }
+  },
+  "call": {
+   "id": "01a22270-5144-7004-b69d-91c8ec29116a",
+   "orgId": "org-redacted",
+   "createdAt": "2026-11-28T13:55:15.908Z",
+   "updatedAt": "2026-11-28T13:55:15.908Z",
+   "type": "webCall",
+   "cost": 0,
+   "monitor": {
+    "listenUrl": "https://redacted.invalid/listenUrl",
+    "controlUrl": "https://redacted.invalid/controlUrl"
+   },
+   "transport": {
+    "conversationType": "voice",
+    "provider": "daily",
+    "videoRecordingEnabled": false,
+    "assistantVideoEnabled": false,
+    "roomDeleteOnUserLeaveEnabled": true,
+    "callUrl": "https://redacted.invalid/callUrl"
+   },
+   "webCallUrl": "https://redacted.invalid/webCallUrl",
+   "status": "queued",
+   "assistantId": "assistant-redacted",
+   "assistantVersion": "v6"
+  },
+  "assistant": {
+   "metadata": {
+    "app": "readback",
+    "transcriberConfig": "en"
+   }
+  },
+  "assistantVersion": "v6"
+ }
+}

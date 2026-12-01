@@ -13,7 +13,8 @@
     "db:seed": "prisma db seed",
     "replay": "tsx scripts/replay.ts",
     "vapi:setup": "tsx scripts/vapi-setup.ts",
-    "reconcile": "tsx scripts/reconcile.ts"
+    "reconcile": "tsx scripts/reconcile.ts",
+    "make-fixture": "tsx scripts/make-fixture.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",
