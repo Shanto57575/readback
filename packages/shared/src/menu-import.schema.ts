@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   basePriceSchema,
+  modifierAliasesSchema,
   groupFields,
   hasValidSelectRange,
   menuNameSchema,
@@ -15,6 +16,7 @@ const importModifierSchema = z.strictObject({
   name: menuNameSchema,
   priceDelta: priceDeltaSchema.default(0),
   available: z.boolean().default(true),
+  aliases: modifierAliasesSchema.default([]),
 });
 
 const importGroupSchema = z

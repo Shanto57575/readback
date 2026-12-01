@@ -8,6 +8,7 @@ export type MenuModifier = {
   name: string;
   priceDelta: number;
   available: boolean;
+  aliases: string[]; // other ways to say it, e.g. "boro" for Large
 };
 
 export type MenuModifierGroup = {

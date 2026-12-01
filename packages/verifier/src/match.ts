@@ -37,7 +37,7 @@ export function matchItem(name: string, menu: Menu): ItemMatch | null {
   return best ? { item: best.value, confidence: best.score, via: "fuzzy" } : null;
 }
 
-// Same idea, but only looks at the modifiers of this one item. Modifiers have no aliases.
+// Same idea, but only looks at the modifiers of this one item: exact name or alias, then fuzzy.
 export function matchModifier(name: string, item: MenuItem): ModifierMatch | null {
   const query = normalizeText(name);
   if (query === "") return null;
@@ -46,10 +46,11 @@ export function matchModifier(name: string, item: MenuItem): ModifierMatch | nul
     group.modifiers.map((modifier) => ({ modifier, group })),
   );
 
-  const exact = options.find((option) => normalizeText(option.modifier.name) === query);
+  const namesOf = (option: { modifier: MenuModifier }) => [option.modifier.name, ...option.modifier.aliases];
+  const exact = options.find((option) => namesOf(option).some((text) => normalizeText(text) === query));
   if (exact) return { ...exact, confidence: 1, via: "alias" };
 
-  const best = bestFuzzyMatch(query, options, (option) => [option.modifier.name]);
+  const best = bestFuzzyMatch(query, options, namesOf);
   return best ? { ...best.value, confidence: best.score, via: "fuzzy" } : null;
 }
 

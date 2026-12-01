@@ -105,4 +105,18 @@ describe("matchModifier", () => {
   it("returns null for an empty name", () => {
     expect(matchModifier("", chickenBurger)).toBeNull();
   });
+
+  it("matches a modifier by an exact alias, in Banglish or Bengali script", () => {
+    for (const said of ["boro", "Boro", "বড়"]) {
+      expect(matchModifier(said, coke)).toMatchObject({ modifier: { id: "mod-coke-large" }, confidence: 1, via: "alias" });
+    }
+  });
+
+  it("matches a modifier alias fuzzily", () => {
+    expect(matchModifier("boroo", coke)).toMatchObject({ modifier: { id: "mod-coke-large" }, via: "fuzzy" });
+  });
+
+  it("only looks at the aliases of this item's modifiers", () => {
+    expect(matchModifier("boro", chickenBurger)).toBeNull();
+  });
 });

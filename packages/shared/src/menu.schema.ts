@@ -64,12 +64,16 @@ export const updateGroupSchema = z
   .partial()
   .refine(hasValidSelectRange, selectRangeError());
 
-export const modifierFields = { name: menuNameSchema, priceDelta: priceDeltaSchema };
+// Other ways to say a modifier ("boro", "বড়" for Large). Sent as the whole list on update.
+export const modifierAliasesSchema = z.array(menuNameSchema).max(10);
+
+export const modifierFields = { name: menuNameSchema, priceDelta: priceDeltaSchema, aliases: modifierAliasesSchema };
 
 export const createModifierSchema = z.object({
   ...modifierFields,
   priceDelta: priceDeltaSchema.default(0),
   available: z.boolean().default(true),
+  aliases: modifierAliasesSchema.default([]),
 });
 
 export const updateModifierSchema = z
@@ -89,6 +93,7 @@ export type MenuModifierResponse = {
   name: string;
   priceDelta: number;
   available: boolean;
+  aliases: string[];
 };
 
 export type MenuGroupResponse = {

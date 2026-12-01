@@ -20,11 +20,24 @@
           "modifiers": [
             {
               "name": "Extra Cheese",
-              "priceDelta": 4000
+              "priceDelta": 4000,
+              "aliases": [
+                "এক্সট্রা চিজ",
+                "extra chiz",
+                "beshi cheese",
+                "বেশি চিজ"
+              ]
             },
             {
               "name": "No Onion",
-              "priceDelta": 0
+              "priceDelta": 0,
+              "aliases": [
+                "নো অনিয়ন",
+                "piyaj chara",
+                "peyaj chara",
+                "পেঁয়াজ ছাড়া",
+                "onion chara"
+              ]
             }
           ]
         }
@@ -50,11 +63,24 @@
           "modifiers": [
             {
               "name": "Extra Cheese",
-              "priceDelta": 4000
+              "priceDelta": 4000,
+              "aliases": [
+                "এক্সট্রা চিজ",
+                "extra chiz",
+                "beshi cheese",
+                "বেশি চিজ"
+              ]
             },
             {
               "name": "No Onion",
-              "priceDelta": 0
+              "priceDelta": 0,
+              "aliases": [
+                "নো অনিয়ন",
+                "piyaj chara",
+                "peyaj chara",
+                "পেঁয়াজ ছাড়া",
+                "onion chara"
+              ]
             }
           ]
         }
@@ -79,11 +105,24 @@
           "modifiers": [
             {
               "name": "Extra Cheese",
-              "priceDelta": 4000
+              "priceDelta": 4000,
+              "aliases": [
+                "এক্সট্রা চিজ",
+                "extra chiz",
+                "beshi cheese",
+                "বেশি চিজ"
+              ]
             },
             {
               "name": "No Onion",
-              "priceDelta": 0
+              "priceDelta": 0,
+              "aliases": [
+                "নো অনিয়ন",
+                "piyaj chara",
+                "peyaj chara",
+                "পেঁয়াজ ছাড়া",
+                "onion chara"
+              ]
             }
           ]
         }
@@ -108,11 +147,24 @@
           "modifiers": [
             {
               "name": "Extra Cheese",
-              "priceDelta": 4000
+              "priceDelta": 4000,
+              "aliases": [
+                "এক্সট্রা চিজ",
+                "extra chiz",
+                "beshi cheese",
+                "বেশি চিজ"
+              ]
             },
             {
               "name": "No Onion",
-              "priceDelta": 0
+              "priceDelta": 0,
+              "aliases": [
+                "নো অনিয়ন",
+                "piyaj chara",
+                "peyaj chara",
+                "পেঁয়াজ ছাড়া",
+                "onion chara"
+              ]
             }
           ]
         }
@@ -138,11 +190,24 @@
           "modifiers": [
             {
               "name": "Extra Cheese",
-              "priceDelta": 4000
+              "priceDelta": 4000,
+              "aliases": [
+                "এক্সট্রা চিজ",
+                "extra chiz",
+                "beshi cheese",
+                "বেশি চিজ"
+              ]
             },
             {
               "name": "No Onion",
-              "priceDelta": 0
+              "priceDelta": 0,
+              "aliases": [
+                "নো অনিয়ন",
+                "piyaj chara",
+                "peyaj chara",
+                "পেঁয়াজ ছাড়া",
+                "onion chara"
+              ]
             }
           ]
         }
@@ -168,11 +233,24 @@
           "modifiers": [
             {
               "name": "Extra Cheese",
-              "priceDelta": 4000
+              "priceDelta": 4000,
+              "aliases": [
+                "এক্সট্রা চিজ",
+                "extra chiz",
+                "beshi cheese",
+                "বেশি চিজ"
+              ]
             },
             {
               "name": "No Onion",
-              "priceDelta": 0
+              "priceDelta": 0,
+              "aliases": [
+                "নো অনিয়ন",
+                "piyaj chara",
+                "peyaj chara",
+                "পেঁয়াজ ছাড়া",
+                "onion chara"
+              ]
             }
           ]
         }
@@ -198,11 +276,23 @@
           "modifiers": [
             {
               "name": "Regular",
-              "priceDelta": 0
+              "priceDelta": 0,
+              "aliases": [
+                "রেগুলার",
+                "normal",
+                "নরমাল",
+                "chhoto",
+                "ছোট"
+              ]
             },
             {
               "name": "Large",
-              "priceDelta": 5000
+              "priceDelta": 5000,
+              "aliases": [
+                "লার্জ",
+                "boro",
+                "বড়"
+              ]
             }
           ]
         }
@@ -227,11 +317,23 @@
           "modifiers": [
             {
               "name": "Regular",
-              "priceDelta": 0
+              "priceDelta": 0,
+              "aliases": [
+                "রেগুলার",
+                "normal",
+                "নরমাল",
+                "chhoto",
+                "ছোট"
+              ]
             },
             {
               "name": "Large",
-              "priceDelta": 5000
+              "priceDelta": 5000,
+              "aliases": [
+                "লার্জ",
+                "boro",
+                "বড়"
+              ]
             }
           ]
         }
@@ -257,11 +359,23 @@
           "modifiers": [
             {
               "name": "Regular",
-              "priceDelta": 0
+              "priceDelta": 0,
+              "aliases": [
+                "রেগুলার",
+                "normal",
+                "নরমাল",
+                "chhoto",
+                "ছোট"
+              ]
             },
             {
               "name": "Large",
-              "priceDelta": 2000
+              "priceDelta": 2000,
+              "aliases": [
+                "লার্জ",
+                "boro",
+                "বড়"
+              ]
             }
           ]
         }
@@ -285,11 +399,23 @@
           "modifiers": [
             {
               "name": "Regular",
-              "priceDelta": 0
+              "priceDelta": 0,
+              "aliases": [
+                "রেগুলার",
+                "normal",
+                "নরমাল",
+                "chhoto",
+                "ছোট"
+              ]
             },
             {
               "name": "Large",
-              "priceDelta": 2000
+              "priceDelta": 2000,
+              "aliases": [
+                "লার্জ",
+                "boro",
+                "বড়"
+              ]
             }
           ]
         }
@@ -315,11 +441,23 @@
           "modifiers": [
             {
               "name": "Regular",
-              "priceDelta": 0
+              "priceDelta": 0,
+              "aliases": [
+                "রেগুলার",
+                "normal",
+                "নরমাল",
+                "chhoto",
+                "ছোট"
+              ]
             },
             {
               "name": "Large",
-              "priceDelta": 2000
+              "priceDelta": 2000,
+              "aliases": [
+                "লার্জ",
+                "boro",
+                "বড়"
+              ]
             }
           ]
         }
@@ -345,15 +483,26 @@
           "modifiers": [
             {
               "name": "Coke",
-              "priceDelta": 0
+              "priceDelta": 0,
+              "aliases": [
+                "কোক",
+                "coca cola"
+              ]
             },
             {
               "name": "Sprite",
-              "priceDelta": 0
+              "priceDelta": 0,
+              "aliases": [
+                "স্প্রাইট"
+              ]
             },
             {
               "name": "Water",
-              "priceDelta": 0
+              "priceDelta": 0,
+              "aliases": [
+                "পানি",
+                "pani"
+              ]
             }
           ]
         }

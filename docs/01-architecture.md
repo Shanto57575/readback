@@ -50,7 +50,7 @@ docs/                                these docs + verification-log.md
 | `MenuItem` | id, restaurantId, name, category, basePrice (int), available (bool) | index(restaurantId) |
 | `MenuAlias` | id, menuItemId, alias, normalized | unique(restaurantId, normalized) |
 | `ModifierGroup` | id, menuItemId, name, required (bool), minSelect, maxSelect | |
-| `Modifier` | id, groupId, name, priceDelta (int), available | |
+| `Modifier` | id, groupId, name, priceDelta (int), available, aliases (text[]) | Aliases only need to be unique inside one item, so a list, not a table (added 2026-12-01) |
 | `WebhookEvent` | id, connectionId, dedupKey, type, payload (Json), receivedAt, processedAt?, error? | **unique(connectionId, dedupKey)** |
 | `Call` | id, restaurantId, providerCallId, status, endedReason?, startedAt?, endedAt?, durationSec?, costUsd?, detectedLanguage?, transcriptOriginal?, summaryEn?, transcriberConfig? (label used in the experiment), raw (Json) | **unique(restaurantId, providerCallId)** |
 | `OrderSnapshot` | id, callId, kind ("requested" \| "confirmed" \| "sent"), items (Json, see ExtractedOrder), statedTotal? (int), source ("analysis" \| "structured_output" \| "tool_call") | unique(callId, kind) |

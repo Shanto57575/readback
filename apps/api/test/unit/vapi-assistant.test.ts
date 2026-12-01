@@ -25,9 +25,9 @@ const menu: Menu = {
           minSelect: 1,
           maxSelect: 1,
           modifiers: [
-            { id: "m1", name: "Regular", priceDelta: 0, available: true },
-            { id: "m2", name: "Large", priceDelta: 2050, available: true },
-            { id: "m3", name: "Jumbo", priceDelta: 9000, available: false },
+            { id: "m1", name: "Regular", priceDelta: 0, available: true, aliases: [] },
+            { id: "m2", name: "Large", priceDelta: 2050, available: true, aliases: [] },
+            { id: "m3", name: "Jumbo", priceDelta: 9000, available: false, aliases: [] },
           ],
         },
       ],

@@ -11,7 +11,7 @@ const menuOf = (...names: string[]) =>
       basePrice: 1000,
       aliases: [`${name}-Alias`],
       modifierGroups: [
-        { name: "Size", required: true, minSelect: 1, modifiers: [{ name: "Large", priceDelta: 5 }] },
+        { name: "Size", required: true, minSelect: 1, modifiers: [{ name: "Large", priceDelta: 5, aliases: ["boro"] }] },
       ],
     })),
   });
@@ -48,7 +48,7 @@ describe("importMenu", () => {
       available: true,
       aliases: [{ alias: "Burger-Alias", normalized: "burger alias", restaurantId: first }],
       modifierGroups: [
-        { name: "Size", required: true, modifiers: [{ name: "Large", priceDelta: 5 }] },
+        { name: "Size", required: true, modifiers: [{ name: "Large", priceDelta: 5, aliases: ["boro"] }] },
       ],
     });
   });
