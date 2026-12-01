@@ -9,9 +9,9 @@ const menu: Menu = {
       modifierGroups: [{
         id: "size", name: "Size", required: true, minSelect: 1, maxSelect: 1,
         modifiers: [
-          { id: "r", name: "Regular", priceDelta: 0, available: true },
-          { id: "l", name: "Large", priceDelta: 2000, available: true },
-          { id: "x", name: "Huge", priceDelta: 9000, available: false },
+          { id: "r", name: "Regular", priceDelta: 0, available: true, aliases: [] },
+          { id: "l", name: "Large", priceDelta: 2000, available: true, aliases: [] },
+          { id: "x", name: "Huge", priceDelta: 9000, available: false, aliases: [] },
         ],
       }],
     },

@@ -67,15 +67,14 @@ describe("captured English calls", () => {
 
 describe("captured Bangla call (experiment T1, script S1)", () => {
   // The agent never called submit_order and read back 820 taka for a 620-taka order.
-  // Known false positives on this call: modifiers have no aliases, so "বড়" (large) is not
-  // matched and gives INVALID_MODIFIER + MISSING_REQUIRED_MODIFIER (docs/experiment/results.md).
-  it("flags the missing ticket and the wrong total the agent read back", async () => {
+  // Before modifier aliases, "বড়" (large) was not matched and gave two false findings.
+  it("flags the missing ticket and the wrong total the agent read back, and nothing else", async () => {
     const { connection } = await setupVapiRestaurant(app, "captured-bn@example.com");
     await replay(connection, [], ["bn-t1-s1-eocr"]);
     const call = await callOf(connection, "01a221b4-92b3-7004-9050-229defd43150");
     expect(call.tickets).toEqual([]);
-    expect(codesOf(call)).toEqual(["INVALID_MODIFIER", "MISSING_REQUIRED_MODIFIER", "PRICE_MISMATCH", "TICKET_MISSING"]);
+    expect(codesOf(call)).toEqual(["PRICE_MISMATCH", "TICKET_MISSING"]);
     const price = call.findings.find((f) => f.code === "PRICE_MISMATCH");
-    expect(price?.evidence).toMatchObject({ statedTotal: 82_000 });
+    expect(price?.evidence).toMatchObject({ statedTotal: 82_000, computedTotal: 62_000 });
   });
 });

@@ -53,13 +53,16 @@ model ModifierGroup {
   @@index([menuItemId])
 }
 
+// `aliases` are other ways to say the modifier ("boro", "বড়" for Large). They only need to be
+// unique inside one item, so they are a plain list here, not a table like MenuAlias.
 model Modifier {
-  id         String  @id @default(uuid(7))
+  id         String   @id @default(uuid(7))
   groupId    String
   name       String
-  priceDelta Int     @default(0)
-  available  Boolean @default(true)
-  position   Int     @default(0)
+  priceDelta Int      @default(0)
+  available  Boolean  @default(true)
+  position   Int      @default(0)
+  aliases    String[] @default([])
 
   group ModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
 

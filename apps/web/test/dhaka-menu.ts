@@ -24,7 +24,7 @@ export function dhakaMenuResponse(): MenuResponse {
             required: group.required,
             minSelect: group.minSelect,
             maxSelect: group.maxSelect,
-            modifiers: group.modifiers.map((m) => ({ id: `${groupId}/${slug(m.name)}`, name: m.name, priceDelta: m.priceDelta, available: m.available })),
+            modifiers: group.modifiers.map((m) => ({ id: `${groupId}/${slug(m.name)}`, name: m.name, priceDelta: m.priceDelta, available: m.available, aliases: m.aliases })),
           };
         }),
       };

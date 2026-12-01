@@ -43,9 +43,11 @@ all 3 flagged. 5 false-positive modifier findings.
 
 ## What this says
 
-1. **The biggest Readback gap is modifier aliases.** Menu items have Bangla aliases but modifiers
-   don't, so "বড়", "লার্জ" and "নো অনিয়ন" all fail. That caused all 5 false positives and the
-   missed total. The fix is modifier aliases, stored and matched like item aliases.
+1. **The biggest Readback gap was modifier aliases.** Menu items had Bangla aliases but modifiers
+   didn't, so "বড়", "লার্জ" and "নো অনিয়ন" all failed. That caused all 5 false positives and the
+   missed total. **Fixed on 2026-12-01:** modifiers now have aliases, and the Dhaka menu lists
+   Bangla and Banglish ones. Replaying the S1 call now gives only the two correct findings
+   (`PRICE_MISMATCH` 820 vs 620, `TICKET_MISSING`).
 2. **The agent can't add up totals in Bangla.** It adds them up out loud and gets them wrong. Since
    PR #34 (after these calls), every setup gets its total from the `check_order` tool instead.
 3. **T1 turn-taking feels slow.** Smart endpointing only supports English, so Bangla calls fall back

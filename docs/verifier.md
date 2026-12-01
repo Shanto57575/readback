@@ -14,7 +14,8 @@ or uses `Date`, `Math.random`, `fetch` or `process`.
 3. **Fuzzy score**: hand-written Levenshtein over Unicode code points after NFC, and
    `similarity = 1 − distance / longer length`, rounded to 4 decimals so 0.7 is exactly 0.7.
    Code points make a wrong Bangla vowel sign cost one edit rather than a whole letter.
-4. **Resolve** (`resolveOrder`): match the modifiers within that item only, check the group
+4. **Resolve** (`resolveOrder`): match the modifiers within that item only (exact name or alias,
+   then fuzzy over both), check the group
    rules, then compute `unitPrice = basePrice + modifier deltas` and
    `lineTotal = unitPrice × quantity`, all integers in minor units. Lines with the same item and
    the same modifiers are merged. A stated total is compared with the computed total.
@@ -60,7 +61,8 @@ they are confirmed or sent. A quantity of 1.5 or −1 is priced at 0 so money st
   finding may be the extractor's mistake. That is why findings go to a review queue.
 - **No sentence splitting.** "2 ta murgir burger ar ekta coke" must arrive already split into
   lines with numeric quantities. Words like "ekta" are not parsed.
-- **Modifiers have no aliases**, so "বড়" does not match "Large" yet.
+- **Modifier aliases only cover what the menu lists.** "বড়" matches "Large" because the Dhaka
+  menu lists it as an alias; a word that is not listed still falls back to fuzzy spelling.
 - **Zero-width joiners** (U+200C/U+200D) are kept, so the same Bangla word typed with and without
   one scores slightly below 1.
 - **Fuzzy matching only sees spelling.** "Coke" and "Coca" score high, but so may two different

@@ -27,11 +27,12 @@ export async function loadVerifierMenu(prisma: PrismaClient, restaurantId: strin
         required: group.required,
         minSelect: group.minSelect,
         maxSelect: group.maxSelect,
-        modifiers: group.modifiers.map(({ id, name, priceDelta, available }) => ({
+        modifiers: group.modifiers.map(({ id, name, priceDelta, available, aliases }) => ({
           id,
           name,
           priceDelta,
           available,
+          aliases,
         })),
       })),
     })),

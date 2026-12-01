@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatMoney } from "@/lib/format";
+import { ModifierAliases } from "./ModifierAliases";
 
 type Props = { item: MenuItemResponse; currency: string };
 
@@ -84,6 +85,11 @@ export function MenuItemCard({ item, currency }: Props) {
                 {modifier.name}
                 {modifier.priceDelta !== 0 && ` ${modifier.priceDelta > 0 ? "+" : ""}${formatMoney(modifier.priceDelta, currency)}`}
               </button>
+            ))}
+          </div>
+          <div className="mt-2 grid gap-1">
+            {group.modifiers.map((modifier) => (
+              <ModifierAliases key={modifier.id} modifier={modifier} />
             ))}
           </div>
         </div>

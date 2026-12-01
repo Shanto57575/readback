@@ -60,6 +60,7 @@ describe("modifiers", () => {
       name: "Large",
       priceDelta: 2000,
       available: true,
+      aliases: [],
     });
 
     const modifierPath = `/modifiers/${large.body.modifier.id}`;
@@ -71,6 +72,23 @@ describe("modifiers", () => {
 
     expect((await mutate(owner, "delete", modifierPath)).status).toBe(204);
     expect((await mutate(owner, "delete", modifierPath)).status).toBe(404);
+  });
+
+  it("stores aliases on create, replaces the list on update, and limits them", async () => {
+    const group = await createGroup(owner, item.id);
+    const path = `/groups/${group.id}/modifiers`;
+    const created = await mutate(owner, "post", path, { name: "Large", aliases: [" boro ", "বড়"] });
+    expect(created.status).toBe(201);
+    expect(created.body.modifier.aliases).toEqual(["boro", "বড়"]);
+    expect((await mutate(owner, "post", path, { name: "Regular" })).body.modifier.aliases).toEqual([]);
+
+    const modifierPath = `/modifiers/${created.body.modifier.id}`;
+    const updated = await mutate(owner, "patch", modifierPath, { aliases: ["লার্জ"] });
+    expect(updated.body.modifier).toMatchObject({ name: "Large", aliases: ["লার্জ"] });
+
+    const tooMany = Array.from({ length: 11 }, (_, i) => `alias ${i}`);
+    expect((await mutate(owner, "patch", modifierPath, { aliases: tooMany })).status).toBe(400);
+    expect((await mutate(owner, "patch", modifierPath, { aliases: [""] })).status).toBe(400);
   });
 
   it("rejects a float price delta", async () => {

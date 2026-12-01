@@ -18,8 +18,8 @@ export const chickenBurger: MenuItem = {
       minSelect: 0,
       maxSelect: 3,
       modifiers: [
-        { id: "mod-extra-cheese", name: "Extra Cheese", priceDelta: 4000, available: true },
-        { id: "mod-no-onion", name: "No Onion", priceDelta: 0, available: true },
+        { id: "mod-extra-cheese", name: "Extra Cheese", priceDelta: 4000, available: true, aliases: [] },
+        { id: "mod-no-onion", name: "No Onion", priceDelta: 0, available: true, aliases: [] },
       ],
     },
   ],
@@ -50,8 +50,8 @@ export const coke: MenuItem = {
       minSelect: 1,
       maxSelect: 1,
       modifiers: [
-        { id: "mod-coke-small", name: "Small", priceDelta: 0, available: true },
-        { id: "mod-coke-large", name: "Large", priceDelta: 2000, available: true },
+        { id: "mod-coke-small", name: "Small", priceDelta: 0, available: true, aliases: [] },
+        { id: "mod-coke-large", name: "Large", priceDelta: 2000, available: true, aliases: ["boro", "বড়"] },
       ],
     },
   ],

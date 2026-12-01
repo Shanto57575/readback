@@ -8,7 +8,7 @@ const BY_POSITION: { position?: "asc"; id?: "asc" }[] = [{ position: "asc" }, { 
 
 export const aliasSelect = { id: true, alias: true } as const;
 
-export const modifierSelect = { id: true, name: true, priceDelta: true, available: true } as const;
+export const modifierSelect = { id: true, name: true, priceDelta: true, available: true, aliases: true } as const;
 
 export const groupSelect = {
   id: true,

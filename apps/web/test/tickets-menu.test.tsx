@@ -89,9 +89,34 @@ describe("menu page", () => {
 
     const coke = screen.getByRole("article", { name: "Coke" });
     await userEvent.type(within(coke).getByLabelText("New alias for Coke"), "কোকাকোলা");
-    await userEvent.click(within(coke).getByRole("button", { name: "Add" }));
+    await userEvent.click(within(within(coke).getByLabelText("Aliases of Coke")).getByRole("button", { name: "Add" }));
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith("/api/menu/items/coke/aliases", expect.objectContaining({ body: '{"alias":"কোকাকোলা"}' })),
+    );
+  });
+
+  it("adds and removes a modifier alias by sending the whole list", async () => {
+    const fetchMock = menuApi({ "PATCH /api/menu/modifiers/coke/size/large": () => Response.json({ modifier: {} }) });
+    renderApp("/menu");
+    const coke = await screen.findByRole("article", { name: "Coke" });
+    const large = within(coke).getByLabelText("Aliases of Large");
+    expect(within(large).getByText("বড়")).toBeTruthy();
+
+    await userEvent.type(within(large).getByLabelText("New alias for Large"), "jumbo");
+    await userEvent.click(within(large).getByRole("button", { name: "Add" }));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/menu/modifiers/coke/size/large",
+        expect.objectContaining({ method: "PATCH", body: '{"aliases":["লার্জ","boro","বড়","jumbo"]}' }),
+      ),
+    );
+
+    await userEvent.click(within(large).getByRole("button", { name: "Remove alias boro from Large" }));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/menu/modifiers/coke/size/large",
+        expect.objectContaining({ body: '{"aliases":["লার্জ","বড়"]}' }),
+      ),
     );
   });
 
