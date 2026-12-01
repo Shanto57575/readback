@@ -1,9 +1,10 @@
 import { loginSchema } from "@readback/shared";
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { useLogin, useMe } from "@/api/auth";
 import { AuthCard } from "@/components/AuthCard";
 import { FormField } from "@/components/FormField";
+import { PasswordField } from "@/components/PasswordField";
 import { Button } from "@/components/ui/button";
 import { toFieldErrors, type FieldErrors } from "@/lib/form-errors";
 
@@ -15,7 +16,7 @@ export function LoginPage() {
 
   if (me.data) return <Navigate to="/" replace />;
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const parsed = loginSchema.safeParse({
@@ -41,12 +42,19 @@ export function LoginPage() {
       }
     >
       <form className="grid gap-4" onSubmit={handleSubmit} noValidate>
-        <FormField name="email" label="Email" type="email" autoComplete="email" error={errors.email} />
         <FormField
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="Enter your email"
+          error={errors.email}
+        />
+        <PasswordField
           name="password"
           label="Password"
-          type="password"
           autoComplete="current-password"
+          placeholder="Enter your password"
           error={errors.password}
         />
         {login.error && (
