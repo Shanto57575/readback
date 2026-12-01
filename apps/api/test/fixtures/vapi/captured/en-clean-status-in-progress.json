@@ -1,0 +1,117 @@
+{
+ "_fixture": "captured from a real Vapi web call (2026-11-28); URLs and account ids replaced",
+ "message": {
+  "timestamp": 1795874123337,
+  "type": "status-update",
+  "status": "in-progress",
+  "artifact": {
+   "messages": [
+    {
+     "role": "system",
+     "message": "You take food orders on the phone for a burger restaurant. Be warm, brief and natural.\n\nHow to talk:\n- Short sentences. One question at a time. Never list the whole menu unless asked.\n- Say amounts like \"560 taka\". Never say a currency code.\n- Do not say the restaurant's name.\n- Reply in the customer's language: English, Bangla or Banglish (Bangla in English letters).\n- If what the customer said seems cut off or unclear, ask them to repeat instead of guessing.\n\nHow to take an order:\n1. Only offer items on the menu below. If the customer asks for something else, say it is not on the menu and suggest something close.\n2. If an item has a required choice (like Size) and the customer did not say it, ask for it. If they already said it, do not ask again.\n3. When the customer seems done, ask \"Anything else?\". When they say no, call check_order with the whole order, using the menu names below.\n4. Never add up prices yourself. check_order gives the exact items and total.\n5. If check_order answe...",
+     "time": 1795874116152,
+     "secondsFromStart": 0
+    }
+   ],
+   "messagesOpenAIFormatted": [
+    {
+     "role": "system",
+     "content": "You take food orders on the phone for a burger restaurant. Be warm, brief and natural.\n\nHow to talk:\n- Short sentences. One question at a time. Never list the whole menu unless asked.\n- Say amounts like \"560 taka\". Never say a currency code.\n- Do not say the restaurant's name.\n- Reply in the customer's language: English, Bangla or Banglish (Bangla in English letters).\n- If what the customer said seems cut off or unclear, ask them to repeat instead of guessing.\n\nHow to take an order:\n1. Only offer items on the menu below. If the customer asks for something else, say it is not on the menu and suggest something close.\n2. If an item has a required choice (like Size) and the customer did not say it, ask for it. If they already said it, do not ask again.\n3. When the customer seems done, ask \"Anything else?\". When they say no, call check_order with the whole order, using the menu names below.\n4. Never add up prices yourself. check_order gives the exact items and total.\n5. If check_order answe..."
+    }
+   ],
+   "variables": {
+    "now": "Nov 28, 2026, 1:55 PM UTC",
+    "currentDateTime": "Saturday, November 28, 2026 at 1:55 PM UTC",
+    "date": "Nov 28, 2026 UTC",
+    "time": "1:55 PM UTC",
+    "year": "2026",
+    "month": "November",
+    "day": "28",
+    "transport": {
+     "conversationType": "voice",
+     "provider": "daily",
+     "videoRecordingEnabled": false,
+     "assistantVideoEnabled": false,
+     "roomDeleteOnUserLeaveEnabled": true,
+     "callUrl": "https://redacted.invalid/callUrl"
+    },
+    "call": {
+     "id": "01a22270-5144-7004-b69d-91c8ec29116a",
+     "type": "webCall",
+     "status": "queued",
+     "createdAt": "2026-11-28T13:55:15.908Z",
+     "transport": {
+      "conversationType": "voice",
+      "provider": "daily",
+      "videoRecordingEnabled": false,
+      "assistantVideoEnabled": false,
+      "roomDeleteOnUserLeaveEnabled": true,
+      "callUrl": "https://redacted.invalid/callUrl"
+     }
+    }
+   },
+   "variableValues": {
+    "now": "Nov 28, 2026, 1:55 PM UTC",
+    "currentDateTime": "Saturday, November 28, 2026 at 1:55 PM UTC",
+    "date": "Nov 28, 2026 UTC",
+    "time": "1:55 PM UTC",
+    "year": "2026",
+    "month": "November",
+    "day": "28",
+    "transport": {
+     "conversationType": "voice",
+     "provider": "daily",
+     "videoRecordingEnabled": false,
+     "assistantVideoEnabled": false,
+     "roomDeleteOnUserLeaveEnabled": true,
+     "callUrl": "https://redacted.invalid/callUrl"
+    },
+    "call": {
+     "id": "01a22270-5144-7004-b69d-91c8ec29116a",
+     "type": "webCall",
+     "status": "queued",
+     "createdAt": "2026-11-28T13:55:15.908Z",
+     "transport": {
+      "conversationType": "voice",
+      "provider": "daily",
+      "videoRecordingEnabled": false,
+      "assistantVideoEnabled": false,
+      "roomDeleteOnUserLeaveEnabled": true,
+      "callUrl": "https://redacted.invalid/callUrl"
+     }
+    }
+   }
+  },
+  "call": {
+   "id": "01a22270-5144-7004-b69d-91c8ec29116a",
+   "orgId": "org-redacted",
+   "createdAt": "2026-11-28T13:55:15.908Z",
+   "updatedAt": "2026-11-28T13:55:15.908Z",
+   "type": "webCall",
+   "cost": 0,
+   "monitor": {
+    "listenUrl": "https://redacted.invalid/listenUrl",
+    "controlUrl": "https://redacted.invalid/controlUrl"
+   },
+   "transport": {
+    "conversationType": "voice",
+    "provider": "daily",
+    "videoRecordingEnabled": false,
+    "assistantVideoEnabled": false,
+    "roomDeleteOnUserLeaveEnabled": true,
+    "callUrl": "https://redacted.invalid/callUrl"
+   },
+   "webCallUrl": "https://redacted.invalid/webCallUrl",
+   "status": "queued",
+   "assistantId": "assistant-redacted",
+   "assistantVersion": "v6"
+  },
+  "assistant": {
+   "metadata": {
+    "app": "readback",
+    "transcriberConfig": "en"
+   }
+  },
+  "assistantVersion": "v6"
+ }
+}

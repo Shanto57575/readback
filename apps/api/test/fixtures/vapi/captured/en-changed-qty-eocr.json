@@ -1,0 +1,1279 @@
+{
+ "_fixture": "captured from a real Vapi web call (2026-11-28); URLs and account ids replaced",
+ "message": {
+  "timestamp": 1795874343019,
+  "type": "end-of-call-report",
+  "analysis": {
+   "summary": "The user placed an order with an AI assistant for two beef burgers and one large french fries. After clarifying the burger type and quantity, the AI confirmed the order total of 710 taco, and the order was successfully placed.",
+   "structuredData": {
+    "requestedOrder": {
+     "lines": [
+      {
+       "name": "beef burgers",
+       "quantity": 2,
+       "modifiers": []
+      },
+      {
+       "name": "fries",
+       "quantity": 1,
+       "modifiers": [
+        "large"
+       ]
+      }
+     ]
+    },
+    "confirmedOrder": {
+     "lines": [
+      {
+       "name": "beef burgers",
+       "quantity": 2,
+       "modifiers": []
+      },
+      {
+       "name": "french fries",
+       "quantity": 1,
+       "modifiers": [
+        "large"
+       ]
+      }
+     ]
+    },
+    "confirmedTotal": 710,
+    "customerLanguage": "en",
+    "orderPlaced": true
+   }
+  },
+  "artifact": {
+   "messages": [
+    {
+     "role": "system",
+     "message": "You take food orders on the phone for a burger restaurant. Be warm, brief and natural.\n\nHow to talk:\n- Short sentences. One question at a time. Never list the whole menu unless asked.\n- Say amounts like \"560 taka\". Never say a currency code.\n- Do not say the restaurant's name.\n- Reply in the customer's language: English, Bangla or Banglish (Bangla in English letters).\n- If what the customer said seems cut off or unclear, ask them to repeat instead of guessing.\n\nHow to take an order:\n1. Only offer items on the menu below. If the customer asks for something else, say it is not on the menu and suggest something close.\n2. If an item has a required choice (like Size) and the customer did not say it, ask for it. If they already said it, do not ask again.\n3. When the customer seems done, ask \"Anything else?\". When they say no, call check_order with the whole order, using the menu names below.\n4. Never add up prices yourself. check_order gives the exact items and total.\n5. If check_order answers \"Not valid yet\", explain the problem simply, fix the order with the customer, and call check_order again.\n6. If check_order says the order is valid, read back exactly its items and total, then ask if that is correct.\n7. Call submit_order only after the customer says yes to that read-back, with the same order.\n8. If the customer changes something: if it is unclear whether it replaces an item or is added, ask. Then call check_order again with the whole new order and read it back again. If an order was already submitted, call submit_order again with the whole order after they confirm; it replaces the earlier one.\n9. After submit_order succeeds, tell the customer the order is placed, thank them, say goodbye, and then use the endCall tool to hang up.\n\nMenu (prices in taka):\n- Chicken Burger: 220 (also called: chicken burger, চিকেন বার্গার, মুরগির বার্গার, murgir burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Beef Burger: 280 (also called: beef burger, বিফ বার্গার, গরুর বার্গার, gorur burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Cheese Burger: 260 (also called: cheese burger, cheeseburger, চিজ বার্গার)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Double Beef Burger: 380 (also called: double beef burger, ডাবল বিফ বার্গার, double gorur burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Spicy Chicken Burger: 250 (also called: spicy chicken burger, স্পাইসি চিকেন বার্গার, jhal chicken burger, ঝাল চিকেন বার্গার)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- French Fries: 100 (also called: french fries, fries, ফ্রেঞ্চ ফ্রাই, ফ্রাই)\n    Size (required, pick one): Regular, Large +50\n- Masala Fries: 120 (also called: masala fries, মসলা ফ্রাই, moshla fries)\n    Size (required, pick one): Regular, Large +50\n- Coke: 40 (also called: coke, coca cola, কোক, কোকা কোলা)\n    Size (required, pick one): Regular, Large +20\n- Sprite: 40 (also called: sprite, স্প্রাইট)\n    Size (required, pick one): Regular, Large +20\n- Water: 20 (also called: water, mineral water, pani, পানি)\n    Size (required, pick one): Regular, Large +20\n- Chicken Burger Combo: 350 (also called: chicken burger combo, chicken combo, চিকেন কম্বো, murgir combo)\n    Drink (required, pick one): Coke, Sprite, Water",
+     "time": 1795874267489,
+     "secondsFromStart": 0
+    },
+    {
+     "role": "bot",
+     "message": "Hi. Thanks for calling. What would you like to order today?",
+     "time": 1795874269445,
+     "endTime": 1795874272325,
+     "secondsFromStart": 1.84,
+     "duration": 2320,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "user",
+     "message": "I would like to order 3 big burgers. And large fries. Actually, make it 2 burgers.",
+     "time": 1795874274045,
+     "endTime": 1795874280744.999,
+     "secondsFromStart": 6.44,
+     "duration": 5599.9990234375,
+     "metadata": {
+      "wordLevelConfidence": [
+       {
+        "word": "i",
+        "start": 6.44,
+        "end": 6.7599998,
+        "confidence": 0.99316406,
+        "punctuated_word": "I"
+       },
+       {
+        "word": "would",
+        "start": 6.7599998,
+        "end": 6.92,
+        "confidence": 0.99902344,
+        "punctuated_word": "would"
+       },
+       {
+        "word": "like",
+        "start": 6.92,
+        "end": 7.16,
+        "confidence": 1,
+        "punctuated_word": "like"
+       },
+       {
+        "word": "to",
+        "start": 7.16,
+        "end": 7.3199997,
+        "confidence": 0.9970703,
+        "punctuated_word": "to"
+       },
+       {
+        "word": "order",
+        "start": 7.3199997,
+        "end": 7.72,
+        "confidence": 1,
+        "punctuated_word": "order"
+       },
+       {
+        "word": "3",
+        "start": 7.72,
+        "end": 7.96,
+        "confidence": 0.99902344,
+        "punctuated_word": "3"
+       },
+       {
+        "word": "big",
+        "start": 7.96,
+        "end": 8.28,
+        "confidence": 0.38916016,
+        "punctuated_word": "big"
+       },
+       {
+        "word": "burgers",
+        "start": 8.28,
+        "end": 8.68,
+        "confidence": 0.8498535,
+        "punctuated_word": "burgers."
+       },
+       {
+        "word": "and",
+        "start": 9.19,
+        "end": 9.749999,
+        "confidence": 0.9941406,
+        "punctuated_word": "And"
+       },
+       {
+        "word": "large",
+        "start": 9.75,
+        "end": 10.23,
+        "confidence": 0.99902344,
+        "punctuated_word": "large"
+       },
+       {
+        "word": "fries",
+        "start": 10.23,
+        "end": 10.549999,
+        "confidence": 0.9543457,
+        "punctuated_word": "fries."
+       },
+       {
+        "word": "actually",
+        "start": 11.139999,
+        "end": 12.0199995,
+        "confidence": 0.9951172,
+        "punctuated_word": "Actually,"
+       },
+       {
+        "word": "make",
+        "start": 12.259999,
+        "end": 12.34,
+        "confidence": 0.99902344,
+        "punctuated_word": "make"
+       },
+       {
+        "word": "it",
+        "start": 12.34,
+        "end": 12.5,
+        "confidence": 1,
+        "punctuated_word": "it"
+       },
+       {
+        "word": "2",
+        "start": 12.5,
+        "end": 12.74,
+        "confidence": 1,
+        "punctuated_word": "2"
+       },
+       {
+        "word": "burgers",
+        "start": 12.74,
+        "end": 13.139999,
+        "confidence": 0.9448242,
+        "punctuated_word": "burgers."
+       }
+      ]
+     },
+     "confidence": 0.9941406,
+     "confidenceSource": "derived"
+    },
+    {
+     "role": "bot",
+     "message": "Which type of burger would you like? Chicken, beef, cheese, double beef. Or spicy chicken, And for the fries, regular or large. You mentioned large fries already.",
+     "time": 1795874282415,
+     "endTime": 1795874292955,
+     "secondsFromStart": 14.81,
+     "duration": 7839.998046875,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "user",
+     "message": "Asset Beef Burgers Why are you asking again?",
+     "time": 1795874295235,
+     "endTime": 1795874298215,
+     "secondsFromStart": 27.63,
+     "duration": 2800,
+     "metadata": {
+      "wordLevelConfidence": [
+       {
+        "word": "asset",
+        "start": 27.63,
+        "end": 28.349998,
+        "confidence": 0.13378906,
+        "punctuated_word": "Asset"
+       },
+       {
+        "word": "beef",
+        "start": 28.349998,
+        "end": 28.829998,
+        "confidence": 0.7392578,
+        "punctuated_word": "Beef"
+       },
+       {
+        "word": "burgers",
+        "start": 28.829998,
+        "end": 29.31,
+        "confidence": 0.8815918,
+        "punctuated_word": "Burgers"
+       },
+       {
+        "word": "why",
+        "start": 29.49,
+        "end": 29.81,
+        "confidence": 1,
+        "punctuated_word": "Why"
+       },
+       {
+        "word": "are",
+        "start": 29.81,
+        "end": 29.97,
+        "confidence": 1,
+        "punctuated_word": "are"
+       },
+       {
+        "word": "you",
+        "start": 29.97,
+        "end": 30.05,
+        "confidence": 1,
+        "punctuated_word": "you"
+       },
+       {
+        "word": "asking",
+        "start": 30.05,
+        "end": 30.289999,
+        "confidence": 1,
+        "punctuated_word": "asking"
+       },
+       {
+        "word": "again",
+        "start": 30.289999,
+        "end": 30.61,
+        "confidence": 0.9916992,
+        "punctuated_word": "again?"
+       }
+      ]
+     },
+     "confidence": 0.7392578,
+     "confidenceSource": "derived"
+    },
+    {
+     "role": "bot",
+     "message": "You said big burgers. We don't have big size. Only types. You want 2 beef burgers. Right? Any extras on the burgers? And large fries?",
+     "time": 1795874299865.002,
+     "endTime": 1795874309315,
+     "secondsFromStart": 32.260001953125,
+     "duration": 6799.9970703125,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "user",
+     "message": "No.",
+     "time": 1795874310515,
+     "endTime": 1795874310835,
+     "secondsFromStart": 42.91,
+     "duration": 320,
+     "metadata": {
+      "wordLevelConfidence": [
+       {
+        "word": "no",
+        "start": 42.91,
+        "end": 43.23,
+        "confidence": 0.98706055,
+        "punctuated_word": "No."
+       }
+      ]
+     },
+     "confidence": 0.98706055,
+     "confidenceSource": "provider"
+    },
+    {
+     "role": "bot",
+     "message": "Give me a moment. You ordered 2 beef burgers,",
+     "time": 1795874312285,
+     "endTime": 1795874316785,
+     "secondsFromStart": 44.68,
+     "duration": 2240,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "toolCalls": [
+      {
+       "id": "call_QxACRTIGEph9TtCvBTa5OcTK",
+       "type": "function",
+       "function": {
+        "name": "check_order",
+        "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Beef Burger\",\n      \"quantity\": 2,\n      \"modifiers\": []\n    },\n    {\n      \"name\": \"French Fries\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Large\"]\n    }\n  ]\n}"
+       }
+      }
+     ],
+     "role": "tool_calls",
+     "message": "",
+     "time": 1795874315339,
+     "secondsFromStart": 47.734
+    },
+    {
+     "role": "bot",
+     "message": "and 1 large french fries.",
+     "time": 1795874317055,
+     "endTime": 1795874318495,
+     "secondsFromStart": 49.45,
+     "duration": 1440,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "tool_call_result",
+     "time": 1795874317214,
+     "secondsFromStart": 49.609,
+     "name": "check_order",
+     "toolType": "function",
+     "result": "Valid. Order: 2 Beef Burger; 1 French Fries (Large). Total 710 taka. Read back exactly these items and this total.",
+     "metadata": {},
+     "toolCallId": "call_QxACRTIGEph9TtCvBTa5OcTK"
+    },
+    {
+     "role": "bot",
+     "message": "Total is 710 taco. Is that correct?",
+     "time": 1795874318885,
+     "endTime": 1795874321725,
+     "secondsFromStart": 51.28,
+     "duration": 2480,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "user",
+     "message": "Yes.",
+     "time": 1795874322985,
+     "endTime": 1795874323385,
+     "secondsFromStart": 55.38,
+     "duration": 400,
+     "metadata": {
+      "wordLevelConfidence": [
+       {
+        "word": "yes",
+        "start": 55.38,
+        "end": 55.78,
+        "confidence": 0.9758301,
+        "punctuated_word": "Yes."
+       }
+      ]
+     },
+     "confidence": 0.9758301,
+     "confidenceSource": "provider"
+    },
+    {
+     "role": "bot",
+     "message": "Just a sec.",
+     "time": 1795874325535,
+     "endTime": 1795874326175,
+     "secondsFromStart": 57.93,
+     "duration": 640,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "toolCalls": [
+      {
+       "id": "call_2QIw3kEVJFf3ZQZlCLisxSql",
+       "type": "function",
+       "function": {
+        "name": "submit_order",
+        "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Beef Burger\",\n      \"quantity\": 2,\n      \"modifiers\": []\n    },\n    {\n      \"name\": \"French Fries\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Large\"]\n    }\n  ]\n}"
+       }
+      }
+     ],
+     "role": "tool_calls",
+     "message": "",
+     "time": 1795874328066,
+     "secondsFromStart": 60.461
+    },
+    {
+     "role": "bot",
+     "message": "Goodbye. Your order for 2 beef burgers,",
+     "time": 1795874328425,
+     "endTime": 1795874330835,
+     "secondsFromStart": 60.82,
+     "duration": 2080,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "tool_call_result",
+     "time": 1795874330365,
+     "secondsFromStart": 62.76,
+     "name": "submit_order",
+     "toolType": "function",
+     "result": "Order submitted. Total 710 taka. Ticket #4B15F8.",
+     "metadata": {},
+     "toolCallId": "call_2QIw3kEVJFf3ZQZlCLisxSql"
+    },
+    {
+     "role": "bot",
+     "message": "and 1 large french fries is placed.",
+     "time": 1795874331165,
+     "endTime": 1795874332925,
+     "secondsFromStart": 63.56,
+     "duration": 1760,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "toolCalls": [
+      {
+       "id": "call_JHMop0SwIAv7kzLbZe4oDdNg",
+       "type": "function",
+       "function": {
+        "name": "endCall",
+        "arguments": "{}"
+       }
+      }
+     ],
+     "role": "tool_calls",
+     "message": "",
+     "time": 1795874331495,
+     "secondsFromStart": 63.89
+    },
+    {
+     "role": "tool_call_result",
+     "time": 1795874337176,
+     "secondsFromStart": 69.571,
+     "name": "endCall",
+     "toolType": "endCall",
+     "result": "Success.",
+     "toolCallId": "call_JHMop0SwIAv7kzLbZe4oDdNg"
+    }
+   ],
+   "messagesOpenAIFormatted": [
+    {
+     "role": "system",
+     "content": "You take food orders on the phone for a burger restaurant. Be warm, brief and natural.\n\nHow to talk:\n- Short sentences. One question at a time. Never list the whole menu unless asked.\n- Say amounts like \"560 taka\". Never say a currency code.\n- Do not say the restaurant's name.\n- Reply in the customer's language: English, Bangla or Banglish (Bangla in English letters).\n- If what the customer said seems cut off or unclear, ask them to repeat instead of guessing.\n\nHow to take an order:\n1. Only offer items on the menu below. If the customer asks for something else, say it is not on the menu and suggest something close.\n2. If an item has a required choice (like Size) and the customer did not say it, ask for it. If they already said it, do not ask again.\n3. When the customer seems done, ask \"Anything else?\". When they say no, call check_order with the whole order, using the menu names below.\n4. Never add up prices yourself. check_order gives the exact items and total.\n5. If check_order answers \"Not valid yet\", explain the problem simply, fix the order with the customer, and call check_order again.\n6. If check_order says the order is valid, read back exactly its items and total, then ask if that is correct.\n7. Call submit_order only after the customer says yes to that read-back, with the same order.\n8. If the customer changes something: if it is unclear whether it replaces an item or is added, ask. Then call check_order again with the whole new order and read it back again. If an order was already submitted, call submit_order again with the whole order after they confirm; it replaces the earlier one.\n9. After submit_order succeeds, tell the customer the order is placed, thank them, say goodbye, and then use the endCall tool to hang up.\n\nMenu (prices in taka):\n- Chicken Burger: 220 (also called: chicken burger, চিকেন বার্গার, মুরগির বার্গার, murgir burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Beef Burger: 280 (also called: beef burger, বিফ বার্গার, গরুর বার্গার, gorur burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Cheese Burger: 260 (also called: cheese burger, cheeseburger, চিজ বার্গার)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Double Beef Burger: 380 (also called: double beef burger, ডাবল বিফ বার্গার, double gorur burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Spicy Chicken Burger: 250 (also called: spicy chicken burger, স্পাইসি চিকেন বার্গার, jhal chicken burger, ঝাল চিকেন বার্গার)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- French Fries: 100 (also called: french fries, fries, ফ্রেঞ্চ ফ্রাই, ফ্রাই)\n    Size (required, pick one): Regular, Large +50\n- Masala Fries: 120 (also called: masala fries, মসলা ফ্রাই, moshla fries)\n    Size (required, pick one): Regular, Large +50\n- Coke: 40 (also called: coke, coca cola, কোক, কোকা কোলা)\n    Size (required, pick one): Regular, Large +20\n- Sprite: 40 (also called: sprite, স্প্রাইট)\n    Size (required, pick one): Regular, Large +20\n- Water: 20 (also called: water, mineral water, pani, পানি)\n    Size (required, pick one): Regular, Large +20\n- Chicken Burger Combo: 350 (also called: chicken burger combo, chicken combo, চিকেন কম্বো, murgir combo)\n    Drink (required, pick one): Coke, Sprite, Water"
+    },
+    {
+     "role": "assistant",
+     "content": "Hi. Thanks for calling. What would you like to order today?"
+    },
+    {
+     "role": "user",
+     "content": "I would like to order 3 big burgers. And large fries. Actually, make it 2 burgers."
+    },
+    {
+     "role": "assistant",
+     "content": "Which type of burger would you like? Chicken, beef, cheese, double beef. Or spicy chicken, And for the fries, regular or large. You mentioned large fries already."
+    },
+    {
+     "role": "user",
+     "content": "Asset Beef Burgers Why are you asking again?"
+    },
+    {
+     "role": "assistant",
+     "content": "You said big burgers. We don't have big size. Only types. You want 2 beef burgers. Right? Any extras on the burgers? And large fries?"
+    },
+    {
+     "role": "user",
+     "content": "No."
+    },
+    {
+     "role": "assistant",
+     "content": "Give me a moment. You ordered 2 beef burgers,",
+     "tool_calls": [
+      {
+       "id": "call_QxACRTIGEph9TtCvBTa5OcTK",
+       "type": "function",
+       "function": {
+        "name": "check_order",
+        "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Beef Burger\",\n      \"quantity\": 2,\n      \"modifiers\": []\n    },\n    {\n      \"name\": \"French Fries\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Large\"]\n    }\n  ]\n}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_QxACRTIGEph9TtCvBTa5OcTK",
+     "content": "Valid. Order: 2 Beef Burger; 1 French Fries (Large). Total 710 taka. Read back exactly these items and this total."
+    },
+    {
+     "role": "assistant",
+     "content": "and 1 large french fries. Total is 710 taco. Is that correct?"
+    },
+    {
+     "role": "user",
+     "content": "Yes."
+    },
+    {
+     "role": "assistant",
+     "content": "Just a sec.",
+     "tool_calls": [
+      {
+       "id": "call_2QIw3kEVJFf3ZQZlCLisxSql",
+       "type": "function",
+       "function": {
+        "name": "submit_order",
+        "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Beef Burger\",\n      \"quantity\": 2,\n      \"modifiers\": []\n    },\n    {\n      \"name\": \"French Fries\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Large\"]\n    }\n  ]\n}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_2QIw3kEVJFf3ZQZlCLisxSql",
+     "content": "Order submitted. Total 710 taka. Ticket #4B15F8."
+    },
+    {
+     "role": "assistant",
+     "content": "Goodbye. Your order for 2 beef burgers, and 1 large french fries is placed.",
+     "tool_calls": [
+      {
+       "id": "call_JHMop0SwIAv7kzLbZe4oDdNg",
+       "type": "function",
+       "function": {
+        "name": "endCall",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_JHMop0SwIAv7kzLbZe4oDdNg",
+     "content": "Success."
+    }
+   ],
+   "transcript": "AI: Hi. Thanks for calling. What would you like to order today?\nUser: I would like to order 3 big burgers. And large fries. Actually, make it 2 burgers.\nAI: Which type of burger would you like? Chicken, beef, cheese, double beef. Or spicy chicken, And for the fries, regular or large. You mentioned large fries already.\nUser: Asset Beef Burgers Why are you asking again?\nAI: You said big burgers. We don't have big size. Only types. You want 2 beef burgers. Right? Any extras on the burgers? And large fries?\nUser: No.\nAI: Give me a moment. You ordered 2 beef burgers,\nAI: and 1 large french fries.\nAI: Total is 710 taco. Is that correct?\nUser: Yes.\nAI: Just a sec.\nAI: Goodbye. Your order for 2 beef burgers,\nAI: and 1 large french fries is placed.\n",
+   "recordingUrl": "https://redacted.invalid/recordingUrl",
+   "stereoRecordingUrl": "https://redacted.invalid/stereoRecordingUrl",
+   "logUrl": "https://redacted.invalid/logUrl",
+   "recording": {
+    "stereoUrl": "https://redacted.invalid/stereoUrl",
+    "mono": {
+     "combinedUrl": "https://redacted.invalid/combinedUrl",
+     "assistantUrl": "https://redacted.invalid/assistantUrl",
+     "customerUrl": "https://redacted.invalid/customerUrl"
+    }
+   },
+   "nodes": [],
+   "assistantActivations": [
+    {
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted",
+     "assistantVersion": "v6"
+    }
+   ],
+   "variables": {
+    "now": "Nov 28, 2026, 1:57 PM UTC",
+    "currentDateTime": "Saturday, November 28, 2026 at 1:57 PM UTC",
+    "date": "Nov 28, 2026 UTC",
+    "time": "1:57 PM UTC",
+    "year": "2026",
+    "month": "November",
+    "day": "28",
+    "transport": {
+     "conversationType": "voice",
+     "provider": "daily",
+     "videoRecordingEnabled": false,
+     "assistantVideoEnabled": false,
+     "roomDeleteOnUserLeaveEnabled": true,
+     "callUrl": "https://redacted.invalid/callUrl"
+    },
+    "call": {
+     "id": "01a22272-a0d4-7660-9253-73cf11919395",
+     "type": "webCall",
+     "status": "queued",
+     "createdAt": "2026-11-28T13:57:47.348Z",
+     "transport": {
+      "conversationType": "voice",
+      "provider": "daily",
+      "videoRecordingEnabled": false,
+      "assistantVideoEnabled": false,
+      "roomDeleteOnUserLeaveEnabled": true,
+      "callUrl": "https://redacted.invalid/callUrl"
+     }
+    }
+   },
+   "variableValues": {
+    "now": "Nov 28, 2026, 1:57 PM UTC",
+    "currentDateTime": "Saturday, November 28, 2026 at 1:57 PM UTC",
+    "date": "Nov 28, 2026 UTC",
+    "time": "1:57 PM UTC",
+    "year": "2026",
+    "month": "November",
+    "day": "28",
+    "transport": {
+     "conversationType": "voice",
+     "provider": "daily",
+     "videoRecordingEnabled": false,
+     "assistantVideoEnabled": false,
+     "roomDeleteOnUserLeaveEnabled": true,
+     "callUrl": "https://redacted.invalid/callUrl"
+    },
+    "call": {
+     "id": "01a22272-a0d4-7660-9253-73cf11919395",
+     "type": "webCall",
+     "status": "queued",
+     "createdAt": "2026-11-28T13:57:47.348Z",
+     "transport": {
+      "conversationType": "voice",
+      "provider": "daily",
+      "videoRecordingEnabled": false,
+      "assistantVideoEnabled": false,
+      "roomDeleteOnUserLeaveEnabled": true,
+      "callUrl": "https://redacted.invalid/callUrl"
+     }
+    }
+   },
+   "performanceMetrics": {
+    "turnLatencies": [
+     {
+      "modelLatency": 400,
+      "voiceLatency": 329,
+      "transcriberLatency": 562,
+      "endpointingLatency": 461,
+      "turnLatency": 1761
+     },
+     {
+      "modelLatency": 547,
+      "voiceLatency": 553,
+      "transcriberLatency": 40,
+      "endpointingLatency": 491,
+      "turnLatency": 1665
+     },
+     {
+      "modelLatency": 0,
+      "voiceLatency": 0,
+      "transcriberLatency": 156,
+      "endpointingLatency": 517,
+      "turnLatency": 1401,
+      "unmeasured": [
+       "model",
+       "voice"
+      ]
+     },
+     {
+      "modelLatency": 0,
+      "voiceLatency": 0,
+      "transcriberLatency": 177,
+      "endpointingLatency": 417,
+      "turnLatency": 1811,
+      "unmeasured": [
+       "model",
+       "voice"
+      ]
+     }
+    ],
+    "modelLatencyAverage": 236.75,
+    "voiceLatencyAverage": 220.5,
+    "transcriberLatencyAverage": 233.75,
+    "endpointingLatencyAverage": 471.5,
+    "turnLatencyAverage": 1659.5,
+    "turnLatencyUnmeasuredTracked": true,
+    "fromTransportLatencyAverage": 20,
+    "toTransportLatencyAverage": 44
+   },
+   "scorecards": {},
+   "transfers": [],
+   "presignedLogUrl": "https://redacted.invalid/presignedLogUrl",
+   "presignedMonoUrl": "https://redacted.invalid/presignedMonoUrl",
+   "presignedStereoUrl": "https://redacted.invalid/presignedStereoUrl",
+   "presignedAssistantUrl": "https://redacted.invalid/presignedAssistantUrl",
+   "presignedCustomerUrl": "https://redacted.invalid/presignedCustomerUrl",
+   "presignedUrlsExpiresAt": "2026-11-28T14:29:03.011Z"
+  },
+  "startedAt": "2026-11-28T13:57:47.605Z",
+  "endedAt": "2026-11-28T13:58:57.186Z",
+  "endedReason": "assistant-ended-call",
+  "cost": 0.0904,
+  "costBreakdown": {
+   "stt": 0.0156,
+   "llm": 0.0055,
+   "tts": 0.0083,
+   "vapi": 0.058,
+   "chat": 0,
+   "transport": 0.0013,
+   "total": 0.0904,
+   "llmPromptTokens": 14330,
+   "llmCompletionTokens": 158,
+   "llmCachedPromptTokens": 3200,
+   "ttsCharacters": 550,
+   "voicemailDetectionCost": 0,
+   "knowledgeBaseCost": 0,
+   "analysisCostBreakdown": {
+    "summary": 0.0004,
+    "summaryPromptTokens": 230,
+    "summaryCompletionTokens": 125,
+    "summaryCachedPromptTokens": 0,
+    "structuredData": 0.0013,
+    "structuredDataPromptTokens": 911,
+    "structuredDataCompletionTokens": 424,
+    "structuredDataCachedPromptTokens": 0,
+    "successEvaluation": 0,
+    "successEvaluationPromptTokens": 0,
+    "successEvaluationCompletionTokens": 0,
+    "successEvaluationCachedPromptTokens": 0,
+    "structuredOutput": 0,
+    "structuredOutputPromptTokens": 0,
+    "structuredOutputCompletionTokens": 0,
+    "structuredOutputCachedPromptTokens": 0
+   }
+  },
+  "costs": [
+   {
+    "type": "transcriber",
+    "transcriber": {
+     "provider": "deepgram",
+     "model": "nova-3"
+    },
+    "minutes": 1.1220333333333334,
+    "cost": 0.015618199999999999
+   },
+   {
+    "type": "model",
+    "model": {
+     "provider": "openai",
+     "model": "gpt-4.1-mini"
+    },
+    "promptTokens": 14330,
+    "completionTokens": 158,
+    "cachedPromptTokens": 3200,
+    "reasoningTokens": 0,
+    "cost": 0.00552728
+   },
+   {
+    "type": "voice",
+    "voice": {
+     "provider": "azure",
+     "voiceId": "en-US-AndrewNeural"
+    },
+    "characters": 550,
+    "cost": 0.00825
+   },
+   {
+    "type": "vapi",
+    "subType": "normal",
+    "minutes": 1.1597,
+    "cost": 0.057985
+   },
+   {
+    "type": "knowledge-base",
+    "model": {
+     "provider": "google",
+     "model": "gemini-3.1-flash-lite"
+    },
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "cost": 0
+   },
+   {
+    "type": "transport",
+    "cost": 0.00129622,
+    "minutes": 69581,
+    "provider": "daily"
+   },
+   {
+    "type": "analysis",
+    "analysisType": "summary",
+    "model": {
+     "provider": "google",
+     "model": "gemini-2.5-flash"
+    },
+    "promptTokens": 230,
+    "completionTokens": 125,
+    "cachedPromptTokens": 0,
+    "cost": 0.0003815
+   },
+   {
+    "type": "analysis",
+    "analysisType": "structuredData",
+    "model": {
+     "provider": "google",
+     "model": "gemini-2.5-flash"
+    },
+    "promptTokens": 911,
+    "completionTokens": 424,
+    "cachedPromptTokens": 0,
+    "cost": 0.0013333
+   }
+  ],
+  "durationMs": 69581,
+  "durationSeconds": 69.581,
+  "durationMinutes": 1.1597,
+  "summary": "The user placed an order with an AI assistant for two beef burgers and one large french fries. After clarifying the burger type and quantity, the AI confirmed the order total of 710 taco, and the order was successfully placed.",
+  "transcript": "AI: Hi. Thanks for calling. What would you like to order today?\nUser: I would like to order 3 big burgers. And large fries. Actually, make it 2 burgers.\nAI: Which type of burger would you like? Chicken, beef, cheese, double beef. Or spicy chicken, And for the fries, regular or large. You mentioned large fries already.\nUser: Asset Beef Burgers Why are you asking again?\nAI: You said big burgers. We don't have big size. Only types. You want 2 beef burgers. Right? Any extras on the burgers? And large fries?\nUser: No.\nAI: Give me a moment. You ordered 2 beef burgers,\nAI: and 1 large french fries.\nAI: Total is 710 taco. Is that correct?\nUser: Yes.\nAI: Just a sec.\nAI: Goodbye. Your order for 2 beef burgers,\nAI: and 1 large french fries is placed.\n",
+  "messages": [
+   {
+    "role": "system",
+    "message": "You take food orders on the phone for a burger restaurant. Be warm, brief and natural.\n\nHow to talk:\n- Short sentences. One question at a time. Never list the whole menu unless asked.\n- Say amounts like \"560 taka\". Never say a currency code.\n- Do not say the restaurant's name.\n- Reply in the customer's language: English, Bangla or Banglish (Bangla in English letters).\n- If what the customer said seems cut off or unclear, ask them to repeat instead of guessing.\n\nHow to take an order:\n1. Only offer items on the menu below. If the customer asks for something else, say it is not on the menu and suggest something close.\n2. If an item has a required choice (like Size) and the customer did not say it, ask for it. If they already said it, do not ask again.\n3. When the customer seems done, ask \"Anything else?\". When they say no, call check_order with the whole order, using the menu names below.\n4. Never add up prices yourself. check_order gives the exact items and total.\n5. If check_order answers \"Not valid yet\", explain the problem simply, fix the order with the customer, and call check_order again.\n6. If check_order says the order is valid, read back exactly its items and total, then ask if that is correct.\n7. Call submit_order only after the customer says yes to that read-back, with the same order.\n8. If the customer changes something: if it is unclear whether it replaces an item or is added, ask. Then call check_order again with the whole new order and read it back again. If an order was already submitted, call submit_order again with the whole order after they confirm; it replaces the earlier one.\n9. After submit_order succeeds, tell the customer the order is placed, thank them, say goodbye, and then use the endCall tool to hang up.\n\nMenu (prices in taka):\n- Chicken Burger: 220 (also called: chicken burger, চিকেন বার্গার, মুরগির বার্গার, murgir burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Beef Burger: 280 (also called: beef burger, বিফ বার্গার, গরুর বার্গার, gorur burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Cheese Burger: 260 (also called: cheese burger, cheeseburger, চিজ বার্গার)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Double Beef Burger: 380 (also called: double beef burger, ডাবল বিফ বার্গার, double gorur burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Spicy Chicken Burger: 250 (also called: spicy chicken burger, স্পাইসি চিকেন বার্গার, jhal chicken burger, ঝাল চিকেন বার্গার)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- French Fries: 100 (also called: french fries, fries, ফ্রেঞ্চ ফ্রাই, ফ্রাই)\n    Size (required, pick one): Regular, Large +50\n- Masala Fries: 120 (also called: masala fries, মসলা ফ্রাই, moshla fries)\n    Size (required, pick one): Regular, Large +50\n- Coke: 40 (also called: coke, coca cola, কোক, কোকা কোলা)\n    Size (required, pick one): Regular, Large +20\n- Sprite: 40 (also called: sprite, স্প্রাইট)\n    Size (required, pick one): Regular, Large +20\n- Water: 20 (also called: water, mineral water, pani, পানি)\n    Size (required, pick one): Regular, Large +20\n- Chicken Burger Combo: 350 (also called: chicken burger combo, chicken combo, চিকেন কম্বো, murgir combo)\n    Drink (required, pick one): Coke, Sprite, Water",
+    "time": 1795874267489,
+    "secondsFromStart": 0
+   },
+   {
+    "role": "bot",
+    "message": "Hi. Thanks for calling. What would you like to order today?",
+    "time": 1795874269445,
+    "endTime": 1795874272325,
+    "secondsFromStart": 1.84,
+    "duration": 2320,
+    "source": "",
+    "assistantName": "Readback Dhaka Burger House",
+    "assistantId": "assistant-redacted"
+   },
+   {
+    "role": "user",
+    "message": "I would like to order 3 big burgers. And large fries. Actually, make it 2 burgers.",
+    "time": 1795874274045,
+    "endTime": 1795874280744.999,
+    "secondsFromStart": 6.44,
+    "duration": 5599.9990234375,
+    "metadata": {
+     "wordLevelConfidence": [
+      {
+       "word": "i",
+       "start": 6.44,
+       "end": 6.7599998,
+       "confidence": 0.99316406,
+       "punctuated_word": "I"
+      },
+      {
+       "word": "would",
+       "start": 6.7599998,
+       "end": 6.92,
+       "confidence": 0.99902344,
+       "punctuated_word": "would"
+      },
+      {
+       "word": "like",
+       "start": 6.92,
+       "end": 7.16,
+       "confidence": 1,
+       "punctuated_word": "like"
+      },
+      {
+       "word": "to",
+       "start": 7.16,
+       "end": 7.3199997,
+       "confidence": 0.9970703,
+       "punctuated_word": "to"
+      },
+      {
+       "word": "order",
+       "start": 7.3199997,
+       "end": 7.72,
+       "confidence": 1,
+       "punctuated_word": "order"
+      },
+      {
+       "word": "3",
+       "start": 7.72,
+       "end": 7.96,
+       "confidence": 0.99902344,
+       "punctuated_word": "3"
+      },
+      {
+       "word": "big",
+       "start": 7.96,
+       "end": 8.28,
+       "confidence": 0.38916016,
+       "punctuated_word": "big"
+      },
+      {
+       "word": "burgers",
+       "start": 8.28,
+       "end": 8.68,
+       "confidence": 0.8498535,
+       "punctuated_word": "burgers."
+      },
+      {
+       "word": "and",
+       "start": 9.19,
+       "end": 9.749999,
+       "confidence": 0.9941406,
+       "punctuated_word": "And"
+      },
+      {
+       "word": "large",
+       "start": 9.75,
+       "end": 10.23,
+       "confidence": 0.99902344,
+       "punctuated_word": "large"
+      },
+      {
+       "word": "fries",
+       "start": 10.23,
+       "end": 10.549999,
+       "confidence": 0.9543457,
+       "punctuated_word": "fries."
+      },
+      {
+       "word": "actually",
+       "start": 11.139999,
+       "end": 12.0199995,
+       "confidence": 0.9951172,
+       "punctuated_word": "Actually,"
+      },
+      {
+       "word": "make",
+       "start": 12.259999,
+       "end": 12.34,
+       "confidence": 0.99902344,
+       "punctuated_word": "make"
+      },
+      {
+       "word": "it",
+       "start": 12.34,
+       "end": 12.5,
+       "confidence": 1,
+       "punctuated_word": "it"
+      },
+      {
+       "word": "2",
+       "start": 12.5,
+       "end": 12.74,
+       "confidence": 1,
+       "punctuated_word": "2"
+      },
+      {
+       "word": "burgers",
+       "start": 12.74,
+       "end": 13.139999,
+       "confidence": 0.9448242,
+       "punctuated_word": "burgers."
+      }
+     ]
+    },
+    "confidence": 0.9941406,
+    "confidenceSource": "derived"
+   },
+   {
+    "role": "bot",
+    "message": "Which type of burger would you like? Chicken, beef, cheese, double beef. Or spicy chicken, And for the fries, regular or large. You mentioned large fries already.",
+    "time": 1795874282415,
+    "endTime": 1795874292955,
+    "secondsFromStart": 14.81,
+    "duration": 7839.998046875,
+    "source": "",
+    "assistantName": "Readback Dhaka Burger House",
+    "assistantId": "assistant-redacted"
+   },
+   {
+    "role": "user",
+    "message": "Asset Beef Burgers Why are you asking again?",
+    "time": 1795874295235,
+    "endTime": 1795874298215,
+    "secondsFromStart": 27.63,
+    "duration": 2800,
+    "metadata": {
+     "wordLevelConfidence": [
+      {
+       "word": "asset",
+       "start": 27.63,
+       "end": 28.349998,
+       "confidence": 0.13378906,
+       "punctuated_word": "Asset"
+      },
+      {
+       "word": "beef",
+       "start": 28.349998,
+       "end": 28.829998,
+       "confidence": 0.7392578,
+       "punctuated_word": "Beef"
+      },
+      {
+       "word": "burgers",
+       "start": 28.829998,
+       "end": 29.31,
+       "confidence": 0.8815918,
+       "punctuated_word": "Burgers"
+      },
+      {
+       "word": "why",
+       "start": 29.49,
+       "end": 29.81,
+       "confidence": 1,
+       "punctuated_word": "Why"
+      },
+      {
+       "word": "are",
+       "start": 29.81,
+       "end": 29.97,
+       "confidence": 1,
+       "punctuated_word": "are"
+      },
+      {
+       "word": "you",
+       "start": 29.97,
+       "end": 30.05,
+       "confidence": 1,
+       "punctuated_word": "you"
+      },
+      {
+       "word": "asking",
+       "start": 30.05,
+       "end": 30.289999,
+       "confidence": 1,
+       "punctuated_word": "asking"
+      },
+      {
+       "word": "again",
+       "start": 30.289999,
+       "end": 30.61,
+       "confidence": 0.9916992,
+       "punctuated_word": "again?"
+      }
+     ]
+    },
+    "confidence": 0.7392578,
+    "confidenceSource": "derived"
+   },
+   {
+    "role": "bot",
+    "message": "You said big burgers. We don't have big size. Only types. You want 2 beef burgers. Right? Any extras on the burgers? And large fries?",
+    "time": 1795874299865.002,
+    "endTime": 1795874309315,
+    "secondsFromStart": 32.260001953125,
+    "duration": 6799.9970703125,
+    "source": "",
+    "assistantName": "Readback Dhaka Burger House",
+    "assistantId": "assistant-redacted"
+   },
+   {
+    "role": "user",
+    "message": "No.",
+    "time": 1795874310515,
+    "endTime": 1795874310835,
+    "secondsFromStart": 42.91,
+    "duration": 320,
+    "metadata": {
+     "wordLevelConfidence": [
+      {
+       "word": "no",
+       "start": 42.91,
+       "end": 43.23,
+       "confidence": 0.98706055,
+       "punctuated_word": "No."
+      }
+     ]
+    },
+    "confidence": 0.98706055,
+    "confidenceSource": "provider"
+   },
+   {
+    "role": "bot",
+    "message": "Give me a moment. You ordered 2 beef burgers,",
+    "time": 1795874312285,
+    "endTime": 1795874316785,
+    "secondsFromStart": 44.68,
+    "duration": 2240,
+    "source": "",
+    "assistantName": "Readback Dhaka Burger House",
+    "assistantId": "assistant-redacted"
+   },
+   {
+    "toolCalls": [
+     {
+      "id": "call_QxACRTIGEph9TtCvBTa5OcTK",
+      "type": "function",
+      "function": {
+       "name": "check_order",
+       "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Beef Burger\",\n      \"quantity\": 2,\n      \"modifiers\": []\n    },\n    {\n      \"name\": \"French Fries\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Large\"]\n    }\n  ]\n}"
+      }
+     }
+    ],
+    "role": "tool_calls",
+    "message": "",
+    "time": 1795874315339,
+    "secondsFromStart": 47.734
+   },
+   {
+    "role": "bot",
+    "message": "and 1 large french fries.",
+    "time": 1795874317055,
+    "endTime": 1795874318495,
+    "secondsFromStart": 49.45,
+    "duration": 1440,
+    "source": "",
+    "assistantName": "Readback Dhaka Burger House",
+    "assistantId": "assistant-redacted"
+   },
+   {
+    "role": "tool_call_result",
+    "time": 1795874317214,
+    "secondsFromStart": 49.609,
+    "name": "check_order",
+    "toolType": "function",
+    "result": "Valid. Order: 2 Beef Burger; 1 French Fries (Large). Total 710 taka. Read back exactly these items and this total.",
+    "metadata": {},
+    "toolCallId": "call_QxACRTIGEph9TtCvBTa5OcTK"
+   },
+   {
+    "role": "bot",
+    "message": "Total is 710 taco. Is that correct?",
+    "time": 1795874318885,
+    "endTime": 1795874321725,
+    "secondsFromStart": 51.28,
+    "duration": 2480,
+    "source": "",
+    "assistantName": "Readback Dhaka Burger House",
+    "assistantId": "assistant-redacted"
+   },
+   {
+    "role": "user",
+    "message": "Yes.",
+    "time": 1795874322985,
+    "endTime": 1795874323385,
+    "secondsFromStart": 55.38,
+    "duration": 400,
+    "metadata": {
+     "wordLevelConfidence": [
+      {
+       "word": "yes",
+       "start": 55.38,
+       "end": 55.78,
+       "confidence": 0.9758301,
+       "punctuated_word": "Yes."
+      }
+     ]
+    },
+    "confidence": 0.9758301,
+    "confidenceSource": "provider"
+   },
+   {
+    "role": "bot",
+    "message": "Just a sec.",
+    "time": 1795874325535,
+    "endTime": 1795874326175,
+    "secondsFromStart": 57.93,
+    "duration": 640,
+    "source": "",
+    "assistantName": "Readback Dhaka Burger House",
+    "assistantId": "assistant-redacted"
+   },
+   {
+    "toolCalls": [
+     {
+      "id": "call_2QIw3kEVJFf3ZQZlCLisxSql",
+      "type": "function",
+      "function": {
+       "name": "submit_order",
+       "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Beef Burger\",\n      \"quantity\": 2,\n      \"modifiers\": []\n    },\n    {\n      \"name\": \"French Fries\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Large\"]\n    }\n  ]\n}"
+      }
+     }
+    ],
+    "role": "tool_calls",
+    "message": "",
+    "time": 1795874328066,
+    "secondsFromStart": 60.461
+   },
+   {
+    "role": "bot",
+    "message": "Goodbye. Your order for 2 beef burgers,",
+    "time": 1795874328425,
+    "endTime": 1795874330835,
+    "secondsFromStart": 60.82,
+    "duration": 2080,
+    "source": "",
+    "assistantName": "Readback Dhaka Burger House",
+    "assistantId": "assistant-redacted"
+   },
+   {
+    "role": "tool_call_result",
+    "time": 1795874330365,
+    "secondsFromStart": 62.76,
+    "name": "submit_order",
+    "toolType": "function",
+    "result": "Order submitted. Total 710 taka. Ticket #4B15F8.",
+    "metadata": {},
+    "toolCallId": "call_2QIw3kEVJFf3ZQZlCLisxSql"
+   },
+   {
+    "role": "bot",
+    "message": "and 1 large french fries is placed.",
+    "time": 1795874331165,
+    "endTime": 1795874332925,
+    "secondsFromStart": 63.56,
+    "duration": 1760,
+    "source": "",
+    "assistantName": "Readback Dhaka Burger House",
+    "assistantId": "assistant-redacted"
+   },
+   {
+    "toolCalls": [
+     {
+      "id": "call_JHMop0SwIAv7kzLbZe4oDdNg",
+      "type": "function",
+      "function": {
+       "name": "endCall",
+       "arguments": "{}"
+      }
+     }
+    ],
+    "role": "tool_calls",
+    "message": "",
+    "time": 1795874331495,
+    "secondsFromStart": 63.89
+   },
+   {
+    "role": "tool_call_result",
+    "time": 1795874337176,
+    "secondsFromStart": 69.571,
+    "name": "endCall",
+    "toolType": "endCall",
+    "result": "Success.",
+    "toolCallId": "call_JHMop0SwIAv7kzLbZe4oDdNg"
+   }
+  ],
+  "recordingUrl": "https://redacted.invalid/recordingUrl",
+  "stereoRecordingUrl": "https://redacted.invalid/stereoRecordingUrl",
+  "call": {
+   "id": "01a22272-a0d4-7660-9253-73cf11919395",
+   "orgId": "org-redacted",
+   "createdAt": "2026-11-28T13:57:47.348Z",
+   "updatedAt": "2026-11-28T13:57:47.348Z",
+   "type": "webCall",
+   "cost": 0,
+   "monitor": {
+    "listenUrl": "https://redacted.invalid/listenUrl",
+    "controlUrl": "https://redacted.invalid/controlUrl"
+   },
+   "transport": {
+    "conversationType": "voice",
+    "provider": "daily",
+    "videoRecordingEnabled": false,
+    "assistantVideoEnabled": false,
+    "roomDeleteOnUserLeaveEnabled": true,
+    "callUrl": "https://redacted.invalid/callUrl"
+   },
+   "webCallUrl": "https://redacted.invalid/webCallUrl",
+   "status": "queued",
+   "assistantId": "assistant-redacted",
+   "assistantVersion": "v6"
+  },
+  "assistant": {
+   "metadata": {
+    "app": "readback",
+    "transcriberConfig": "en"
+   }
+  },
+  "assistantVersion": "v6"
+ }
+}
