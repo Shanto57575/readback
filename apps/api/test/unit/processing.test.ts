@@ -44,25 +44,37 @@ describe("buildSnapshots", () => {
     raw: {},
   });
   const order = { lines: [{ name: "coke", quantity: 1, modifiers: ["regular"] }] };
+  const noTools = { quote: null, ticket: null };
+  const line = { menuItemId: "i", name: "Coke", quantity: 2, modifierIds: ["m"], modifierNames: ["Large"], unitPrice: 1, lineTotal: 2, matchConfidence: 1 };
 
   it("builds requested and confirmed with the stated total", () => {
-    const snapshots = buildSnapshots(event({ requestedOrder: order, confirmedOrder: order, confirmedTotal: 40 }), "BDT", null, testLogger);
+    const snapshots = buildSnapshots(event({ requestedOrder: order, confirmedOrder: order, confirmedTotal: 40 }), "BDT", noTools, testLogger);
     expect(snapshots.requested).toEqual({ order, source: "structured_output" });
     expect(snapshots.confirmed).toEqual({ order: { ...order, statedTotal: 4000 }, source: "structured_output" });
     expect(snapshots.sent).toBeUndefined();
   });
 
   it("builds sent from ticket lines with menu names", () => {
-    const line = { menuItemId: "i", name: "Coke", quantity: 2, modifierIds: ["m"], modifierNames: ["Large"], unitPrice: 1, lineTotal: 2, matchConfidence: 1 };
-    const snapshots = buildSnapshots(event(), "BDT", [line], testLogger);
+    const snapshots = buildSnapshots(event(), "BDT", { quote: null, ticket: [line] }, testLogger);
     expect(snapshots).toEqual({
       sent: { order: { lines: [{ name: "Coke", quantity: 2, modifiers: ["Large"] }] }, source: "tool_call" },
     });
   });
 
+  it("uses the check_order quote as confirmed, with the total the agent said", () => {
+    const misheard = { lines: [{ name: "বট কোক", quantity: 2, modifiers: [] }] };
+    const data = { requestedOrder: order, confirmedOrder: misheard, confirmedTotal: 50 };
+    const snapshots = buildSnapshots(event(data), "BDT", { quote: [line], ticket: null }, testLogger);
+    expect(snapshots.confirmed).toEqual({
+      order: { lines: [{ name: "Coke", quantity: 2, modifiers: ["Large"] }], statedTotal: 5000 },
+      source: "tool_call",
+    });
+    expect(snapshots.requested?.source).toBe("structured_output");
+  });
+
   it("skips missing, malformed or untotalled parts", () => {
-    expect(buildSnapshots(event(), "BDT", null, testLogger)).toEqual({});
-    const snapshots = buildSnapshots(event({ requestedOrder: { lines: 3 }, confirmedOrder: order, confirmedTotal: "40" }), "BDT", null, testLogger);
+    expect(buildSnapshots(event(), "BDT", noTools, testLogger)).toEqual({});
+    const snapshots = buildSnapshots(event({ requestedOrder: { lines: 3 }, confirmedOrder: order, confirmedTotal: "40" }), "BDT", noTools, testLogger);
     expect(snapshots.requested).toBeUndefined();
     expect(snapshots.confirmed?.order.statedTotal).toBeUndefined();
   });

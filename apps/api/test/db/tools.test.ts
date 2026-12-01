@@ -210,6 +210,16 @@ describe("check_order tool", () => {
     expect(await ticketsOf(connection)).toHaveLength(0);
   });
 
+  it("saves one quote per valid tool call, even when Vapi sends it twice", async () => {
+    const order = { lines: [{ name: "coke", quantity: 2, modifiers: ["large"] }] };
+    await check(order, "saved-1").expect(200);
+    await check(order, "saved-1").expect(200);
+    const quotes = await prisma.orderQuote.findMany({ where: { restaurantId: connection.restaurantId, toolCallId: "saved-1" } });
+    expect(quotes).toHaveLength(1);
+    expect(quotes[0]).toMatchObject({ providerCallId: "check-1", total: 12000 });
+    expect(quotes[0]!.items).toEqual([expect.objectContaining({ name: "Coke", quantity: 2, modifierNames: ["Large"] })]);
+  });
+
   it("explains what to fix, like submit_order, without creating anything", async () => {
     const res = await check({ lines: [{ name: "pizza", quantity: 1, modifiers: [] }, { name: "coke", quantity: 1, modifiers: [] }] }).expect(200);
     expect(res.body.results[0].result).toBe(
@@ -218,5 +228,7 @@ describe("check_order tool", () => {
     expect((await check({ lines: [] }, "q2")).body.results[0].result).toBe("Not valid yet. The order is empty.");
     expect((await check("not json", "q3")).body.results[0]).toHaveProperty("error");
     expect(await ticketsOf(connection)).toHaveLength(0);
+    const invalidIds = ["q1", "q2", "q3"].map((id) => ({ toolCallId: id }));
+    expect(await prisma.orderQuote.count({ where: { restaurantId: connection.restaurantId, OR: invalidIds } })).toBe(1);
   });
 });

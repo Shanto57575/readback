@@ -148,7 +148,7 @@ describe("empty extracted orders", () => {
 
   it("count as missing, so no read-back stays NO_READBACK", () => {
     const order = { lines: [{ name: "coke", quantity: 1, modifiers: [] }] };
-    const snapshots = buildSnapshots(event({ requestedOrder: order, confirmedOrder: { lines: [] }, confirmedTotal: -1 }), "BDT", null, testLogger);
+    const snapshots = buildSnapshots(event({ requestedOrder: order, confirmedOrder: { lines: [] }, confirmedTotal: -1 }), "BDT", { quote: null, ticket: null }, testLogger);
     expect(snapshots.requested?.order).toEqual(order);
     expect(snapshots.confirmed).toBeUndefined();
   });

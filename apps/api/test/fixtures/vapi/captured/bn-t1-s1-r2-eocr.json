@@ -1,0 +1,1241 @@
+{
+ "_fixture": "captured from a real Vapi web call (2026-12-01); URLs and account ids replaced",
+ "message": {
+  "timestamp": 1796148624594,
+  "type": "end-of-call-report",
+  "analysis": {
+   "summary": "The user orders two beef burgers and a large Coke, which the AI confirms along with a total price of 620 Taka. After the user initially declines further items, they change their mind, but the AI ends the call.",
+   "structuredData": {
+    "orderPlaced": true,
+    "confirmedOrder": {
+     "lines": [
+      {
+       "name": "গরুর বার্গার",
+       "quantity": 2,
+       "modifiers": []
+      },
+      {
+       "name": "বট কোক",
+       "quantity": 1,
+       "modifiers": []
+      }
+     ]
+    },
+    "confirmedTotal": 620,
+    "requestedOrder": {
+     "lines": [
+      {
+       "name": "গরু বার্গার",
+       "quantity": 2,
+       "modifiers": []
+      },
+      {
+       "name": "বড় কোক",
+       "quantity": 1,
+       "modifiers": []
+      }
+     ]
+    },
+    "customerLanguage": "bn"
+   }
+  },
+  "artifact": {
+   "messages": [
+    {
+     "role": "system",
+     "message": "You take food orders on the phone for a burger restaurant. Be warm, brief and natural.\n\nHow to talk:\n- Short sentences. One question at a time. Never list the whole menu unless asked.\n- Say amounts like \"560 taka\". Never say a currency code.\n- Do not say the restaurant's name.\n- Reply in the customer's language: English, Bangla or Banglish (Bangla in English letters).\n- If what the customer said seems cut off or unclear, ask them to repeat instead of guessing.\n\nHow to take an order:\n1. Only offer items on the menu below. If the customer asks for something else, say it is not on the menu and suggest something close.\n2. If an item has a required choice (like Size) and the customer did not say it, ask for it. If they already said it, do not ask again.\n3. When the customer seems done, ask \"Anything else?\". When they say no, call check_order with the whole order, using the menu names below.\n4. Never add up prices yourself. check_order gives the exact items and total.\n5. If check_order answers \"Not valid yet\", explain the problem simply, fix the order with the customer, and call check_order again.\n6. If check_order says the order is valid, read back exactly its items and total, then ask if that is correct.\n7. Call submit_order only after the customer says yes to that read-back, with the same order.\n8. If the customer changes something: if it is unclear whether it replaces an item or is added, ask. Then call check_order again with the whole new order and read it back again. If an order was already submitted, call submit_order again with the whole order after they confirm; it replaces the earlier one.\n9. After submit_order succeeds, tell the customer the order is placed, thank them, say goodbye, and then use the endCall tool to hang up.\n\nMenu (prices in taka):\n- Chicken Burger: 220 (also called: chicken burger, চিকেন বার্গার, murgir burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Beef Burger: 280 (also called: beef burger, বিফ বার্গার, গরুর বার্গার, gorur burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Cheese Burger: 260 (also called: cheese burger, cheeseburger, চিজ বার্গার)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Double Beef Burger: 380 (also called: double beef burger, ডাবল বিফ বার্গার, double gorur burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Spicy Chicken Burger: 250 (also called: spicy chicken burger, স্পাইসি চিকেন বার্গার, jhal chicken burger, ঝাল চিকেন বার্গার)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- French Fries: 100 (also called: french fries, fries, ফ্রেঞ্চ ফ্রাই, ফ্রাই)\n    Size (required, pick one): Regular, Large +50\n- Masala Fries: 120 (also called: masala fries, মসলা ফ্রাই, moshla fries)\n    Size (required, pick one): Regular, Large +50\n- Coke: 40 (also called: coke, coca cola, কোক, কোকা কোলা)\n    Size (required, pick one): Regular, Large +20\n- Sprite: 40 (also called: sprite, স্প্রাইট)\n    Size (required, pick one): Regular, Large +20\n- Water: 20 (also called: water, mineral water, pani, পানি)\n    Size (required, pick one): Regular, Large +20\n- Chicken Burger Combo: 350 (also called: chicken burger combo, chicken combo, চিকেন কম্বো, murgir combo)\n    Drink (required, pick one): Coke, Sprite, Water",
+     "time": 1796148557158,
+     "secondsFromStart": 0
+    },
+    {
+     "role": "bot",
+     "message": "আসসালামু আলাইকুম কী অর্ডার করবেন?",
+     "time": 1796148559549,
+     "endTime": 1796148562498.9995,
+     "secondsFromStart": 2.24,
+     "duration": 2079.99951171875,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "user",
+     "message": "এটা কুরুর বার্গার। আর একটা পরকক দিন।",
+     "time": 1796148564389,
+     "endTime": 1796148567339.001,
+     "secondsFromStart": 7.08,
+     "duration": 2880.0009765625,
+     "metadata": {
+      "wordLevelConfidence": [
+       {
+        "word": "এটা",
+        "start": 7.08,
+        "end": 7.56,
+        "confidence": 0.34936523,
+        "punctuated_word": "এটা"
+       },
+       {
+        "word": "কুরুর",
+        "start": 7.56,
+        "end": 8.04,
+        "confidence": 0.48657227,
+        "punctuated_word": "কুরুর"
+       },
+       {
+        "word": "বার্গার।",
+        "start": 8.04,
+        "end": 8.52,
+        "confidence": 0.6525879,
+        "punctuated_word": "বার্গার।"
+       },
+       {
+        "word": "আর",
+        "start": 8.59,
+        "end": 8.91,
+        "confidence": 0.60302734,
+        "punctuated_word": "আর"
+       },
+       {
+        "word": "একটা",
+        "start": 8.91,
+        "end": 9.150001,
+        "confidence": 0.9741211,
+        "punctuated_word": "একটা"
+       },
+       {
+        "word": "পরকক",
+        "start": 9.150001,
+        "end": 9.71,
+        "confidence": 0.45784506,
+        "punctuated_word": "পরকক"
+       },
+       {
+        "word": "দিন।",
+        "start": 9.71,
+        "end": 10.030001,
+        "confidence": 0.98095703,
+        "punctuated_word": "দিন।"
+       }
+      ]
+     },
+     "confidence": 0.48657227,
+     "confidenceSource": "derived"
+    },
+    {
+     "role": "bot",
+     "message": "আপনি কি গরুর বার্গার বলতে চাচ্ছেন? আরেকটা গরুর বার্গার নাকি অন্য কিছু?",
+     "time": 1796148570289,
+     "endTime": 1796148575329,
+     "secondsFromStart": 12.98,
+     "duration": 4239.9990234375,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "user",
+     "message": "ব্লু বলছে দুইটা গরু বার্গার, আরেকটা বড় কোক দিন।",
+     "time": 1796148577299,
+     "endTime": 1796148580179,
+     "secondsFromStart": 19.99,
+     "duration": 2880,
+     "metadata": {
+      "wordLevelConfidence": [
+       {
+        "word": "ব্লু",
+        "start": 19.99,
+        "end": 20.310001,
+        "confidence": 0.3544922,
+        "punctuated_word": "ব্লু"
+       },
+       {
+        "word": "বলছে",
+        "start": 20.310001,
+        "end": 20.550001,
+        "confidence": 0.58251953,
+        "punctuated_word": "বলছে"
+       },
+       {
+        "word": "দুইটা",
+        "start": 20.550001,
+        "end": 20.95,
+        "confidence": 0.6645508,
+        "punctuated_word": "দুইটা"
+       },
+       {
+        "word": "গরু",
+        "start": 20.95,
+        "end": 21.27,
+        "confidence": 0.8276367,
+        "punctuated_word": "গরু"
+       },
+       {
+        "word": "বার্গার",
+        "start": 21.27,
+        "end": 21.75,
+        "confidence": 0.6392822,
+        "punctuated_word": "বার্গার,"
+       },
+       {
+        "word": "আরেকটা",
+        "start": 21.75,
+        "end": 21.99,
+        "confidence": 0.52685547,
+        "punctuated_word": "আরেকটা"
+       },
+       {
+        "word": "বড়",
+        "start": 21.99,
+        "end": 22.310001,
+        "confidence": 0.81152344,
+        "punctuated_word": "বড়"
+       },
+       {
+        "word": "কোক",
+        "start": 22.310001,
+        "end": 22.550001,
+        "confidence": 0.57385254,
+        "punctuated_word": "কোক"
+       },
+       {
+        "word": "দিন।",
+        "start": 22.550001,
+        "end": 22.87,
+        "confidence": 0.7495117,
+        "punctuated_word": "দিন।"
+       }
+      ]
+     },
+     "confidence": 0.6392822,
+     "confidenceSource": "provider"
+    },
+    {
+     "role": "bot",
+     "message": "এক মুহূর্ত আপনার অর্ডার দুইটা গরুর বার্গার আর একটা বর",
+     "time": 1796148583249,
+     "endTime": 1796148589008.999,
+     "secondsFromStart": 25.94,
+     "duration": 3439.9990234375,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "toolCalls": [
+      {
+       "id": "call_vFaJdeFQaLpsgypVnkAX0r5M",
+       "type": "function",
+       "function": {
+        "name": "check_order",
+        "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Beef Burger\",\n      \"quantity\": 2,\n      \"modifiers\": []\n    },\n    {\n      \"name\": \"Coke\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Large\"]\n    }\n  ]\n}"
+       }
+      }
+     ],
+     "role": "tool_calls",
+     "message": "",
+     "time": 1796148587445,
+     "secondsFromStart": 30.136
+    },
+    {
+     "role": "tool_call_result",
+     "time": 1796148589743,
+     "secondsFromStart": 32.434,
+     "name": "check_order",
+     "toolType": "function",
+     "result": "Valid. Order: 2 Beef Burger; 1 Coke (Large). Total 620 taka. Read back exactly these items and this total.",
+     "metadata": {},
+     "toolCallId": "call_vFaJdeFQaLpsgypVnkAX0r5M"
+    },
+    {
+     "role": "bot",
+     "message": "মোট ছশো বিশ টাকা। ঠিক আছে?",
+     "time": 1796148590199,
+     "endTime": 1796148592909,
+     "secondsFromStart": 32.89,
+     "duration": 1920,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "user",
+     "message": "কী, ঠিক আছে?",
+     "time": 1796148594449,
+     "endTime": 1796148595249,
+     "secondsFromStart": 37.14,
+     "duration": 800,
+     "metadata": {
+      "wordLevelConfidence": [
+       {
+        "word": "কী",
+        "start": 37.14,
+        "end": 37.54,
+        "confidence": 0.6236572,
+        "punctuated_word": "কী,"
+       },
+       {
+        "word": "ঠিক",
+        "start": 37.54,
+        "end": 37.7,
+        "confidence": 0.9970703,
+        "punctuated_word": "ঠিক"
+       },
+       {
+        "word": "আছে",
+        "start": 37.7,
+        "end": 37.94,
+        "confidence": 0.9375,
+        "punctuated_word": "আছে?"
+       }
+      ]
+     },
+     "confidence": 0.9375,
+     "confidenceSource": "provider"
+    },
+    {
+     "role": "bot",
+     "message": "হ্যাঁ, অর্ডার দুইটা গরুর বার্গার আর একটা বট কোক। মোট ছশো বিশ টাকা। আর কিছু লাগবে?",
+     "time": 1796148596969,
+     "endTime": 1796148604438.997,
+     "secondsFromStart": 39.66,
+     "duration": 5439.9970703125,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "user",
+     "message": "না, কিছু লাগবে না।",
+     "time": 1796148605519,
+     "endTime": 1796148606639,
+     "secondsFromStart": 48.21,
+     "duration": 1120,
+     "metadata": {
+      "wordLevelConfidence": [
+       {
+        "word": "না",
+        "start": 48.21,
+        "end": 48.53,
+        "confidence": 0.81591797,
+        "punctuated_word": "না,"
+       },
+       {
+        "word": "কিছু",
+        "start": 48.53,
+        "end": 48.77,
+        "confidence": 0.9038086,
+        "punctuated_word": "কিছু"
+       },
+       {
+        "word": "লাগবে",
+        "start": 48.77,
+        "end": 49.09,
+        "confidence": 0.9707031,
+        "punctuated_word": "লাগবে"
+       },
+       {
+        "word": "না।",
+        "start": 49.09,
+        "end": 49.33,
+        "confidence": 0.9165039,
+        "punctuated_word": "না।"
+       }
+      ]
+     },
+     "confidence": 0.9165039,
+     "confidenceSource": "provider"
+    },
+    {
+     "role": "bot",
+     "message": "এক মুহূর্ত",
+     "time": 1796148609418.997,
+     "endTime": 1796148610138.998,
+     "secondsFromStart": 52.1099970703125,
+     "duration": 720.0009765625,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "role": "user",
+     "message": "লাগবে",
+     "time": 1796148611049,
+     "endTime": 1796148612489,
+     "secondsFromStart": 53.74,
+     "duration": 1440,
+     "metadata": {
+      "wordLevelConfidence": [
+       {
+        "word": "লাগবে",
+        "start": 53.74,
+        "end": 55.18,
+        "confidence": 0.94140625,
+        "punctuated_word": "লাগবে"
+       }
+      ]
+     },
+     "confidence": 0.94140625,
+     "confidenceSource": "provider"
+    },
+    {
+     "role": "bot",
+     "message": "বিদায়",
+     "time": 1796148612429,
+     "endTime": 1796148612829,
+     "secondsFromStart": 55.12,
+     "duration": 400,
+     "source": "",
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted"
+    },
+    {
+     "toolCalls": [
+      {
+       "id": "call_DFJl8WSt9XWHuAXyH6oiJLRF",
+       "type": "function",
+       "function": {
+        "name": "submit_order",
+        "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Beef Burger\",\n      \"quantity\": 2,\n      \"modifiers\": []\n    },\n    {\n      \"name\": \"Coke\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Large\"]\n    }\n  ]\n}"
+       }
+      }
+     ],
+     "role": "tool_calls",
+     "message": "",
+     "time": 1796148613542,
+     "secondsFromStart": 56.233
+    },
+    {
+     "role": "tool_call_result",
+     "time": 1796148615410,
+     "secondsFromStart": 58.101,
+     "name": "submit_order",
+     "toolType": "function",
+     "result": "Order submitted. Total 620 taka. Ticket #854E13.",
+     "metadata": {},
+     "toolCallId": "call_DFJl8WSt9XWHuAXyH6oiJLRF"
+    },
+    {
+     "toolCalls": [
+      {
+       "id": "call_3Z8hbMLxaOqeV7voyHtlDCye",
+       "type": "function",
+       "function": {
+        "name": "endCall",
+        "arguments": "{}"
+       }
+      }
+     ],
+     "role": "tool_calls",
+     "message": "",
+     "time": 1796148616080,
+     "secondsFromStart": 58.771
+    },
+    {
+     "role": "tool_call_result",
+     "time": 1796148618390,
+     "secondsFromStart": 61.081,
+     "name": "endCall",
+     "toolType": "endCall",
+     "result": "Success.",
+     "toolCallId": "call_3Z8hbMLxaOqeV7voyHtlDCye"
+    }
+   ],
+   "messagesOpenAIFormatted": [
+    {
+     "role": "system",
+     "content": "You take food orders on the phone for a burger restaurant. Be warm, brief and natural.\n\nHow to talk:\n- Short sentences. One question at a time. Never list the whole menu unless asked.\n- Say amounts like \"560 taka\". Never say a currency code.\n- Do not say the restaurant's name.\n- Reply in the customer's language: English, Bangla or Banglish (Bangla in English letters).\n- If what the customer said seems cut off or unclear, ask them to repeat instead of guessing.\n\nHow to take an order:\n1. Only offer items on the menu below. If the customer asks for something else, say it is not on the menu and suggest something close.\n2. If an item has a required choice (like Size) and the customer did not say it, ask for it. If they already said it, do not ask again.\n3. When the customer seems done, ask \"Anything else?\". When they say no, call check_order with the whole order, using the menu names below.\n4. Never add up prices yourself. check_order gives the exact items and total.\n5. If check_order answers \"Not valid yet\", explain the problem simply, fix the order with the customer, and call check_order again.\n6. If check_order says the order is valid, read back exactly its items and total, then ask if that is correct.\n7. Call submit_order only after the customer says yes to that read-back, with the same order.\n8. If the customer changes something: if it is unclear whether it replaces an item or is added, ask. Then call check_order again with the whole new order and read it back again. If an order was already submitted, call submit_order again with the whole order after they confirm; it replaces the earlier one.\n9. After submit_order succeeds, tell the customer the order is placed, thank them, say goodbye, and then use the endCall tool to hang up.\n\nMenu (prices in taka):\n- Chicken Burger: 220 (also called: chicken burger, চিকেন বার্গার, murgir burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Beef Burger: 280 (also called: beef burger, বিফ বার্গার, গরুর বার্গার, gorur burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Cheese Burger: 260 (also called: cheese burger, cheeseburger, চিজ বার্গার)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Double Beef Burger: 380 (also called: double beef burger, ডাবল বিফ বার্গার, double gorur burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Spicy Chicken Burger: 250 (also called: spicy chicken burger, স্পাইসি চিকেন বার্গার, jhal chicken burger, ঝাল চিকেন বার্গার)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- French Fries: 100 (also called: french fries, fries, ফ্রেঞ্চ ফ্রাই, ফ্রাই)\n    Size (required, pick one): Regular, Large +50\n- Masala Fries: 120 (also called: masala fries, মসলা ফ্রাই, moshla fries)\n    Size (required, pick one): Regular, Large +50\n- Coke: 40 (also called: coke, coca cola, কোক, কোকা কোলা)\n    Size (required, pick one): Regular, Large +20\n- Sprite: 40 (also called: sprite, স্প্রাইট)\n    Size (required, pick one): Regular, Large +20\n- Water: 20 (also called: water, mineral water, pani, পানি)\n    Size (required, pick one): Regular, Large +20\n- Chicken Burger Combo: 350 (also called: chicken burger combo, chicken combo, চিকেন কম্বো, murgir combo)\n    Drink (required, pick one): Coke, Sprite, Water"
+    },
+    {
+     "role": "assistant",
+     "content": "আসসালামু আলাইকুম কী অর্ডার করবেন?"
+    },
+    {
+     "role": "user",
+     "content": "এটা কুরুর বার্গার। আর একটা পরকক দিন।"
+    },
+    {
+     "role": "assistant",
+     "content": "আপনি কি গরুর বার্গার বলতে চাচ্ছেন? আরেকটা গরুর বার্গার নাকি অন্য কিছু?"
+    },
+    {
+     "role": "user",
+     "content": "ব্লু বলছে দুইটা গরু বার্গার, আরেকটা বড় কোক দিন।"
+    },
+    {
+     "role": "assistant",
+     "content": "এক মুহূর্ত আপনার অর্ডার দুইটা গরুর বার্গার আর একটা বর",
+     "tool_calls": [
+      {
+       "id": "call_vFaJdeFQaLpsgypVnkAX0r5M",
+       "type": "function",
+       "function": {
+        "name": "check_order",
+        "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Beef Burger\",\n      \"quantity\": 2,\n      \"modifiers\": []\n    },\n    {\n      \"name\": \"Coke\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Large\"]\n    }\n  ]\n}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_vFaJdeFQaLpsgypVnkAX0r5M",
+     "content": "Valid. Order: 2 Beef Burger; 1 Coke (Large). Total 620 taka. Read back exactly these items and this total."
+    },
+    {
+     "role": "assistant",
+     "content": "মোট ছশো বিশ টাকা। ঠিক আছে?"
+    },
+    {
+     "role": "user",
+     "content": "কী, ঠিক আছে?"
+    },
+    {
+     "role": "assistant",
+     "content": "হ্যাঁ, অর্ডার দুইটা গরুর বার্গার আর একটা বট কোক। মোট ছশো বিশ টাকা। আর কিছু লাগবে?"
+    },
+    {
+     "role": "user",
+     "content": "না, কিছু লাগবে না।"
+    },
+    {
+     "role": "assistant",
+     "content": "এক মুহূর্ত"
+    },
+    {
+     "role": "user",
+     "content": "লাগবে"
+    },
+    {
+     "role": "assistant",
+     "content": "বিদায়",
+     "tool_calls": [
+      {
+       "id": "call_DFJl8WSt9XWHuAXyH6oiJLRF",
+       "type": "function",
+       "function": {
+        "name": "submit_order",
+        "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Beef Burger\",\n      \"quantity\": 2,\n      \"modifiers\": []\n    },\n    {\n      \"name\": \"Coke\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Large\"]\n    }\n  ]\n}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_DFJl8WSt9XWHuAXyH6oiJLRF",
+     "content": "Order submitted. Total 620 taka. Ticket #854E13."
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_3Z8hbMLxaOqeV7voyHtlDCye",
+       "type": "function",
+       "function": {
+        "name": "endCall",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_3Z8hbMLxaOqeV7voyHtlDCye",
+     "content": "Success."
+    }
+   ],
+   "transcript": "AI: আসসালামু আলাইকুম কী অর্ডার করবেন?\nUser: এটা কুরুর বার্গার। আর একটা পরকক দিন।\nAI: আপনি কি গরুর বার্গার বলতে চাচ্ছেন? আরেকটা গরুর বার্গার নাকি অন্য কিছু?\nUser: ব্লু বলছে দুইটা গরু বার্গার, আরেকটা বড় কোক দিন।\nAI: এক মুহূর্ত আপনার অর্ডার দুইটা গরুর বার্গার আর একটা বর\nAI: মোট ছশো বিশ টাকা। ঠিক আছে?\nUser: কী, ঠিক আছে?\nAI: হ্যাঁ, অর্ডার দুইটা গরুর বার্গার আর একটা বট কোক। মোট ছশো বিশ টাকা। আর কিছু লাগবে?\nUser: না, কিছু লাগবে না।\nAI: এক মুহূর্ত\nUser: লাগবে\nAI: বিদায়\n",
+   "recordingUrl": "https://redacted.invalid/recordingUrl",
+   "stereoRecordingUrl": "https://redacted.invalid/stereoRecordingUrl",
+   "logUrl": "https://redacted.invalid/logUrl",
+   "recording": {
+    "stereoUrl": "https://redacted.invalid/stereoUrl",
+    "mono": {
+     "combinedUrl": "https://redacted.invalid/combinedUrl",
+     "assistantUrl": "https://redacted.invalid/assistantUrl",
+     "customerUrl": "https://redacted.invalid/customerUrl"
+    }
+   },
+   "nodes": [],
+   "assistantActivations": [
+    {
+     "assistantName": "Readback Dhaka Burger House",
+     "assistantId": "assistant-redacted",
+     "assistantVersion": "v8"
+    }
+   ],
+   "variables": {
+    "now": "Dec 1, 2026, 6:09 PM UTC",
+    "currentDateTime": "Tuesday, December 1, 2026 at 6:09 PM UTC",
+    "date": "Dec 1, 2026 UTC",
+    "time": "6:09 PM UTC",
+    "year": "2026",
+    "month": "December",
+    "day": "1",
+    "transport": {
+     "conversationType": "voice",
+     "provider": "daily",
+     "videoRecordingEnabled": false,
+     "assistantVideoEnabled": false,
+     "roomDeleteOnUserLeaveEnabled": true,
+     "callUrl": "https://redacted.invalid/callUrl"
+    },
+    "call": {
+     "id": "01a232cb-f4c7-7000-9f5d-ef38df2d64eb",
+     "type": "webCall",
+     "status": "queued",
+     "createdAt": "2026-12-01T18:09:16.999Z",
+     "transport": {
+      "conversationType": "voice",
+      "provider": "daily",
+      "videoRecordingEnabled": false,
+      "assistantVideoEnabled": false,
+      "roomDeleteOnUserLeaveEnabled": true,
+      "callUrl": "https://redacted.invalid/callUrl"
+     }
+    }
+   },
+   "variableValues": {
+    "now": "Dec 1, 2026, 6:09 PM UTC",
+    "currentDateTime": "Tuesday, December 1, 2026 at 6:09 PM UTC",
+    "date": "Dec 1, 2026 UTC",
+    "time": "6:09 PM UTC",
+    "year": "2026",
+    "month": "December",
+    "day": "1",
+    "transport": {
+     "conversationType": "voice",
+     "provider": "daily",
+     "videoRecordingEnabled": false,
+     "assistantVideoEnabled": false,
+     "roomDeleteOnUserLeaveEnabled": true,
+     "callUrl": "https://redacted.invalid/callUrl"
+    },
+    "call": {
+     "id": "01a232cb-f4c7-7000-9f5d-ef38df2d64eb",
+     "type": "webCall",
+     "status": "queued",
+     "createdAt": "2026-12-01T18:09:16.999Z",
+     "transport": {
+      "conversationType": "voice",
+      "provider": "daily",
+      "videoRecordingEnabled": false,
+      "assistantVideoEnabled": false,
+      "roomDeleteOnUserLeaveEnabled": true,
+      "callUrl": "https://redacted.invalid/callUrl"
+     }
+    }
+   },
+   "performanceMetrics": {
+    "turnLatencies": [
+     {
+      "modelLatency": 563,
+      "voiceLatency": 657,
+      "transcriberLatency": 881,
+      "endpointingLatency": 1501,
+      "turnLatency": 3627,
+      "unmeasured": [
+       "transcriber"
+      ]
+     },
+     {
+      "modelLatency": 0,
+      "voiceLatency": 0,
+      "transcriberLatency": 575,
+      "endpointingLatency": 1501,
+      "turnLatency": 3456,
+      "unmeasured": [
+       "model",
+       "voice"
+      ]
+     },
+     {
+      "modelLatency": 568,
+      "voiceLatency": 854,
+      "transcriberLatency": 191,
+      "endpointingLatency": 101,
+      "turnLatency": 1761
+     },
+     {
+      "modelLatency": 0,
+      "voiceLatency": 0,
+      "transcriberLatency": 0,
+      "endpointingLatency": 1624,
+      "turnLatency": 2949,
+      "unmeasured": [
+       "model",
+       "voice"
+      ]
+     }
+    ],
+    "modelLatencyAverage": 282.75,
+    "voiceLatencyAverage": 377.75,
+    "transcriberLatencyAverage": 411.75,
+    "endpointingLatencyAverage": 1181.75,
+    "turnLatencyAverage": 2948.25,
+    "turnLatencyUnmeasuredTracked": true,
+    "fromTransportLatencyAverage": 20,
+    "toTransportLatencyAverage": 44
+   },
+   "scorecards": {},
+   "transfers": [],
+   "presignedLogUrl": "https://redacted.invalid/presignedLogUrl",
+   "presignedMonoUrl": "https://redacted.invalid/presignedMonoUrl",
+   "presignedStereoUrl": "https://redacted.invalid/presignedStereoUrl",
+   "presignedAssistantUrl": "https://redacted.invalid/presignedAssistantUrl",
+   "presignedCustomerUrl": "https://redacted.invalid/presignedCustomerUrl",
+   "presignedUrlsExpiresAt": "2026-12-01T18:40:24.586Z"
+  },
+  "startedAt": "2026-12-01T18:09:17.309Z",
+  "endedAt": "2026-12-01T18:10:18.402Z",
+  "endedReason": "assistant-ended-call",
+  "cost": 0.0746,
+  "costBreakdown": {
+   "stt": 0.0138,
+   "llm": 0.0035,
+   "tts": 0.0032,
+   "vapi": 0.0509,
+   "chat": 0,
+   "transport": 0.0011,
+   "total": 0.0746,
+   "llmPromptTokens": 9673,
+   "llmCompletionTokens": 109,
+   "llmCachedPromptTokens": 2432,
+   "ttsCharacters": 214,
+   "voicemailDetectionCost": 0,
+   "knowledgeBaseCost": 0,
+   "analysisCostBreakdown": {
+    "summary": 0.0008,
+    "summaryPromptTokens": 181,
+    "summaryCompletionTokens": 302,
+    "summaryCachedPromptTokens": 0,
+    "structuredData": 0.0013,
+    "structuredDataPromptTokens": 862,
+    "structuredDataCompletionTokens": 416,
+    "structuredDataCachedPromptTokens": 0,
+    "successEvaluation": 0,
+    "successEvaluationPromptTokens": 0,
+    "successEvaluationCompletionTokens": 0,
+    "successEvaluationCachedPromptTokens": 0,
+    "structuredOutput": 0,
+    "structuredOutputPromptTokens": 0,
+    "structuredOutputCompletionTokens": 0,
+    "structuredOutputCachedPromptTokens": 0
+   }
+  },
+  "costs": [
+   {
+    "type": "transcriber",
+    "transcriber": {
+     "provider": "deepgram",
+     "model": "nova-3"
+    },
+    "minutes": 0.9505166666666667,
+    "cost": 0.013779133333333334
+   },
+   {
+    "type": "model",
+    "model": {
+     "provider": "openai",
+     "model": "gpt-4.1-mini"
+    },
+    "promptTokens": 9673,
+    "completionTokens": 109,
+    "cachedPromptTokens": 2432,
+    "reasoningTokens": 0,
+    "cost": 0.00347248
+   },
+   {
+    "type": "voice",
+    "voice": {
+     "provider": "azure",
+     "voiceId": "bn-BD-NabanitaNeural"
+    },
+    "characters": 214,
+    "cost": 0.00321
+   },
+   {
+    "type": "vapi",
+    "subType": "normal",
+    "minutes": 1.0182,
+    "cost": 0.05091
+   },
+   {
+    "type": "knowledge-base",
+    "model": {
+     "provider": "google",
+     "model": "gemini-3.1-flash-lite"
+    },
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "cost": 0
+   },
+   {
+    "type": "transport",
+    "cost": 0.00109036,
+    "minutes": 61093,
+    "provider": "daily"
+   },
+   {
+    "type": "analysis",
+    "analysisType": "summary",
+    "model": {
+     "provider": "google",
+     "model": "gemini-2.5-flash"
+    },
+    "promptTokens": 181,
+    "completionTokens": 302,
+    "cachedPromptTokens": 0,
+    "cost": 0.0008093
+   },
+   {
+    "type": "analysis",
+    "analysisType": "structuredData",
+    "model": {
+     "provider": "google",
+     "model": "gemini-2.5-flash"
+    },
+    "promptTokens": 862,
+    "completionTokens": 416,
+    "cachedPromptTokens": 0,
+    "cost": 0.0012986
+   }
+  ],
+  "durationMs": 61093,
+  "durationSeconds": 61.093,
+  "durationMinutes": 1.0182,
+  "summary": "The user orders two beef burgers and a large Coke, which the AI confirms along with a total price of 620 Taka. After the user initially declines further items, they change their mind, but the AI ends the call.",
+  "transcript": "AI: আসসালামু আলাইকুম কী অর্ডার করবেন?\nUser: এটা কুরুর বার্গার। আর একটা পরকক দিন।\nAI: আপনি কি গরুর বার্গার বলতে চাচ্ছেন? আরেকটা গরুর বার্গার নাকি অন্য কিছু?\nUser: ব্লু বলছে দুইটা গরু বার্গার, আরেকটা বড় কোক দিন।\nAI: এক মুহূর্ত আপনার অর্ডার দুইটা গরুর বার্গার আর একটা বর\nAI: মোট ছশো বিশ টাকা। ঠিক আছে?\nUser: কী, ঠিক আছে?\nAI: হ্যাঁ, অর্ডার দুইটা গরুর বার্গার আর একটা বট কোক। মোট ছশো বিশ টাকা। আর কিছু লাগবে?\nUser: না, কিছু লাগবে না।\nAI: এক মুহূর্ত\nUser: লাগবে\nAI: বিদায়\n",
+  "messages": [
+   {
+    "role": "system",
+    "message": "You take food orders on the phone for a burger restaurant. Be warm, brief and natural.\n\nHow to talk:\n- Short sentences. One question at a time. Never list the whole menu unless asked.\n- Say amounts like \"560 taka\". Never say a currency code.\n- Do not say the restaurant's name.\n- Reply in the customer's language: English, Bangla or Banglish (Bangla in English letters).\n- If what the customer said seems cut off or unclear, ask them to repeat instead of guessing.\n\nHow to take an order:\n1. Only offer items on the menu below. If the customer asks for something else, say it is not on the menu and suggest something close.\n2. If an item has a required choice (like Size) and the customer did not say it, ask for it. If they already said it, do not ask again.\n3. When the customer seems done, ask \"Anything else?\". When they say no, call check_order with the whole order, using the menu names below.\n4. Never add up prices yourself. check_order gives the exact items and total.\n5. If check_order answers \"Not valid yet\", explain the problem simply, fix the order with the customer, and call check_order again.\n6. If check_order says the order is valid, read back exactly its items and total, then ask if that is correct.\n7. Call submit_order only after the customer says yes to that read-back, with the same order.\n8. If the customer changes something: if it is unclear whether it replaces an item or is added, ask. Then call check_order again with the whole new order and read it back again. If an order was already submitted, call submit_order again with the whole order after they confirm; it replaces the earlier one.\n9. After submit_order succeeds, tell the customer the order is placed, thank them, say goodbye, and then use the endCall tool to hang up.\n\nMenu (prices in taka):\n- Chicken Burger: 220 (also called: chicken burger, চিকেন বার্গার, murgir burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Beef Burger: 280 (also called: beef burger, বিফ বার্গার, গরুর বার্গার, gorur burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Cheese Burger: 260 (also called: cheese burger, cheeseburger, চিজ বার্গার)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Double Beef Burger: 380 (also called: double beef burger, ডাবল বিফ বার্গার, double gorur burger)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- Spicy Chicken Burger: 250 (also called: spicy chicken burger, স্পাইসি চিকেন বার্গার, jhal chicken burger, ঝাল চিকেন বার্গার)\n    Extras (optional, up to 2): Extra Cheese +40, No Onion\n- French Fries: 100 (also called: french fries, fries, ফ্রেঞ্চ ফ্রাই, ফ্রাই)\n    Size (required, pick one): Regular, Large +50\n- Masala Fries: 120 (also called: masala fries, মসলা ফ্রাই, moshla fries)\n    Size (required, pick one): Regular, Large +50\n- Coke: 40 (also called: coke, coca cola, কোক, কোকা কোলা)\n    Size (required, pick one): Regular, Large +20\n- Sprite: 40 (also called: sprite, স্প্রাইট)\n    Size (required, pick one): Regular, Large +20\n- Water: 20 (also called: water, mineral water, pani, পানি)\n    Size (required, pick one): Regular, Large +20\n- Chicken Burger Combo: 350 (also called: chicken burger combo, chicken combo, চিকেন কম্বো, murgir combo)\n    Drink (required, pick one): Coke, Sprite, Water",
+    "time": 1796148557158,
+    "secondsFromStart": 0
+   },
+   {
+    "role": "bot",
+    "message": "আসসালামু আলাইকুম কী অর্ডার করবেন?",
+    "time": 1796148559549,
+    "endTime": 1796148562498.9995,
+    "secondsFromStart": 2.24,
+    "duration": 2079.99951171875,
+    "source": "",
+    "assistantName": "Readback Dhaka Burger House",
+    "assistantId": "assistant-redacted"
+   },
+   {
+    "role": "user",
+    "message": "এটা কুরুর বার্গার। আর একটা পরকক দিন।",
+    "time": 1796148564389,
+    "endTime": 1796148567339.001,
+    "secondsFromStart": 7.08,
+    "duration": 2880.0009765625,
+    "metadata": {
+     "wordLevelConfidence": [
+      {
+       "word": "এটা",
+       "start": 7.08,
+       "end": 7.56,
+       "confidence": 0.34936523,
+       "punctuated_word": "এটা"
+      },
+      {
+       "word": "কুরুর",
+       "start": 7.56,
+       "end": 8.04,
+       "confidence": 0.48657227,
+       "punctuated_word": "কুরুর"
+      },
+      {
+       "word": "বার্গার।",
+       "start": 8.04,
+       "end": 8.52,
+       "confidence": 0.6525879,
+       "punctuated_word": "বার্গার।"
+      },
+      {
+       "word": "আর",
+       "start": 8.59,
+       "end": 8.91,
+       "confidence": 0.60302734,
+       "punctuated_word": "আর"
+      },
+      {
+       "word": "একটা",
+       "start": 8.91,
+       "end": 9.150001,
+       "confidence": 0.9741211,
+       "punctuated_word": "একটা"
+      },
+      {
+       "word": "পরকক",
+       "start": 9.150001,
+       "end": 9.71,
+       "confidence": 0.45784506,
+       "punctuated_word": "পরকক"
+      },
+      {
+       "word": "দিন।",
+       "start": 9.71,
+       "end": 10.030001,
+       "confidence": 0.98095703,
+       "punctuated_word": "দিন।"
+      }
+     ]
+    },
+    "confidence": 0.48657227,
+    "confidenceSource": "derived"
+   },
+   {
+    "role": "bot",
+    "message": "আপনি কি গরুর বার্গার বলতে চাচ্ছেন? আরেকটা গরুর বার্গার নাকি অন্য কিছু?",
+    "time": 1796148570289,
+    "endTime": 1796148575329,
+    "secondsFromStart": 12.98,
+    "duration": 4239.9990234375,
+    "source": "",
+    "assistantName": "Readback Dhaka Burger House",
+    "assistantId": "assistant-redacted"
+   },
+   {
+    "role": "user",
+    "message": "ব্লু বলছে দুইটা গরু বার্গার, আরেকটা বড় কোক দিন।",
+    "time": 1796148577299,
+    "endTime": 1796148580179,
+    "secondsFromStart": 19.99,
+    "duration": 2880,
+    "metadata": {
+     "wordLevelConfidence": [
+      {
+       "word": "ব্লু",
+       "start": 19.99,
+       "end": 20.310001,
+       "confidence": 0.3544922,
+       "punctuated_word": "ব্লু"
+      },
+      {
+       "word": "বলছে",
+       "start": 20.310001,
+       "end": 20.550001,
+       "confidence": 0.58251953,
+       "punctuated_word": "বলছে"
+      },
+      {
+       "word": "দুইটা",
+       "start": 20.550001,
+       "end": 20.95,
+       "confidence": 0.6645508,
+       "punctuated_word": "দুইটা"
+      },
+      {
+       "word": "গরু",
+       "start": 20.95,
+       "end": 21.27,
+       "confidence": 0.8276367,
+       "punctuated_word": "গরু"
+      },
+      {
+       "word": "বার্গার",
+       "start": 21.27,
+       "end": 21.75,
+       "confidence": 0.6392822,
+       "punctuated_word": "বার্গার,"
+      },
+      {
+       "word": "আরেকটা",
+       "start": 21.75,
+       "end": 21.99,
+       "confidence": 0.52685547,
+       "punctuated_word": "আরেকটা"
+      },
+      {
+       "word": "বড়",
+       "start": 21.99,
+       "end": 22.310001,
+       "confidence": 0.81152344,
+       "punctuated_word": "বড়"
+      },
+      {
+       "word": "কোক",
+       "start": 22.310001,
+       "end": 22.550001,
+       "confidence": 0.57385254,
+       "punctuated_word": "কোক"
+      },
+      {
+       "word": "দিন।",
+       "start": 22.550001,
+       "end": 22.87,
+       "confidence": 0.7495117,
+       "punctuated_word": "দিন।"
+      }
+     ]
+    },
+    "confidence": 0.6392822,
+    "confidenceSource": "provider"
+   },
+   {
+    "role": "bot",
+    "message": "এক মুহূর্ত আপনার অর্ডার দুইটা গরুর বার্গার আর একটা বর",
+    "time": 1796148583249,
+    "endTime": 1796148589008.999,
+    "secondsFromStart": 25.94,
+    "duration": 3439.9990234375,
+    "source": "",
+    "assistantName": "Readback Dhaka Burger House",
+    "assistantId": "assistant-redacted"
+   },
+   {
+    "toolCalls": [
+     {
+      "id": "call_vFaJdeFQaLpsgypVnkAX0r5M",
+      "type": "function",
+      "function": {
+       "name": "check_order",
+       "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Beef Burger\",\n      \"quantity\": 2,\n      \"modifiers\": []\n    },\n    {\n      \"name\": \"Coke\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Large\"]\n    }\n  ]\n}"
+      }
+     }
+    ],
+    "role": "tool_calls",
+    "message": "",
+    "time": 1796148587445,
+    "secondsFromStart": 30.136
+   },
+   {
+    "role": "tool_call_result",
+    "time": 1796148589743,
+    "secondsFromStart": 32.434,
+    "name": "check_order",
+    "toolType": "function",
+    "result": "Valid. Order: 2 Beef Burger; 1 Coke (Large). Total 620 taka. Read back exactly these items and this total.",
+    "metadata": {},
+    "toolCallId": "call_vFaJdeFQaLpsgypVnkAX0r5M"
+   },
+   {
+    "role": "bot",
+    "message": "মোট ছশো বিশ টাকা। ঠিক আছে?",
+    "time": 1796148590199,
+    "endTime": 1796148592909,
+    "secondsFromStart": 32.89,
+    "duration": 1920,
+    "source": "",
+    "assistantName": "Readback Dhaka Burger House",
+    "assistantId": "assistant-redacted"
+   },
+   {
+    "role": "user",
+    "message": "কী, ঠিক আছে?",
+    "time": 1796148594449,
+    "endTime": 1796148595249,
+    "secondsFromStart": 37.14,
+    "duration": 800,
+    "metadata": {
+     "wordLevelConfidence": [
+      {
+       "word": "কী",
+       "start": 37.14,
+       "end": 37.54,
+       "confidence": 0.6236572,
+       "punctuated_word": "কী,"
+      },
+      {
+       "word": "ঠিক",
+       "start": 37.54,
+       "end": 37.7,
+       "confidence": 0.9970703,
+       "punctuated_word": "ঠিক"
+      },
+      {
+       "word": "আছে",
+       "start": 37.7,
+       "end": 37.94,
+       "confidence": 0.9375,
+       "punctuated_word": "আছে?"
+      }
+     ]
+    },
+    "confidence": 0.9375,
+    "confidenceSource": "provider"
+   },
+   {
+    "role": "bot",
+    "message": "হ্যাঁ, অর্ডার দুইটা গরুর বার্গার আর একটা বট কোক। মোট ছশো বিশ টাকা। আর কিছু লাগবে?",
+    "time": 1796148596969,
+    "endTime": 1796148604438.997,
+    "secondsFromStart": 39.66,
+    "duration": 5439.9970703125,
+    "source": "",
+    "assistantName": "Readback Dhaka Burger House",
+    "assistantId": "assistant-redacted"
+   },
+   {
+    "role": "user",
+    "message": "না, কিছু লাগবে না।",
+    "time": 1796148605519,
+    "endTime": 1796148606639,
+    "secondsFromStart": 48.21,
+    "duration": 1120,
+    "metadata": {
+     "wordLevelConfidence": [
+      {
+       "word": "না",
+       "start": 48.21,
+       "end": 48.53,
+       "confidence": 0.81591797,
+       "punctuated_word": "না,"
+      },
+      {
+       "word": "কিছু",
+       "start": 48.53,
+       "end": 48.77,
+       "confidence": 0.9038086,
+       "punctuated_word": "কিছু"
+      },
+      {
+       "word": "লাগবে",
+       "start": 48.77,
+       "end": 49.09,
+       "confidence": 0.9707031,
+       "punctuated_word": "লাগবে"
+      },
+      {
+       "word": "না।",
+       "start": 49.09,
+       "end": 49.33,
+       "confidence": 0.9165039,
+       "punctuated_word": "না।"
+      }
+     ]
+    },
+    "confidence": 0.9165039,
+    "confidenceSource": "provider"
+   },
+   {
+    "role": "bot",
+    "message": "এক মুহূর্ত",
+    "time": 1796148609418.997,
+    "endTime": 1796148610138.998,
+    "secondsFromStart": 52.1099970703125,
+    "duration": 720.0009765625,
+    "source": "",
+    "assistantName": "Readback Dhaka Burger House",
+    "assistantId": "assistant-redacted"
+   },
+   {
+    "role": "user",
+    "message": "লাগবে",
+    "time": 1796148611049,
+    "endTime": 1796148612489,
+    "secondsFromStart": 53.74,
+    "duration": 1440,
+    "metadata": {
+     "wordLevelConfidence": [
+      {
+       "word": "লাগবে",
+       "start": 53.74,
+       "end": 55.18,
+       "confidence": 0.94140625,
+       "punctuated_word": "লাগবে"
+      }
+     ]
+    },
+    "confidence": 0.94140625,
+    "confidenceSource": "provider"
+   },
+   {
+    "role": "bot",
+    "message": "বিদায়",
+    "time": 1796148612429,
+    "endTime": 1796148612829,
+    "secondsFromStart": 55.12,
+    "duration": 400,
+    "source": "",
+    "assistantName": "Readback Dhaka Burger House",
+    "assistantId": "assistant-redacted"
+   },
+   {
+    "toolCalls": [
+     {
+      "id": "call_DFJl8WSt9XWHuAXyH6oiJLRF",
+      "type": "function",
+      "function": {
+       "name": "submit_order",
+       "arguments": "{\n  \"lines\": [\n    {\n      \"name\": \"Beef Burger\",\n      \"quantity\": 2,\n      \"modifiers\": []\n    },\n    {\n      \"name\": \"Coke\",\n      \"quantity\": 1,\n      \"modifiers\": [\"Large\"]\n    }\n  ]\n}"
+      }
+     }
+    ],
+    "role": "tool_calls",
+    "message": "",
+    "time": 1796148613542,
+    "secondsFromStart": 56.233
+   },
+   {
+    "role": "tool_call_result",
+    "time": 1796148615410,
+    "secondsFromStart": 58.101,
+    "name": "submit_order",
+    "toolType": "function",
+    "result": "Order submitted. Total 620 taka. Ticket #854E13.",
+    "metadata": {},
+    "toolCallId": "call_DFJl8WSt9XWHuAXyH6oiJLRF"
+   },
+   {
+    "toolCalls": [
+     {
+      "id": "call_3Z8hbMLxaOqeV7voyHtlDCye",
+      "type": "function",
+      "function": {
+       "name": "endCall",
+       "arguments": "{}"
+      }
+     }
+    ],
+    "role": "tool_calls",
+    "message": "",
+    "time": 1796148616080,
+    "secondsFromStart": 58.771
+   },
+   {
+    "role": "tool_call_result",
+    "time": 1796148618390,
+    "secondsFromStart": 61.081,
+    "name": "endCall",
+    "toolType": "endCall",
+    "result": "Success.",
+    "toolCallId": "call_3Z8hbMLxaOqeV7voyHtlDCye"
+   }
+  ],
+  "recordingUrl": "https://redacted.invalid/recordingUrl",
+  "stereoRecordingUrl": "https://redacted.invalid/stereoRecordingUrl",
+  "call": {
+   "id": "01a232cb-f4c7-7000-9f5d-ef38df2d64eb",
+   "orgId": "org-redacted",
+   "createdAt": "2026-12-01T18:09:16.999Z",
+   "updatedAt": "2026-12-01T18:09:16.999Z",
+   "type": "webCall",
+   "cost": 0,
+   "monitor": {
+    "listenUrl": "https://redacted.invalid/listenUrl",
+    "controlUrl": "https://redacted.invalid/controlUrl"
+   },
+   "transport": {
+    "conversationType": "voice",
+    "provider": "daily",
+    "videoRecordingEnabled": false,
+    "assistantVideoEnabled": false,
+    "roomDeleteOnUserLeaveEnabled": true,
+    "callUrl": "https://redacted.invalid/callUrl"
+   },
+   "webCallUrl": "https://redacted.invalid/webCallUrl",
+   "status": "queued",
+   "assistantId": "assistant-redacted",
+   "assistantVersion": "v8"
+  },
+  "assistant": {
+   "metadata": {
+    "app": "readback",
+    "transcriberConfig": "T1"
+   }
+  },
+  "assistantVersion": "v8"
+ }
+}
