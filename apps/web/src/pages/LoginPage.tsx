@@ -47,14 +47,14 @@ export function LoginPage() {
           label="Email"
           type="email"
           autoComplete="email"
-          placeholder="you@restaurant.com"
+          placeholder="Enter your email"
           error={errors.email}
         />
         <PasswordField
           name="password"
           label="Password"
           autoComplete="current-password"
-          placeholder="Your password"
+          placeholder="Enter your password"
           error={errors.password}
         />
         {login.error && (
