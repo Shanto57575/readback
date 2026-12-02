@@ -1,9 +1,27 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource/hind-siliguri/400.css";
+@import "@fontsource/hind-siliguri/600.css";
 
+/* dark: classes apply only under a .dark class (not used yet), never from the OS setting. */
 @custom-variant dark (&:is(.dark *));
 
+
 @theme inline {
+  /* Bangla glyphs are not in Plus Jakarta Sans, so Hind Siliguri fills them in. */
+  --font-sans: "Plus Jakarta Sans Variable", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --color-marker: var(--marker);
+  --color-marker-foreground: var(--marker-foreground);
+  --color-high: var(--high);
+  --color-high-soft: var(--high-soft);
+  --color-medium: var(--medium);
+  --color-medium-soft: var(--medium-soft);
+  --color-low: var(--low);
+  --color-low-soft: var(--low-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-sidebar-muted: var(--sidebar-muted);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -44,80 +62,96 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Readback brand tokens. Light theme only for now (no .dark yet).
+   Paper: a cool off-white like receipt paper. Ink: a teal-tinted near-black.
+   Teal is the brand; the highlighter yellow marks what went wrong on an order. */
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  --background: #f5f7f6;
+  --foreground: #13201e;
+  --card: #ffffff;
+  --card-foreground: #13201e;
+  --popover: #ffffff;
+  --popover-foreground: #13201e;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --secondary: #e7eeec;
+  --secondary-foreground: #13201e;
+  --muted: #edf1f0;
+  --muted-foreground: #5a6a67;
+  --accent: #e2efec;
+  --accent-foreground: #0b4f4a;
+  --destructive: #c0362c;
+  --border: #dce3e1;
+  --input: #cdd7d4;
+  --ring: #0f766e;
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --marker: #ffe27a;
+  --marker-foreground: #4a3700;
+  --high: #c0362c;
+  --high-soft: #fbe9e7;
+  --medium: #a15c07;
+  --medium-soft: #fcf0dc;
+  --low: #47605c;
+  --low-soft: #e9efed;
+  --success: #15803d;
+  --success-soft: #e3f3e8;
+
+  --chart-1: #0f766e;
+  --chart-2: #5eb8ad;
+  --chart-3: #a15c07;
+  --chart-4: #c0362c;
+  --chart-5: #47605c;
+
+  --sidebar: #0b3936;
+  --sidebar-foreground: #e4f1ee;
+  --sidebar-muted: #9cc2bb;
+  --sidebar-primary: #7dd8c9;
+  --sidebar-primary-foreground: #0b3936;
+  --sidebar-accent: #134b46;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1b5953;
+  --sidebar-ring: #7dd8c9;
 }
 
 @layer base {
   * {
-  @apply border-border outline-ring/50;
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
   body {
-  @apply bg-background text-foreground;
+    @apply bg-background font-sans text-foreground;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+  /* Money, quantities and counts line up in columns. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection {
+    background: var(--marker);
+    color: var(--marker-foreground);
+  }
+}
+
+/* The highlighter stroke used wherever an order differs: a slightly uneven marker band. */
+@utility marker {
+  background-image: linear-gradient(100deg, transparent 0.15em, var(--marker) 0.25em, var(--marker) calc(100% - 0.3em), transparent calc(100% - 0.15em));
+  background-size: 100% 70%;
+  background-position: 0 70%;
+  background-repeat: no-repeat;
+  color: var(--marker-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

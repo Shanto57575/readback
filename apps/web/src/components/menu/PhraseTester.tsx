@@ -1,7 +1,7 @@
 import { ACCEPT, REVIEW, matchItem, normalizeText, type Menu } from "@readback/verifier";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Panel } from "@/components/Panel";
 import { Input } from "@/components/ui/input";
 import { splitQuantity } from "@/lib/phrase";
 
@@ -13,25 +13,21 @@ export function PhraseTester({ menu }: { menu: Menu }) {
   const match = name ? matchItem(name, menu) : null;
 
   return (
-    <Card className="gap-4">
-      <CardHeader>
-        <CardTitle>Test a phrase</CardTitle>
-        <CardDescription>Type what a caller might say, in English, Bangla or Banglish.</CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-3">
+    <Panel title="Test a phrase" description="Type what a caller might say. The match runs in your browser with the same checks the server uses.">
+      <div className="grid gap-4">
         <Input aria-label="Phrase" value={phrase} onChange={(e) => setPhrase(e.target.value)} />
         {phrase.trim() !== "" && (
-          <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm" aria-label="Match result">
+          <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2 rounded-lg bg-muted/50 p-3 text-sm" aria-label="Match result">
             <dt className="text-muted-foreground">Normalized</dt>
-            <dd className="font-mono">{normalizeText(phrase) || "–"}</dd>
+            <dd className="font-mono text-xs leading-5 break-all">{normalizeText(phrase) || "–"}</dd>
             <dt className="text-muted-foreground">Quantity</dt>
-            <dd>{quantity}</dd>
+            <dd className="font-semibold tabular">{quantity}</dd>
             <dt className="text-muted-foreground">Match</dt>
-            <dd className="font-medium">{match ? match.item.name : "No match (UNKNOWN_ITEM)"}</dd>
+            <dd className="font-semibold">{match ? match.item.name : "No match (UNKNOWN_ITEM)"}</dd>
             {match && (
               <>
                 <dt className="text-muted-foreground">Confidence</dt>
-                <dd className="flex items-center gap-2">
+                <dd className="flex flex-wrap items-center gap-2">
                   {Math.round(match.confidence * 100)}% via {match.via}
                   <BandBadge confidence={match.confidence} />
                 </dd>
@@ -39,8 +35,8 @@ export function PhraseTester({ menu }: { menu: Menu }) {
             )}
           </dl>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </Panel>
   );
 }
 

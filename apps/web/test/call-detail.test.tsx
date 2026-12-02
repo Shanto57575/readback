@@ -54,7 +54,10 @@ describe("call detail", () => {
     expect(within(findings).getByText("confirmed")).toBeTruthy(); // evidence key
     expect(within(findings).getByRole("button", { name: "Real error" })).toBeTruthy();
 
-    expect(screen.getByText(/৩টা বিফ বার্গার দেন/)).toBeTruthy();
+    const transcript = screen.getByRole("list", { name: "Transcript" });
+    expect(within(transcript).getByText("৩টা বিফ বার্গার দেন।")).toBeTruthy();
+    expect(within(transcript).getByText("Customer")).toBeTruthy();
+    expect(within(transcript).getByText("Agent")).toBeTruthy();
     expect(screen.getByText("Customer ordered three beef burgers.")).toBeTruthy();
     expect(screen.getByLabelText("Call recording").getAttribute("src")).toBe("https://storage.example.com/call-1.wav");
     expect(screen.getByText("560 BDT", { selector: "li span" })).toBeTruthy();

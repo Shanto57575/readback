@@ -80,7 +80,7 @@ describe("demo mode", () => {
           { status: 201 },
         ),
     });
-    renderApp("/");
+    renderApp("/findings");
     await userEvent.selectOptions(await screen.findByLabelText("Scenario"), "quantity-changed");
     await userEvent.click(screen.getByRole("button", { name: "Simulate call" }));
 

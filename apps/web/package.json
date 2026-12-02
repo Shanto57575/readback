@@ -11,6 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "5.3.0",
+    "@fontsource/hind-siliguri": "5.3.0",
     "@readback/shared": "workspace:*",
     "@readback/verifier": "workspace:*",
     "@tanstack/react-query": "5.108.4",

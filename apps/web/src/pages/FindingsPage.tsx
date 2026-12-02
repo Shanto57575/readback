@@ -1,4 +1,5 @@
 import type { FindingResponse } from "@readback/shared";
+import { CircleCheckBig, PhoneCall } from "lucide-react";
 import { useCallback, useState } from "react";
 import { Link } from "react-router";
 import { useMe } from "@/api/auth";
@@ -9,6 +10,7 @@ import { ReviewButtons } from "@/components/findings/ReviewButtons";
 import { SeverityBadge } from "@/components/findings/SeverityBadge";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/PageState";
 import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 import { NativeSelect } from "@/components/ui/native-select";
 import { FINDING_CODES, findingLabel, findingMessage } from "@/lib/findings";
 import { dateInputToIso, formatDateTime } from "@/lib/format";
@@ -32,8 +34,12 @@ export function FindingsPage() {
   const items = flattenPages(findings.data?.pages);
 
   return (
-    <div className="max-w-5xl">
-      <PageHeader title="Findings" description="Open problems from recent calls, newest first. Keys: j / k to move, e real error, f false positive." />
+    <div>
+      <PageHeader
+        title="Findings"
+        description="Problems the checks found in recent calls, newest first. Mark each one as a real error or a false positive."
+        actions={<ShortcutHint />}
+      />
       <FilterBar>
         <FilterField label="Severity">
           <NativeSelect value={severity} onChange={(e) => setSeverity(e.target.value)}>
@@ -61,7 +67,9 @@ export function FindingsPage() {
       ) : findings.isError ? (
         <ErrorState error={findings.error} onRetry={() => void findings.refetch()} />
       ) : items.length === 0 ? (
-        <EmptyState title="No open findings">Every recent order matched. New calls show up here.</EmptyState>
+        <EmptyState title="No open findings" icon={CircleCheckBig}>
+          Every recent order matched what the customer asked for. New calls show up here as they end.
+        </EmptyState>
       ) : (
         <FindingList items={items} />
       )}
@@ -74,6 +82,25 @@ export function FindingsPage() {
     </div>
   );
 }
+
+function ShortcutHint() {
+  return (
+    <p className="hidden items-center gap-1.5 text-xs text-muted-foreground lg:flex">
+      <Kbd>j</Kbd>
+      <Kbd>k</Kbd> move
+      <span className="ml-2" />
+      <Kbd>e</Kbd> real error
+      <span className="ml-2" />
+      <Kbd>f</Kbd> false positive
+    </p>
+  );
+}
+
+const ACCENT: Record<FindingResponse["severity"], string> = {
+  high: "before:bg-high",
+  medium: "before:bg-medium",
+  low: "before:bg-low/50",
+};
 
 function FindingList({ items }: { items: FindingResponse[] }) {
   const currency = useMe().data?.restaurant.currency ?? "BDT";
@@ -91,21 +118,32 @@ function FindingList({ items }: { items: FindingResponse[] }) {
   });
 
   return (
-    <ul className="divide-y rounded-lg border" aria-label="Open findings">
+    <ul className="grid gap-2" aria-label="Open findings">
       {items.map((finding, index) => (
         <li
           key={finding.id}
           aria-current={index === selected ? "true" : undefined}
           onClick={() => setSelected(index)}
-          className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 p-3", index === selected && "bg-muted/60")}
+          className={cn(
+            "relative flex flex-wrap items-center gap-x-5 gap-y-3 overflow-hidden rounded-xl border bg-card py-3.5 pr-4 pl-5 transition-shadow",
+            "before:absolute before:inset-y-0 before:left-0 before:w-1",
+            ACCENT[finding.severity],
+            index === selected ? "border-primary/40 shadow-[0_0_0_3px_rgb(15_118_110/0.12)]" : "hover:border-input",
+          )}
         >
-          <SeverityBadge severity={finding.severity} />
-          <div className="min-w-0 flex-1">
-            <p className="font-medium">{findingLabel(finding.code)}</p>
-            <p className="truncate text-sm text-muted-foreground">{findingMessage(finding, currency)}</p>
+          <div className="grid min-w-0 flex-1 basis-72 gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-semibold">{findingLabel(finding.code)}</p>
+              <SeverityBadge severity={finding.severity} />
+            </div>
+            <p className="text-sm text-muted-foreground">{findingMessage(finding, currency)}</p>
           </div>
-          <Link to={`/calls/${finding.call.id}`} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-            {formatDateTime(finding.call.startedAt ?? finding.call.createdAt)}
+          <Link
+            to={`/calls/${finding.call.id}`}
+            className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            <PhoneCall className="size-3.5" aria-hidden="true" />
+            <span className="tabular">{formatDateTime(finding.call.startedAt ?? finding.call.createdAt)}</span>
           </Link>
           <ReviewButtons finding={finding} />
         </li>

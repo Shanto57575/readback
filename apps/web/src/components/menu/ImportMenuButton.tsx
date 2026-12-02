@@ -1,3 +1,4 @@
+import { Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { useMenuChange } from "@/api/menu";
 import { Button } from "@/components/ui/button";
@@ -39,7 +40,8 @@ export function ImportMenuButton() {
         onChange={(e) => void onFile(e.target.files?.[0])}
       />
       <Button variant="outline" disabled={change.isPending} onClick={() => input.current?.click()}>
-        Import JSON
+        <Upload aria-hidden="true" />
+        Import menu JSON
       </Button>
       {message && (
         <p role={message.ok ? "status" : "alert"} className={message.ok ? "text-sm text-muted-foreground" : "text-sm text-destructive"}>

@@ -1,13 +1,13 @@
 import type { MenuItemResponse } from "@readback/shared";
 import { useState, type FormEvent } from "react";
 import { useMenuChange } from "@/api/menu";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { formatMoney } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { AddAliasForm, AliasChip } from "./AliasChip";
 import { ModifierAliases } from "./ModifierAliases";
 
 type Props = { item: MenuItemResponse; currency: string };
+type Group = MenuItemResponse["modifierGroups"][number];
 
 // One menu item: availability, aliases (how callers say it) and its option groups.
 export function MenuItemCard({ item, currency }: Props) {
@@ -26,74 +26,85 @@ export function MenuItemCard({ item, currency }: Props) {
   }
 
   return (
-    <article aria-label={item.name} className="grid gap-3 rounded-lg border p-4">
+    <article aria-label={item.name} className={cn("grid gap-4 rounded-xl border bg-card p-5", !item.available && "bg-card/60")}>
       <div className="flex flex-wrap items-center gap-3">
-        <h3 className="flex-1 font-semibold">{item.name}</h3>
-        <span className="text-sm">{formatMoney(item.basePrice, currency)}</span>
-        <Button
-          size="xs"
-          variant={item.available ? "outline" : "destructive"}
+        <h3 className={cn("flex-1 text-base font-semibold", !item.available && "text-muted-foreground")}>{item.name}</h3>
+        <span className="font-semibold tabular">{formatMoney(item.basePrice, currency)}</span>
+        <button
+          type="button"
           aria-pressed={item.available}
           disabled={change.isPending}
           onClick={() => change.mutate({ method: "PATCH", path: `/items/${item.id}/availability`, body: { available: !item.available } })}
+          className={cn(
+            "inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors disabled:opacity-50",
+            item.available ? "border-success/30 bg-success-soft text-success hover:bg-success-soft/70" : "border-high/30 bg-high-soft text-high hover:bg-high-soft/70",
+          )}
         >
+          <span className={cn("size-1.5 rounded-full", item.available ? "bg-success" : "bg-high")} aria-hidden="true" />
           {item.available ? "Available" : "Unavailable"}
-        </Button>
+        </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5" aria-label={`Aliases of ${item.name}`}>
-        {item.aliases.map((a) => (
-          <Badge key={a.id} variant="secondary" className="gap-1">
-            {a.alias}
-            <button
-              type="button"
-              aria-label={`Remove alias ${a.alias}`}
-              className="text-muted-foreground hover:text-foreground"
-              onClick={() => change.mutate({ method: "DELETE", path: `/aliases/${a.id}` })}
-            >
-              ×
-            </button>
-          </Badge>
-        ))}
-        <form onSubmit={addAlias} className="flex gap-1.5">
-          <Input aria-label={`New alias for ${item.name}`} className="h-6 w-40 text-xs" placeholder="Add alias" value={alias} onChange={(e) => setAlias(e.target.value)} />
-          <Button type="submit" size="xs" variant="ghost" disabled={change.isPending}>
-            Add
-          </Button>
-        </form>
+      <div className="grid gap-2">
+        <p className="text-xs font-semibold text-muted-foreground">Callers also say</p>
+        <div className="flex flex-wrap items-center gap-1.5" aria-label={`Aliases of ${item.name}`}>
+          {item.aliases.map((a) => (
+            <AliasChip
+              key={a.id}
+              text={a.alias}
+              removeLabel={`Remove alias ${a.alias}`}
+              onRemove={() => change.mutate({ method: "DELETE", path: `/aliases/${a.id}` })}
+            />
+          ))}
+          <AddAliasForm label={`New alias for ${item.name}`} value={alias} onChange={setAlias} onSubmit={addAlias} disabled={change.isPending} />
+        </div>
+        {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
       </div>
-      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
 
       {item.modifierGroups.map((group) => (
-        <div key={group.id} className="text-sm">
-          <p className="font-medium">
-            {group.name}{" "}
-            <span className="text-xs font-normal text-muted-foreground">
-              {group.required ? `required, choose ${group.minSelect}–${group.maxSelect}` : `optional, up to ${group.maxSelect}`}
-            </span>
-          </p>
-          <div className="mt-1 flex flex-wrap gap-1.5">
-            {group.modifiers.map((modifier) => (
-              <button
-                key={modifier.id}
-                type="button"
-                aria-pressed={modifier.available}
-                title={modifier.available ? "Click to mark unavailable" : "Click to mark available"}
-                className={`rounded-md border px-2 py-0.5 text-xs ${modifier.available ? "" : "text-muted-foreground line-through"}`}
-                onClick={() => change.mutate({ method: "PATCH", path: `/modifiers/${modifier.id}`, body: { available: !modifier.available } })}
-              >
-                {modifier.name}
-                {modifier.priceDelta !== 0 && ` ${modifier.priceDelta > 0 ? "+" : ""}${formatMoney(modifier.priceDelta, currency)}`}
-              </button>
-            ))}
-          </div>
-          <div className="mt-2 grid gap-1">
-            {group.modifiers.map((modifier) => (
-              <ModifierAliases key={modifier.id} modifier={modifier} />
-            ))}
-          </div>
-        </div>
+        <ModifierGroup key={group.id} group={group} currency={currency} />
       ))}
     </article>
+  );
+}
+
+function ModifierGroup({ group, currency }: { group: Group; currency: string }) {
+  const change = useMenuChange();
+  return (
+    <div className="grid gap-3 rounded-lg bg-muted/50 p-3.5 text-sm">
+      <p className="font-semibold">
+        {group.name}{" "}
+        <span className="text-xs font-normal text-muted-foreground">
+          {group.required ? `required, choose ${group.minSelect}–${group.maxSelect}` : `optional, up to ${group.maxSelect}`}
+        </span>
+      </p>
+      <div className="flex flex-wrap gap-1.5">
+        {group.modifiers.map((modifier) => (
+          <button
+            key={modifier.id}
+            type="button"
+            aria-pressed={modifier.available}
+            title={modifier.available ? "Click to mark unavailable" : "Click to mark available"}
+            className={cn(
+              "rounded-md border bg-card px-2.5 py-1 text-xs font-medium hover:border-input",
+              !modifier.available && "bg-transparent text-muted-foreground line-through",
+            )}
+            onClick={() => change.mutate({ method: "PATCH", path: `/modifiers/${modifier.id}`, body: { available: !modifier.available } })}
+          >
+            {modifier.name}
+            {modifier.priceDelta !== 0 && (
+              <span className="ml-1 text-muted-foreground tabular">
+                {`${modifier.priceDelta > 0 ? "+" : ""}${formatMoney(modifier.priceDelta, currency)}`}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-1.5 border-t border-dashed pt-3">
+        {group.modifiers.map((modifier) => (
+          <ModifierAliases key={modifier.id} modifier={modifier} />
+        ))}
+      </div>
+    </div>
   );
 }

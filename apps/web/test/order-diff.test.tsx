@@ -88,7 +88,7 @@ describe("<OrderDiff>", () => {
     const cells = within(row).getAllByRole("cell");
     expect(cells.map((cell) => cell.getAttribute("data-status"))).toEqual([null, "none", "same", "changed"]);
     expect(cells[3]!.textContent).toBe("2 (changed)");
-    expect(within(table).getByText("stated 700 BDT").className).toContain("text-destructive");
+    expect(within(table).getByText("said 700 BDT").className).toContain("text-high");
     expect(within(table).getAllByText("840 BDT")).toHaveLength(2);
     expect(within(table).getByText("560 BDT")).toBeTruthy();
   });

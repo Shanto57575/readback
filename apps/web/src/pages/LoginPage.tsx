@@ -1,11 +1,13 @@
 import { loginSchema } from "@readback/shared";
-import { useState, type SubmitEvent } from "react";
+import { useRef, useState, type SubmitEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { useLogin, useMe } from "@/api/auth";
 import { AuthCard } from "@/components/AuthCard";
+import { DemoLoginHint } from "@/components/DemoLoginHint";
 import { FormField } from "@/components/FormField";
 import { PasswordField } from "@/components/PasswordField";
 import { Button } from "@/components/ui/button";
+import { APP_HOME } from "@/lib/paths";
 import { toFieldErrors, type FieldErrors } from "@/lib/form-errors";
 
 export function LoginPage() {
@@ -13,8 +15,9 @@ export function LoginPage() {
   const login = useLogin();
   const navigate = useNavigate();
   const [errors, setErrors] = useState<FieldErrors>({});
+  const formRef = useRef<HTMLFormElement>(null);
 
-  if (me.data) return <Navigate to="/" replace />;
+  if (me.data) return <Navigate to={APP_HOME} replace />;
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,20 +31,28 @@ export function LoginPage() {
       return;
     }
     setErrors({});
-    login.mutate(parsed.data, { onSuccess: () => navigate("/", { replace: true }) });
+    login.mutate(parsed.data, { onSuccess: () => navigate(APP_HOME, { replace: true }) });
+  }
+
+  function fillDemo(email: string, password: string) {
+    const form = formRef.current;
+    if (!form) return;
+    (form.elements.namedItem("email") as HTMLInputElement).value = email;
+    (form.elements.namedItem("password") as HTMLInputElement).value = password;
   }
 
   return (
     <AuthCard
       title="Log in"
-      description="Review the orders your voice agent took."
+      description="Review the orders your voice agent took today."
       footer={
         <>
-          No account yet? <Link className="underline" to="/register">Create one</Link>
+          No account yet? <Link className="font-semibold text-primary underline-offset-4 hover:underline" to="/register">Create one</Link>
         </>
       }
     >
-      <form className="grid gap-4" onSubmit={handleSubmit} noValidate>
+      <DemoLoginHint onUse={fillDemo} />
+      <form ref={formRef} className="grid gap-5" onSubmit={handleSubmit} noValidate>
         <FormField
           name="email"
           label="Email"
@@ -62,7 +73,7 @@ export function LoginPage() {
             {login.error.message}
           </p>
         )}
-        <Button type="submit" disabled={login.isPending}>
+        <Button type="submit" size="lg" className="mt-1" disabled={login.isPending}>
           {login.isPending ? "Logging in…" : "Log in"}
         </Button>
       </form>

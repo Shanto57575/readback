@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 
-// A row of labelled filter controls that wraps on narrow screens.
+// A row of labelled filter controls on a light panel; it wraps on narrow screens.
 export function FilterBar({ children }: { children: ReactNode }) {
-  return <div className="mb-4 flex flex-wrap items-end gap-3">{children}</div>;
+  return <div className="mb-6 flex flex-wrap items-end gap-3 rounded-xl border bg-card/70 p-3">{children}</div>;
 }
 
 export function FilterField({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="grid gap-1 text-xs font-medium text-muted-foreground">
+    <label className="grid gap-1.5 text-xs font-semibold text-muted-foreground">
       {label}
       {children}
     </label>

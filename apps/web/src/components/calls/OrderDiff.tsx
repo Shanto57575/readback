@@ -1,82 +1,106 @@
 import type { SnapshotResponse } from "@readback/shared";
 import type { Menu } from "@readback/verifier";
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ChefHat, Headset, User, type LucideIcon } from "lucide-react";
 import { formatMoney } from "@/lib/format";
-import { buildOrderDiff, KINDS, type CellStatus, type DiffColumn } from "@/lib/order-diff";
+import { buildOrderDiff, KINDS, type CellStatus, type DiffColumn, type Kind } from "@/lib/order-diff";
 import { cn } from "@/lib/utils";
 
-const TITLES = { requested: "Requested", confirmed: "Confirmed", sent: "Sent to kitchen" } as const;
+const COLUMNS: Record<Kind, { title: string; who: string; icon: LucideIcon }> = {
+  requested: { title: "Requested", who: "What the customer asked for", icon: User },
+  confirmed: { title: "Confirmed", who: "What the agent read back", icon: Headset },
+  sent: { title: "Sent to kitchen", who: "What the ticket said", icon: ChefHat },
+};
 
-const CELL_STYLE: Record<CellStatus, string> = {
+// The quantity itself carries the mark: a highlighter stroke when it changed, struck out in red
+// when the line was dropped, teal when it was added.
+const MARK: Record<CellStatus, string> = {
   same: "",
   none: "",
-  changed: "bg-amber-100 font-semibold text-amber-950 dark:bg-amber-900/40 dark:text-amber-50",
-  missing: "bg-red-100 text-red-950 dark:bg-red-900/40 dark:text-red-50",
-  extra: "bg-sky-100 text-sky-950 dark:bg-sky-900/40 dark:text-sky-50",
+  changed: "marker px-1 font-bold",
+  missing: "font-semibold text-high",
+  extra: "rounded bg-accent px-1.5 font-semibold text-accent-foreground",
 };
 
 const CELL_HINT: Record<CellStatus, string> = { same: "", none: "", changed: "changed", missing: "missing", extra: "added" };
 
+const COL = "border-l border-dashed px-4 text-center";
+
 type Props = {
-  snapshots: Record<(typeof KINDS)[number], SnapshotResponse | null>;
+  snapshots: Record<Kind, SnapshotResponse | null>;
   menu: Menu;
   currency: string;
 };
 
-// Requested / Confirmed / Sent to kitchen, side by side. A cell is highlighted when it differs
-// from the column before it: changed quantity, line missing, or line added.
+// Requested / Confirmed / Sent to kitchen, side by side like three order slips. A quantity is
+// marked when it differs from the column before it: changed, missing, or added.
 export function OrderDiff({ snapshots, menu, currency }: Props) {
   const { rows, columns } = buildOrderDiff(snapshots, menu);
 
   return (
-    <Table aria-label="Order diff">
-      <TableHeader>
-        <TableRow>
-          <TableHead>Item</TableHead>
-          {KINDS.map((kind) => (
-            <TableHead key={kind} className="text-center">
-              {TITLES[kind]}
-            </TableHead>
-          ))}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((row) => (
-          <TableRow key={row.key}>
-            <TableCell className="whitespace-normal">
-              {row.label}
-              {row.unknown && <span className="ml-2 text-xs text-destructive">not on the menu</span>}
-            </TableCell>
-            {KINDS.map((kind) => {
-              const cell = row.cells[kind];
-              return (
-                <TableCell key={kind} data-status={cell.status} className={cn("text-center", CELL_STYLE[cell.status])}>
-                  {columns[kind].present ? (cell.quantity ?? "–") : ""}
-                  {CELL_HINT[cell.status] && <span className="sr-only"> ({CELL_HINT[cell.status]})</span>}
-                </TableCell>
-              );
-            })}
-          </TableRow>
-        ))}
-        {rows.length === 0 && (
-          <TableRow>
-            <TableCell colSpan={4} className="text-center text-muted-foreground">
-              No order lines in any snapshot.
-            </TableCell>
-          </TableRow>
-        )}
-      </TableBody>
-      <TableFooter>
-        <TableRow>
-          <TableCell>Total</TableCell>
-          {KINDS.map((kind) => (
-            <TableCell key={kind} className="text-center">
-              <ColumnTotal column={columns[kind]} currency={currency} />
-            </TableCell>
-          ))}
-        </TableRow>
-      </TableFooter>
-    </Table>
+    <div className="grid gap-3">
+      <div className="relative overflow-x-auto rounded-lg border bg-[#fcfdfc]">
+        <table aria-label="Order diff" className="w-full min-w-[34rem] border-collapse text-sm">
+          <thead>
+            <tr className="border-b">
+              <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground">Item</th>
+              {KINDS.map((kind) => (
+                <ColumnHead key={kind} kind={kind} />
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.key} className="border-b border-dashed last:border-b-0">
+                <td className="px-4 py-3 font-medium">
+                  {row.label}
+                  {row.unknown && <span className="ml-2 rounded bg-high-soft px-1.5 py-0.5 text-xs font-semibold text-high">not on the menu</span>}
+                </td>
+                {KINDS.map((kind) => {
+                  const cell = row.cells[kind];
+                  return (
+                    <td key={kind} data-status={cell.status} className={cn(COL, "py-3 text-base tabular")}>
+                      <span className={MARK[cell.status]}>{columns[kind].present ? (cell.quantity ?? "–") : ""}</span>
+                      {CELL_HINT[cell.status] && <span className="sr-only"> ({CELL_HINT[cell.status]})</span>}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={4} className="px-4 py-6 text-center text-muted-foreground">
+                  No order lines in any snapshot.
+                </td>
+              </tr>
+            )}
+          </tbody>
+          <tfoot>
+            <tr className="border-t-2 border-double bg-muted/40">
+              <td className="px-4 py-3 font-semibold">Total</td>
+              {KINDS.map((kind) => (
+                <td key={kind} className={cn(COL, "py-3")}>
+                  <ColumnTotal column={columns[kind]} currency={currency} />
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <Legend />
+    </div>
+  );
+}
+
+function ColumnHead({ kind }: { kind: Kind }) {
+  const { title, who, icon: Icon } = COLUMNS[kind];
+  return (
+    <th className={cn(COL, "py-3 align-top font-normal")}>
+      <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+        <Icon className="size-4 text-primary" aria-hidden="true" />
+        {title}
+      </span>
+      <span className="mt-0.5 block text-xs text-muted-foreground">{who}</span>
+    </th>
   );
 }
 
@@ -84,13 +108,29 @@ function ColumnTotal({ column, currency }: { column: DiffColumn; currency: strin
   if (!column.present) return <span className="text-muted-foreground">No snapshot</span>;
   const wrongStated = column.statedTotal !== null && column.statedTotal !== column.computedTotal;
   return (
-    <div className="grid gap-0.5 font-normal">
-      <span>{formatMoney(column.computedTotal, currency)}</span>
+    <div className="grid gap-0.5">
+      <span className="font-semibold tabular">{formatMoney(column.computedTotal, currency)}</span>
       {column.statedTotal !== null && (
-        <span className={cn("text-xs", wrongStated ? "font-semibold text-destructive" : "text-muted-foreground")}>
-          stated {formatMoney(column.statedTotal, currency)}
+        <span className={cn("text-xs tabular", wrongStated ? "font-semibold text-high" : "text-muted-foreground")}>
+          said {formatMoney(column.statedTotal, currency)}
         </span>
       )}
     </div>
+  );
+}
+
+function Legend() {
+  return (
+    <p className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground" aria-hidden="true">
+      <span>
+        <span className="marker px-1 font-bold text-foreground">2</span> changed from the column before
+      </span>
+      <span>
+        <span className="font-semibold text-high">–</span> dropped
+      </span>
+      <span>
+        <span className="rounded bg-accent px-1.5 font-semibold text-accent-foreground">1</span> added
+      </span>
+    </p>
   );
 }
