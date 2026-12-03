@@ -3,7 +3,7 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { dhakaMenuResponse } from "./dhaka-menu";
-import { page } from "./fixtures";
+import { numbered, page } from "./fixtures";
 import { DEMO_ME, mockApi, renderApp } from "./render-app";
 
 afterEach(() => {
@@ -32,6 +32,7 @@ describe("kitchen board", () => {
     const fetchMock = mockApi({
       "GET /api/me": me,
       "GET /api/tickets?limit=100": () => Response.json(page([ticket({ status }), ticket({ id: "t-done", status: "done", total: 5000 })])),
+      "GET /api/tickets?status=done&page=1&limit=6": () => Response.json(numbered([ticket({ id: "t-done", status: "done", total: 5000 })])),
       "PATCH /api/tickets/019a1b2c-3d4e-7f00-8abc-def012345678": () => {
         status = "preparing";
         return Response.json({ ticket: ticket({ status }) });
@@ -50,7 +51,11 @@ describe("kitchen board", () => {
   });
 
   it("shows an empty state", async () => {
-    mockApi({ "GET /api/me": me, "GET /api/tickets?limit=100": () => Response.json(page([])) });
+    mockApi({
+      "GET /api/me": me,
+      "GET /api/tickets?limit=100": () => Response.json(page([])),
+      "GET /api/tickets?status=done&page=1&limit=6": () => Response.json(numbered([])),
+    });
     renderApp("/tickets");
     expect(await screen.findByText("No tickets yet")).toBeTruthy();
   });

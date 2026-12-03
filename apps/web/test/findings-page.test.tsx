@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { finding, page } from "./fixtures";
+import { finding, numbered } from "./fixtures";
 import { DEMO_ME, mockApi, renderApp } from "./render-app";
 
 afterEach(() => {
@@ -15,7 +15,7 @@ describe("findings queue", () => {
   it("shows open findings in plain words with a link to the call", async () => {
     mockApi({
       "GET /api/me": me,
-      "GET /api/findings?status=open": () => Response.json(page([finding()])),
+      "GET /api/findings?status=open&page=1&limit=20": () => Response.json(numbered([finding()])),
     });
     renderApp("/findings");
     const list = await screen.findByRole("list", { name: "Open findings" });
@@ -26,13 +26,13 @@ describe("findings queue", () => {
   });
 
   it("shows an empty state when nothing is open", async () => {
-    mockApi({ "GET /api/me": me, "GET /api/findings?status=open": () => Response.json(page([])) });
+    mockApi({ "GET /api/me": me, "GET /api/findings?status=open&page=1&limit=20": () => Response.json(numbered([])) });
     renderApp("/findings");
     expect(await screen.findByText("No open findings")).toBeTruthy();
   });
 
   it("shows an error with Try again", async () => {
-    mockApi({ "GET /api/me": me, "GET /api/findings?status=open": () => new Response("", { status: 500 }) });
+    mockApi({ "GET /api/me": me, "GET /api/findings?status=open&page=1&limit=20": () => new Response("", { status: 500 }) });
     renderApp("/findings");
     expect((await screen.findByRole("alert")).textContent).toContain("Something went wrong");
   });
@@ -41,7 +41,7 @@ describe("findings queue", () => {
     let open = [finding()];
     const fetchMock = mockApi({
       "GET /api/me": me,
-      "GET /api/findings?status=open": () => Response.json(page(open)),
+      "GET /api/findings?status=open&page=1&limit=20": () => Response.json(numbered(open)),
       "PATCH /api/findings/f1": () => {
         open = [];
         return Response.json({ finding: finding({ reviewStatus: "false_positive" }) });
@@ -56,7 +56,7 @@ describe("findings queue", () => {
   it("reviews with the keyboard: j moves down, e marks a real error", async () => {
     const fetchMock = mockApi({
       "GET /api/me": me,
-      "GET /api/findings?status=open": () => Response.json(page([finding(), finding({ id: "f2", message: "second" })])),
+      "GET /api/findings?status=open&page=1&limit=20": () => Response.json(numbered([finding(), finding({ id: "f2", message: "second" })])),
       "PATCH /api/findings/f2": () => Response.json({ finding: finding({ id: "f2" }) }),
     });
     renderApp("/findings");
@@ -72,15 +72,30 @@ describe("findings queue", () => {
   it("filters by severity and problem", async () => {
     const fetchMock = mockApi({
       "GET /api/me": me,
-      "GET /api/findings?status=open": () => Response.json(page([finding()])),
-      "GET /api/findings?status=open&severity=high": () => Response.json(page([finding()])),
-      "GET /api/findings?status=open&severity=high&code=TICKET_MISSING": () => Response.json(page([])),
+      "GET /api/findings?status=open&page=1&limit=20": () => Response.json(numbered([finding()])),
+      "GET /api/findings?status=open&severity=high&page=1&limit=20": () => Response.json(numbered([finding()])),
+      "GET /api/findings?status=open&severity=high&code=TICKET_MISSING&page=1&limit=20": () => Response.json(numbered([])),
     });
     renderApp("/findings");
     await screen.findByRole("list", { name: "Open findings" });
     await userEvent.selectOptions(screen.getByLabelText("Severity"), "high");
     await userEvent.selectOptions(screen.getByLabelText("Problem"), "TICKET_MISSING");
     expect(await screen.findByText("No open findings")).toBeTruthy();
-    expect(fetchMock).toHaveBeenCalledWith("/api/findings?status=open&severity=high&code=TICKET_MISSING", expect.anything());
+    expect(fetchMock).toHaveBeenCalledWith("/api/findings?status=open&severity=high&code=TICKET_MISSING&page=1&limit=20", expect.anything());
+  });
+
+  it("pages through findings with numbered pages", async () => {
+    const fetchMock = mockApi({
+      "GET /api/me": me,
+      "GET /api/findings?status=open&page=1&limit=20": () => Response.json(numbered([finding()], { total: 45, pageCount: 3 })),
+      "GET /api/findings?status=open&page=2&limit=20": () => Response.json(numbered([finding({ id: "f9", message: "on page two" })], { total: 45, page: 2, pageCount: 3 })),
+    });
+    renderApp("/findings");
+    expect(await screen.findByText("1–20 of 45")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Page 2" }));
+    expect(await screen.findByText("on page two")).toBeTruthy();
+    expect(screen.getByText("21–40 of 45")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Page 2" }).getAttribute("aria-current")).toBe("page");
+    expect(fetchMock).toHaveBeenCalledWith("/api/findings?status=open&page=2&limit=20", expect.anything());
   });
 });

@@ -58,18 +58,18 @@ function TestCallBox({ publicKey, assistantId, createClient }: BoxProps) {
   }, [call.state, queryClient]);
 
   return (
-    <div className="grid min-w-0 gap-2.5 rounded-lg bg-sidebar-accent/70 p-3 text-xs" aria-label="Test call">
+    <div className="grid min-w-0 gap-2.5 text-xs" aria-label="Test call">
       <p className="flex items-center gap-2 text-sm font-semibold">
         <Mic className="size-4 text-sidebar-primary" aria-hidden="true" />
         Live test call
         {call.state === "live" && <span className="ml-auto size-2 animate-pulse rounded-full bg-red-400" aria-hidden="true" />}
       </p>
       {busy ? (
-        <Button size="sm" className="bg-red-500 text-white hover:bg-red-500/90" onClick={() => void call.stop()} disabled={call.state === "connecting"}>
+        <Button size="sm" className="bg-none bg-red-500 text-white shadow-none hover:bg-red-500/90" onClick={() => void call.stop()} disabled={call.state === "connecting"}>
           End call
         </Button>
       ) : (
-        <Button size="sm" className="bg-sidebar-primary font-semibold text-sidebar-primary-foreground hover:bg-sidebar-primary/90" onClick={() => void placeCall()} disabled={checking || blocked}>
+        <Button size="sm" onClick={() => void placeCall()} disabled={checking || blocked}>
           Place a test order
         </Button>
       )}
@@ -99,8 +99,8 @@ const formatUsd = (micros: number) => `$${(micros / 1_000_000).toFixed(2)}`;
 function VolumeMeter({ volume }: { volume: number }) {
   const percent = Math.round(Math.min(Math.max(volume, 0), 1) * 100);
   return (
-    <div role="meter" aria-label="Agent volume" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="h-1.5 overflow-hidden rounded bg-sidebar-border">
-      <div className="h-full bg-sidebar-primary transition-[width] duration-100" style={{ width: `${percent}%` }} />
+    <div role="meter" aria-label="Agent volume" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="h-1.5 overflow-hidden rounded bg-white/10">
+      <div className="bg-brand h-full transition-[width] duration-100" style={{ width: `${percent}%` }} />
     </div>
   );
 }

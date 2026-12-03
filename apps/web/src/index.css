@@ -4,7 +4,7 @@
 @import "@fontsource/hind-siliguri/400.css";
 @import "@fontsource/hind-siliguri/600.css";
 
-/* dark: classes apply only under a .dark class (not used yet), never from the OS setting. */
+/* The app is dark by design; dark: classes apply only under a .dark class, never from the OS. */
 @custom-variant dark (&:is(.dark *));
 
 
@@ -22,6 +22,9 @@
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-sidebar-muted: var(--sidebar-muted);
+  --color-surface: var(--surface);
+  --color-brand-from: var(--brand-from);
+  --color-brand-to: var(--brand-to);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -62,56 +65,61 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* Readback brand tokens. Light theme only for now (no .dark yet).
-   Paper: a cool off-white like receipt paper. Ink: a teal-tinted near-black.
-   Teal is the brand; the highlighter yellow marks what went wrong on an order. */
+/* Readback brand tokens: one dark theme.
+   Ink-black surfaces, thin white borders, and one emerald-to-cyan gradient for what matters.
+   Amber marks what went wrong on an order. */
 :root {
+  color-scheme: dark;
   --radius: 0.625rem;
-  --background: #f5f7f6;
-  --foreground: #13201e;
-  --card: #ffffff;
-  --card-foreground: #13201e;
-  --popover: #ffffff;
-  --popover-foreground: #13201e;
-  --primary: #0f766e;
-  --primary-foreground: #ffffff;
-  --secondary: #e7eeec;
-  --secondary-foreground: #13201e;
-  --muted: #edf1f0;
-  --muted-foreground: #5a6a67;
-  --accent: #e2efec;
-  --accent-foreground: #0b4f4a;
-  --destructive: #c0362c;
-  --border: #dce3e1;
-  --input: #cdd7d4;
-  --ring: #0f766e;
+  --brand-from: #10b981;
+  --brand-to: #06b6d4;
 
-  --marker: #ffe27a;
-  --marker-foreground: #4a3700;
-  --high: #c0362c;
-  --high-soft: #fbe9e7;
-  --medium: #a15c07;
-  --medium-soft: #fcf0dc;
-  --low: #47605c;
-  --low-soft: #e9efed;
-  --success: #15803d;
-  --success-soft: #e3f3e8;
+  --background: #09090b;
+  --foreground: #fafafa;
+  --surface: #0f0f12;
+  --card: #111114;
+  --card-foreground: #fafafa;
+  --popover: #18181b;
+  --popover-foreground: #fafafa;
+  --primary: #10b981;
+  --primary-foreground: #03140f;
+  --secondary: #1c1c21;
+  --secondary-foreground: #fafafa;
+  --muted: #18181c;
+  --muted-foreground: #a1a1aa;
+  --accent: #10b9811f;
+  --accent-foreground: #6ee7b7;
+  --destructive: #f87171;
+  --border: #ffffff14;
+  --input: #ffffff1f;
+  --ring: #34d399;
 
-  --chart-1: #0f766e;
-  --chart-2: #5eb8ad;
-  --chart-3: #a15c07;
-  --chart-4: #c0362c;
-  --chart-5: #47605c;
+  --marker: #fbbf24;
+  --marker-foreground: #1c1300;
+  --high: #f87171;
+  --high-soft: #f871711f;
+  --medium: #fbbf24;
+  --medium-soft: #fbbf241c;
+  --low: #a1a1aa;
+  --low-soft: #a1a1aa1c;
+  --success: #34d399;
+  --success-soft: #34d3991c;
 
-  --sidebar: #0b3936;
-  --sidebar-foreground: #e4f1ee;
-  --sidebar-muted: #9cc2bb;
-  --sidebar-primary: #7dd8c9;
-  --sidebar-primary-foreground: #0b3936;
-  --sidebar-accent: #134b46;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1b5953;
-  --sidebar-ring: #7dd8c9;
+  --chart-1: #10b981;
+  --chart-2: #06b6d4;
+  --chart-3: #fbbf24;
+  --chart-4: #f87171;
+  --chart-5: #a1a1aa;
+
+  --sidebar: #0b0b0d;
+  --sidebar-foreground: #e4e4e7;
+  --sidebar-muted: #8b8b94;
+  --sidebar-primary: #34d399;
+  --sidebar-primary-foreground: #03140f;
+  --sidebar-accent: #ffffff0d;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #ffffff10;
+  --sidebar-ring: #34d399;
 }
 
 @layer base {
@@ -128,30 +136,130 @@
   }
   h1, h2, h3 {
     text-wrap: balance;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
   }
   /* Money, quantities and counts line up in columns. */
   .tabular {
     font-variant-numeric: tabular-nums;
   }
   ::selection {
-    background: var(--marker);
-    color: var(--marker-foreground);
+    background: #10b98155;
+    color: #ffffff;
   }
 }
 
-/* The highlighter stroke used wherever an order differs: a slightly uneven marker band. */
+/* Scrollbars: thin, dark, and green on hover. WebKit/Blink get the styled thumb; Firefox gets
+   the standard colours (it has no hover state for them). */
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: #2a2a31;
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-image: linear-gradient(180deg, var(--brand-from), var(--brand-to));
+    border-width: 2px;
+  }
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #2a2a31 transparent;
+  }
+}
+
+/* The brand gradient as a fill, as text, and as a soft glow. */
+@utility bg-brand {
+  background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to));
+}
+@utility text-brand {
+  background-image: linear-gradient(120deg, #34d399, #22d3ee);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility glow {
+  box-shadow: 0 0 0 1px #10b98140, 0 8px 32px -8px #10b98166;
+}
+/* A raised, slightly see-through panel. */
+@utility glass {
+  background-color: #ffffff08;
+  backdrop-filter: blur(12px);
+  border: 1px solid #ffffff14;
+}
+/* A faint square grid, fading out towards the edges. */
+@utility bg-grid {
+  background-image: linear-gradient(#ffffff0a 1px, transparent 1px), linear-gradient(90deg, #ffffff0a 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
+}
+
+/* The highlighter stroke used wherever an order differs: a slightly uneven amber band. */
 @utility marker {
   background-image: linear-gradient(100deg, transparent 0.15em, var(--marker) 0.25em, var(--marker) calc(100% - 0.3em), transparent calc(100% - 0.15em));
-  background-size: 100% 70%;
-  background-position: 0 70%;
+  background-size: 100% 75%;
+  background-position: 0 60%;
   background-repeat: no-repeat;
   color: var(--marker-foreground);
+}
+
+/* Page content fades in; the hero's scan line sweeps the slips. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes scan {
+  0%, 15% { transform: translateY(-10%); opacity: 0; }
+  25% { opacity: 1; }
+  70% { transform: translateY(1100%); opacity: 1; }
+  80%, 100% { transform: translateY(1100%); opacity: 0; }
+}
+/* The text stays light until the band is under it, then turns dark on amber. */
+@keyframes mark-in {
+  0%, 55% { background-size: 0% 75%; color: #e4e4e7; }
+  68% { color: #e4e4e7; }
+  75%, 100% { background-size: 100% 75%; color: var(--marker-foreground); }
+}
+@keyframes pop-in {
+  0%, 70% { opacity: 0; transform: translateY(8px) scale(0.97); }
+  85%, 100% { opacity: 1; transform: none; }
+}
+@utility animate-rise {
+  animation: rise-in 0.35s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Whole numbers that count up from zero, with CSS only. The real number is in the DOM (for
+   screen readers and copy-paste); the counting copy is drawn by ::after and hidden from them. */
+@property --count {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: false;
+}
+@keyframes count-up {
+  from { --count: 0; }
+}
+.count-up {
+  animation: count-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  counter-reset: count var(--count);
+}
+.count-up::after {
+  content: counter(count);
+  content: counter(count) / "";
 }

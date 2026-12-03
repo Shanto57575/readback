@@ -17,7 +17,7 @@ export function AuthCard({ title, description, children, footer }: AuthCardProps
           <Logo />
         </Link>
         <div className="m-auto w-full max-w-sm py-10">
-          <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.025em]">{title}</h1>
+          <h1 className="text-[1.9rem] leading-tight font-bold tracking-[-0.03em]">{title}</h1>
           <p className="mt-2 text-muted-foreground">{description}</p>
           <div className="mt-8">{children}</div>
           <p className="mt-8 text-sm text-muted-foreground">{footer}</p>
@@ -29,21 +29,25 @@ export function AuthCard({ title, description, children, footer }: AuthCardProps
 
 function BrandPanel() {
   return (
-    <aside className="relative hidden flex-col overflow-hidden bg-sidebar p-10 text-sidebar-foreground lg:flex xl:p-14">
-      <Link to="/" className="w-fit rounded-md focus-visible:outline-2 focus-visible:outline-sidebar-ring" aria-label="Readback home">
-        <Logo inverted />
+    <aside className="relative hidden flex-col overflow-hidden border-r border-white/[0.06] bg-[#0b0b0e] p-10 lg:flex xl:p-14">
+      <div className="bg-grid absolute inset-0" aria-hidden="true" />
+      <div className="absolute -top-40 -left-40 size-[34rem] rounded-full bg-[radial-gradient(closest-side,#10b98130,transparent)] blur-2xl" aria-hidden="true" />
+      <div className="absolute -right-40 -bottom-40 size-[30rem] rounded-full bg-[radial-gradient(closest-side,#06b6d425,transparent)] blur-2xl" aria-hidden="true" />
+      <Link to="/" className="relative w-fit rounded-md focus-visible:outline-2 focus-visible:outline-ring" aria-label="Readback home">
+        <Logo />
       </Link>
-      <div className="mt-auto grid max-w-md gap-4">
-        <p className="text-[2.5rem] leading-[1.05] font-bold tracking-[-0.03em] text-white">Every order, checked.</p>
-        <p className="leading-relaxed text-sidebar-muted">
+      <div className="relative mt-auto grid max-w-md gap-4">
+        <p className="bg-gradient-to-b from-white to-zinc-400 bg-clip-text text-[2.75rem] leading-[1.02] font-bold tracking-[-0.045em] text-transparent">
+          Every order, checked.
+        </p>
+        <p className="leading-relaxed text-zinc-400">
           Readback compares what your phone agent confirmed with what the kitchen got, and flags the gap before the
           customer does.
         </p>
       </div>
-      <div className="relative mt-12 mb-auto h-60">
+      <div className="relative mt-10 mb-auto grid max-w-md grid-cols-2 gap-3">
         <TicketSlip
-          className="absolute top-0 left-0 w-48 -rotate-3"
-          title="Confirmed by the agent"
+          title="Agent confirmed"
           icon={Headset}
           lines={[
             { qty: "3", name: "Beef Burger" },
@@ -52,8 +56,8 @@ function BrandPanel() {
           total="$31.50"
         />
         <TicketSlip
-          className="absolute top-10 left-[11.5rem] w-48 rotate-2 xl:left-[13rem]"
-          title="Sent to kitchen"
+          className="mt-6 border-amber-300/25"
+          title="Kitchen got"
           icon={ChefHat}
           lines={[
             { qty: "2", name: "Beef Burger", marked: true },
@@ -63,7 +67,7 @@ function BrandPanel() {
           totalMarked
         />
       </div>
-      <p className="text-xs text-sidebar-muted">Built for restaurants that take orders with an AI voice agent.</p>
+      <p className="relative text-xs text-zinc-500">Built for restaurants that take orders with an AI voice agent.</p>
     </aside>
   );
 }

@@ -9,43 +9,36 @@ type TicketSlipProps = {
   lines: SlipLine[];
   total: string;
   totalMarked?: boolean;
+  animate?: boolean; // draw the highlighter on a loop (the landing hero)
   className?: string;
 };
 
-// A torn-off order slip: the illustration used on the landing page and the login screen.
-// A marked quantity or total gets the highlighter stroke, the same mark the call page uses.
-const TORN_EDGE = {
-  maskImage: "radial-gradient(circle at 6px 100%, transparent 5px, #000 5.5px)",
-  maskSize: "12px 100%",
-  maskPosition: "-6px 0",
-  WebkitMaskImage: "radial-gradient(circle at 6px 100%, transparent 5px, #000 5.5px)",
-  WebkitMaskSize: "12px 100%",
-  WebkitMaskPosition: "-6px 0",
-} as const;
-
-export function TicketSlip({ title, icon: Icon, lines, total, totalMarked, className }: TicketSlipProps) {
+// One version of an order as a dark glass slip: the illustration on the landing page and the
+// login screen. A marked quantity or total gets the amber highlighter, as on the call page.
+export function TicketSlip({ title, icon: Icon, lines, total, totalMarked, animate, className }: TicketSlipProps) {
+  const mark = cn("marker rounded-sm px-1", animate && "[animation:mark-in_6s_ease-out_infinite]");
   return (
-    <div className={cn("w-60 text-[#13201e] drop-shadow-[0_10px_24px_rgb(5_30_28/0.22)]", className)} aria-hidden="true">
-      <div className="rounded-t-lg bg-white px-4 pt-4 pb-6" style={TORN_EDGE}>
-        <p className="flex items-center gap-1.5 text-xs font-semibold text-[#0f766e]">
-          <Icon className="size-3.5" />
-          {title}
-        </p>
-        <div className="my-3 border-t border-dashed border-[#cdd7d4]" />
-        <ul className="grid gap-1.5 text-sm">
-          {lines.map((line) => (
-            <li key={line.name} className="flex gap-2.5">
-              <span className={cn("w-5 text-right font-bold tabular", line.marked && "marker")}>{line.qty}</span>
-              <span>{line.name}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="my-3 border-t border-dashed border-[#cdd7d4]" />
-        <p className="flex justify-between text-sm font-semibold">
-          <span>Total</span>
-          <span className={cn("tabular", totalMarked && "marker px-1")}>{total}</span>
-        </p>
-      </div>
+    <div className={cn("rounded-xl border border-white/10 bg-white/[0.04] p-4 text-sm backdrop-blur", className)} aria-hidden="true">
+      <p className="flex items-center gap-2 text-xs font-semibold text-zinc-300">
+        <span className="grid size-5 place-items-center rounded-md bg-white/[0.07]">
+          <Icon className="size-3 text-emerald-300" />
+        </span>
+        {title}
+      </p>
+      <div className="my-3 border-t border-dashed border-white/10" />
+      <ul className="grid gap-2">
+        {lines.map((line) => (
+          <li key={line.name} className="flex items-baseline gap-2.5 text-zinc-200">
+            <span className={cn("w-6 text-right font-bold tabular", line.marked && mark)}>{line.qty}</span>
+            <span className="truncate">{line.name}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="my-3 border-t border-dashed border-white/10" />
+      <p className="flex justify-between font-semibold text-zinc-100">
+        <span className="text-zinc-400">Total</span>
+        <span className={cn("tabular", totalMarked && mark)}>{total}</span>
+      </p>
     </div>
   );
 }

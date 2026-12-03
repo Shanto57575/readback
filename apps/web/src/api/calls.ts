@@ -1,7 +1,7 @@
-import type { CallDetail, CallSummary, Page } from "@readback/shared";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import type { CallDetail, CallSummary, NumberedPage } from "@readback/shared";
+import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "./client";
-import { pagedListOptions, toQueryString } from "./query";
+import { numberedListOptions, toQueryString, type PageRequest } from "./query";
 
 export type CallFilters = {
   hasFindings?: boolean;
@@ -10,12 +10,11 @@ export type CallFilters = {
   to?: string;
 };
 
-export function useCalls(filters: CallFilters) {
-  return useInfiniteQuery({
-    queryKey: ["calls", filters],
-    queryFn: ({ pageParam }) =>
-      apiFetch<Page<CallSummary>>(`/api/calls${toQueryString({ ...filters, cursor: pageParam })}`),
-    ...pagedListOptions,
+export function useCalls(filters: CallFilters, paging: PageRequest) {
+  return useQuery({
+    queryKey: ["calls", filters, paging],
+    queryFn: () => apiFetch<NumberedPage<CallSummary>>(`/api/calls${toQueryString({ ...filters, ...paging })}`),
+    ...numberedListOptions,
   });
 }
 

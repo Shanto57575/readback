@@ -2,6 +2,7 @@ import type { StatsResponse } from "@readback/shared";
 import { useState, type ReactNode } from "react";
 import { useStats } from "@/api/stats";
 import { DateRangeFields, FilterBar, type DateInputs } from "@/components/filters/FilterBar";
+import { CountUp } from "@/components/CountUp";
 import { ErrorState, LoadingState, PageHeader } from "@/components/PageState";
 import { Panel } from "@/components/Panel";
 import { findingLabel } from "@/lib/findings";
@@ -35,8 +36,8 @@ function StatGrid({ stats }: { stats: StatsResponse }) {
   return (
     <div className="grid gap-6">
       <div className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Calls" value={stats.totalCalls} />
-        <Stat label="Orders submitted" value={stats.ordersSubmitted} hint="Kitchen tickets the agent created" />
+        <Stat label="Calls" value={<CountUp value={stats.totalCalls} />} />
+        <Stat label="Orders submitted" value={<CountUp value={stats.ordersSubmitted} />} hint="Kitchen tickets the agent created" />
         <Stat label="Calls with a high-severity finding" value={formatPercent(stats.highSeverityCallRate)} />
         <Stat
           label="Value at risk"
@@ -54,7 +55,7 @@ function StatGrid({ stats }: { stats: StatsResponse }) {
               value={formatPercent(stats.falsePositiveRate)}
               hint={stats.reviewed === 0 ? "No findings reviewed yet" : `${stats.reviewed - stats.realErrors} of ${stats.reviewed} reviewed findings were false positives`}
             />
-            <Stat label="Real errors confirmed" value={stats.realErrors} hint={`${stats.reviewed} findings reviewed`} />
+            <Stat label="Real errors confirmed" value={<CountUp value={stats.realErrors} />} hint={`${stats.reviewed} findings reviewed`} />
           </div>
         </Panel>
         <Panel title="Top problems" description="The findings raised most often.">
@@ -89,7 +90,7 @@ function TopProblems({ rows }: { rows: StatsResponse["topCodes"] }) {
             <span className="font-semibold tabular">{row.count}</span>
           </div>
           <div className="h-1.5 rounded-full bg-muted" aria-hidden="true">
-            <div className="h-full rounded-full bg-primary" style={{ width: `${(row.count / max) * 100}%` }} />
+            <div className="bg-brand h-full rounded-full" style={{ width: `${(row.count / max) * 100}%` }} />
           </div>
         </li>
       ))}

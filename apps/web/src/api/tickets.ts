@@ -1,13 +1,23 @@
-import type { Page, TicketResponse, TicketStatus } from "@readback/shared";
+import type { NumberedPage, Page, TicketResponse, TicketStatus } from "@readback/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "./client";
+import { numberedListOptions, toQueryString, type PageRequest } from "./query";
 
-// The mock kitchen board shows the latest 100 tickets.
+// The mock kitchen board shows the latest 100 tickets; finished ones come from useDoneTickets.
 export function useTickets() {
   return useQuery({
     queryKey: ["tickets"],
     queryFn: () => apiFetch<Page<TicketResponse>>("/api/tickets?limit=100"),
     refetchInterval: 30_000,
+  });
+}
+
+// The Done column grows forever, so it has numbered pages.
+export function useDoneTickets(paging: PageRequest) {
+  return useQuery({
+    queryKey: ["tickets", "done", paging],
+    queryFn: () => apiFetch<NumberedPage<TicketResponse>>(`/api/tickets${toQueryString({ status: "done", ...paging })}`),
+    ...numberedListOptions,
   });
 }
 

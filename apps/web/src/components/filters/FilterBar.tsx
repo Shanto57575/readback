@@ -21,10 +21,10 @@ export function DateRangeFields({ value, onChange }: { value: DateInputs; onChan
   return (
     <>
       <FilterField label="From">
-        <Input type="date" className="h-9 w-40" value={value.from} onChange={(e) => onChange({ ...value, from: e.target.value })} />
+        <Input type="date" className="h-9 w-36" value={value.from} onChange={(e) => onChange({ ...value, from: e.target.value })} />
       </FilterField>
       <FilterField label="To">
-        <Input type="date" className="h-9 w-40" value={value.to} onChange={(e) => onChange({ ...value, to: e.target.value })} />
+        <Input type="date" className="h-9 w-36" value={value.to} onChange={(e) => onChange({ ...value, to: e.target.value })} />
       </FilterField>
     </>
   );

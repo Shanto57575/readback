@@ -4,16 +4,16 @@ import { useCallback, useState } from "react";
 import { Link } from "react-router";
 import { useMe } from "@/api/auth";
 import { useFindings, useReviewFinding, type FindingFilters } from "@/api/findings";
-import { flattenPages } from "@/api/query";
 import { DateRangeFields, FilterBar, FilterField, type DateInputs } from "@/components/filters/FilterBar";
 import { ReviewButtons } from "@/components/findings/ReviewButtons";
 import { SeverityBadge } from "@/components/findings/SeverityBadge";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/PageState";
-import { Button } from "@/components/ui/button";
+import { Pagination } from "@/components/Pagination";
 import { Kbd } from "@/components/ui/kbd";
 import { NativeSelect } from "@/components/ui/native-select";
 import { FINDING_CODES, findingLabel, findingMessage } from "@/lib/findings";
 import { dateInputToIso, formatDateTime } from "@/lib/format";
+import { usePaging } from "@/lib/paging";
 import { useReviewShortcuts } from "@/lib/useReviewShortcuts";
 import { cn } from "@/lib/utils";
 
@@ -30,8 +30,12 @@ export function FindingsPage() {
     from: dateInputToIso(dates.from, "start"),
     to: dateInputToIso(dates.to, "end"),
   };
-  const findings = useFindings(filters);
-  const items = flattenPages(findings.data?.pages);
+  const paging = usePaging();
+  const findings = useFindings(filters, { page: paging.page, limit: paging.limit });
+  const data = findings.data;
+  const items = data?.items ?? [];
+  // Reviewing the last finding of the last page leaves that page empty: step back one.
+  if (data && data.total > 0 && paging.page > data.pageCount) paging.setPage(data.pageCount);
 
   return (
     <div>
@@ -42,7 +46,7 @@ export function FindingsPage() {
       />
       <FilterBar>
         <FilterField label="Severity">
-          <NativeSelect value={severity} onChange={(e) => setSeverity(e.target.value)}>
+          <NativeSelect value={severity} onChange={(e) => (setSeverity(e.target.value), paging.reset())}>
             <option value="">Any</option>
             <option value="high">High</option>
             <option value="medium">Medium</option>
@@ -50,7 +54,7 @@ export function FindingsPage() {
           </NativeSelect>
         </FilterField>
         <FilterField label="Problem">
-          <NativeSelect value={code} onChange={(e) => setCode(e.target.value)}>
+          <NativeSelect value={code} onChange={(e) => (setCode(e.target.value), paging.reset())}>
             <option value="">Any</option>
             {FINDING_CODES.map((c) => (
               <option key={c} value={c}>
@@ -59,25 +63,29 @@ export function FindingsPage() {
             ))}
           </NativeSelect>
         </FilterField>
-        <DateRangeFields value={dates} onChange={setDates} />
+        <DateRangeFields value={dates} onChange={(next) => (setDates(next), paging.reset())} />
       </FilterBar>
 
       {findings.isPending ? (
         <LoadingState />
       ) : findings.isError ? (
         <ErrorState error={findings.error} onRetry={() => void findings.refetch()} />
-      ) : items.length === 0 ? (
+      ) : !data || items.length === 0 ? (
         <EmptyState title="No open findings" icon={CircleCheckBig}>
           Every recent order matched what the customer asked for. New calls show up here as they end.
         </EmptyState>
       ) : (
-        <FindingList items={items} />
-      )}
-
-      {findings.hasNextPage && (
-        <Button className="mt-4" variant="outline" disabled={findings.isFetchingNextPage} onClick={() => void findings.fetchNextPage()}>
-          Load more
-        </Button>
+        <div className="grid gap-5">
+          <FindingList items={items} />
+          <Pagination
+            page={data.page}
+            pageCount={data.pageCount}
+            total={data.total}
+            limit={paging.limit}
+            onPageChange={paging.setPage}
+            onLimitChange={paging.setLimit}
+          />
+        </div>
       )}
     </div>
   );
@@ -128,7 +136,7 @@ function FindingList({ items }: { items: FindingResponse[] }) {
             "relative flex flex-wrap items-center gap-x-5 gap-y-3 overflow-hidden rounded-xl border bg-card py-3.5 pr-4 pl-5 transition-shadow",
             "before:absolute before:inset-y-0 before:left-0 before:w-1",
             ACCENT[finding.severity],
-            index === selected ? "border-primary/40 shadow-[0_0_0_3px_rgb(15_118_110/0.12)]" : "hover:border-input",
+            index === selected ? "border-primary/50 bg-primary/[0.04] shadow-[0_0_0_3px_#10b9811f]" : "hover:border-input",
           )}
         >
           <div className="grid min-w-0 flex-1 basis-72 gap-1">

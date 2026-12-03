@@ -6,11 +6,14 @@ export function Container({ className, children }: { className?: string; childre
   return <div className={cn("mx-auto w-full max-w-6xl px-6 sm:px-8", className)}>{children}</div>;
 }
 
-export function SectionHeading({ title, children }: { title: string; children?: ReactNode }) {
+// Section headings are centred, with the headline in a soft white-to-grey gradient.
+export function SectionHeading({ title, children, align = "center" }: { title: string; children?: ReactNode; align?: "center" | "left" }) {
   return (
-    <div className="grid max-w-2xl gap-3">
-      <h2 className="text-[2rem] leading-[1.1] font-bold tracking-[-0.03em] sm:text-[2.5rem]">{title}</h2>
-      {children && <p className="text-lg leading-relaxed text-muted-foreground">{children}</p>}
+    <div className={cn("grid max-w-2xl gap-4", align === "center" && "mx-auto text-center")}>
+      <h2 className="bg-gradient-to-b from-white to-zinc-400 bg-clip-text text-[2.25rem] leading-[1.08] font-bold tracking-[-0.035em] text-transparent sm:text-[2.75rem]">
+        {title}
+      </h2>
+      {children && <p className="text-lg leading-relaxed text-zinc-400">{children}</p>}
     </div>
   );
 }

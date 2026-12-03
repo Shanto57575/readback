@@ -38,7 +38,7 @@ export function OrderDiff({ snapshots, menu, currency }: Props) {
 
   return (
     <div className="grid gap-3">
-      <div className="relative overflow-x-auto rounded-lg border bg-[#fcfdfc]">
+      <div className="relative overflow-x-auto rounded-lg border bg-surface">
         <table aria-label="Order diff" className="w-full min-w-[34rem] border-collapse text-sm">
           <thead>
             <tr className="border-b">

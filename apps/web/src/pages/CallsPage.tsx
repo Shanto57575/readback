@@ -3,16 +3,16 @@ import { PhoneCall } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useCalls, type CallFilters } from "@/api/calls";
-import { flattenPages } from "@/api/query";
 import { DateRangeFields, FilterBar, FilterField, type DateInputs } from "@/components/filters/FilterBar";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/PageState";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Pagination } from "@/components/Pagination";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SEVERITY_VARIANT } from "@/lib/findings";
 import { dateInputToIso, formatDateTime, formatDuration } from "@/lib/format";
+import { usePaging } from "@/lib/paging";
 
 const HAS_FINDINGS: Record<string, boolean | undefined> = {
   "": undefined,
@@ -30,42 +30,47 @@ export function CallsPage() {
     from: dateInputToIso(dates.from, "start"),
     to: dateInputToIso(dates.to, "end"),
   };
-  const calls = useCalls(filters);
-  const items = flattenPages(calls.data?.pages);
+  const paging = usePaging();
+  const calls = useCalls(filters, { page: paging.page, limit: paging.limit });
+  const data = calls.data;
 
   return (
     <div>
       <PageHeader title="Calls" description="Every call your agent handled, newest first. Open one to see the order three times over." />
       <FilterBar>
         <FilterField label="Findings">
-          <NativeSelect value={hasFindings} onChange={(e) => setHasFindings(e.target.value)}>
+          <NativeSelect value={hasFindings} onChange={(e) => (setHasFindings(e.target.value), paging.reset())}>
             <option value="">Any</option>
             <option value="yes">With findings</option>
             <option value="no">Without findings</option>
           </NativeSelect>
         </FilterField>
         <FilterField label="Language">
-          <Input className="h-9 w-28" placeholder="e.g. bn" value={language} onChange={(e) => setLanguage(e.target.value)} />
+          <Input className="h-9 w-28" placeholder="e.g. bn" value={language} onChange={(e) => (setLanguage(e.target.value), paging.reset())} />
         </FilterField>
-        <DateRangeFields value={dates} onChange={setDates} />
+        <DateRangeFields value={dates} onChange={(next) => (setDates(next), paging.reset())} />
       </FilterBar>
 
       {calls.isPending ? (
         <LoadingState />
       ) : calls.isError ? (
         <ErrorState error={calls.error} onRetry={() => void calls.refetch()} />
-      ) : items.length === 0 ? (
+      ) : !data || data.items.length === 0 ? (
         <EmptyState title="No calls found" icon={PhoneCall}>
           Calls appear here as soon as your voice agent reports them. Try a demo call from the sidebar.
         </EmptyState>
       ) : (
-        <CallTable calls={items} />
-      )}
-
-      {calls.hasNextPage && (
-        <Button className="mt-4" variant="outline" disabled={calls.isFetchingNextPage} onClick={() => void calls.fetchNextPage()}>
-          Load more
-        </Button>
+        <div className="grid gap-5">
+          <CallTable calls={data.items} />
+          <Pagination
+            page={data.page}
+            pageCount={data.pageCount}
+            total={data.total}
+            limit={paging.limit}
+            onPageChange={paging.setPage}
+            onLimitChange={paging.setLimit}
+          />
+        </div>
       )}
     </div>
   );

@@ -18,13 +18,13 @@ export function SimulateCall() {
   return (
     // min-w-0 + w-full: a native <select> is as wide as its longest option unless told otherwise,
     // which pushed it out of the sidebar.
-    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5 rounded-lg border border-dashed border-sidebar-border p-3 text-xs" aria-label="Demo mode">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5 border-t border-sidebar-border pt-3 text-xs first:border-t-0 first:pt-0" aria-label="Demo mode">
       <p className="flex items-center gap-2 text-sm font-semibold">
         <Sparkles className="size-4 text-sidebar-primary" aria-hidden="true" />
         Demo mode
       </p>
       <p className="leading-relaxed text-sidebar-muted">Play a recorded scenario through the real checks. No voice credit used.</p>
-      <NativeSelect aria-label="Scenario" className="h-8 w-full min-w-0 truncate border-sidebar-border bg-sidebar text-xs text-sidebar-foreground" value={scenario} onChange={(e) => setScenario(e.target.value)}>
+      <NativeSelect aria-label="Scenario" className="h-8 w-full min-w-0 truncate text-xs" value={scenario} onChange={(e) => setScenario(e.target.value)}>
         <option value="">Random scenario</option>
         {demo.data.scenarios.map((s) => (
           <option key={s.id} value={s.id}>
@@ -32,7 +32,7 @@ export function SimulateCall() {
           </option>
         ))}
       </NativeSelect>
-      <Button size="sm" variant="outline" className="border-sidebar-primary/60 bg-transparent text-sidebar-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground" disabled={simulate.isPending} onClick={() => simulate.mutate(scenario || undefined)}>
+      <Button size="sm" variant="outline" className="w-full" disabled={simulate.isPending} onClick={() => simulate.mutate(scenario || undefined)}>
         {simulate.isPending ? "Simulating…" : "Simulate call"}
       </Button>
       {simulate.isError && <p role="alert" className="text-red-300">{simulate.error.message}</p>}

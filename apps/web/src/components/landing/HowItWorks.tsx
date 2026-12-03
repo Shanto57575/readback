@@ -21,29 +21,33 @@ const STEPS: Step[] = [
     icon: ClipboardCheck,
     title: "A person decides",
     body: "Findings land in a review queue, newest first. Mark each one as a real error or a false positive, with the keyboard if you like. Those answers keep the checks honest.",
-    detail: "False-positive rate tracked on the stats page",
+    detail: "False-positive rate on the stats page",
   },
 ];
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="scroll-mt-16 border-b py-20 sm:py-24">
-      <Container className="grid gap-12">
+    <section id="how-it-works" className="scroll-mt-16 py-24 sm:py-32">
+      <Container className="grid gap-14">
         <SectionHeading title="How it works">
           Readback sits next to your voice agent. It never talks to the customer; it checks the agent's work.
         </SectionHeading>
-        <ol className="grid gap-5 md:grid-cols-3">
+        <ol className="grid gap-4 md:grid-cols-3">
           {STEPS.map((step, index) => (
-            <li key={step.title} className="grid content-start gap-4 rounded-2xl border bg-card p-6">
+            <li
+              key={step.title}
+              className="group relative grid content-start gap-4 overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.02] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400/30 hover:bg-white/[0.04]"
+            >
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
               <div className="flex items-center justify-between">
-                <span className="grid size-10 place-items-center rounded-lg bg-accent text-accent-foreground">
+                <span className="bg-brand grid size-10 place-items-center rounded-xl text-primary-foreground shadow-[0_8px_24px_-8px_#10b981]">
                   <step.icon className="size-5" aria-hidden="true" />
                 </span>
-                <span className="text-sm font-semibold text-muted-foreground tabular">Step {index + 1}</span>
+                <span className="text-sm font-semibold text-zinc-600 tabular">0{index + 1}</span>
               </div>
-              <h3 className="text-lg font-semibold">{step.title}</h3>
-              <p className="leading-relaxed text-muted-foreground">{step.body}</p>
-              <p className="border-t pt-4 text-sm font-medium text-primary">{step.detail}</p>
+              <h3 className="text-lg font-semibold text-white">{step.title}</h3>
+              <p className="leading-relaxed text-zinc-400">{step.body}</p>
+              <p className="text-brand border-t border-white/[0.06] pt-4 text-sm font-semibold">{step.detail}</p>
             </li>
           ))}
         </ol>
