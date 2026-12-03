@@ -3,7 +3,7 @@ import { Router } from "express";
 import { getAuth } from "../auth/require-auth.js";
 import type { PrismaClient } from "../db.js";
 import { translateDbError } from "../menu/db-errors.js";
-import { afterCursor, newestFirst, toPage } from "./pagination.js";
+import { afterCursor, countForPage, newestFirst, pageWindow, toPage } from "./pagination.js";
 import { toTicket } from "./read-mappers.js";
 
 // Mounted at /api/tickets behind requireAuth: the mock kitchen.
@@ -12,13 +12,13 @@ export function createTicketsRouter(prisma: PrismaClient): Router {
 
   router.get("/", async (req, res) => {
     const { restaurantId } = getAuth(req);
-    const { cursor, limit, status } = ticketsQuerySchema.parse(req.query);
-    const rows = await prisma.kitchenTicket.findMany({
-      where: { restaurantId, ...(status ? { status } : {}), ...afterCursor(cursor) },
-      orderBy: newestFirst,
-      take: limit + 1,
-    });
-    res.json(toPage(rows, limit, toTicket));
+    const query = ticketsQuerySchema.parse(req.query);
+    const where = { restaurantId, ...(query.status ? { status: query.status } : {}) };
+    const [rows, total] = await Promise.all([
+      prisma.kitchenTicket.findMany({ where: { ...where, ...afterCursor(query) }, orderBy: newestFirst, ...pageWindow(query) }),
+      countForPage(query, () => prisma.kitchenTicket.count({ where })),
+    ]);
+    res.json(toPage(rows, query, toTicket, total));
   });
 
   router.patch("/:id", async (req, res) => {

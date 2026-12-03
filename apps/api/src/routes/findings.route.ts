@@ -4,7 +4,7 @@ import { getAuth } from "../auth/require-auth.js";
 import type { PrismaClient } from "../db.js";
 import { translateDbError } from "../menu/db-errors.js";
 import { createdAtRange } from "./date-range.js";
-import { afterCursor, newestFirst, toPage } from "./pagination.js";
+import { afterCursor, countForPage, newestFirst, pageWindow, toPage } from "./pagination.js";
 import { findingCallSelect, toFinding } from "./read-mappers.js";
 
 // Mounted at /api/findings behind requireAuth: the review queue.
@@ -14,21 +14,23 @@ export function createFindingsRouter(prisma: PrismaClient): Router {
   router.get("/", async (req, res) => {
     const { restaurantId } = getAuth(req);
     const query = findingsQuerySchema.parse(req.query);
-    const rows = await prisma.finding.findMany({
-      where: {
-        restaurantId,
-        ...(query.status ? { reviewStatus: query.status } : {}),
-        ...(query.severity ? { severity: query.severity } : {}),
-        ...(query.code ? { code: query.code } : {}),
-        call: createdAtRange(query),
-        ...afterCursor(query.cursor),
-      },
-      orderBy: newestFirst,
-      take: query.limit + 1,
-      include: findingCallSelect,
-    });
-    const { limit } = query;
-    res.json(toPage(rows, limit, toFinding));
+    const where = {
+      restaurantId,
+      ...(query.status ? { reviewStatus: query.status } : {}),
+      ...(query.severity ? { severity: query.severity } : {}),
+      ...(query.code ? { code: query.code } : {}),
+      call: createdAtRange(query),
+    };
+    const [rows, total] = await Promise.all([
+      prisma.finding.findMany({
+        where: { ...where, ...afterCursor(query) },
+        orderBy: newestFirst,
+        ...pageWindow(query),
+        include: findingCallSelect,
+      }),
+      countForPage(query, () => prisma.finding.count({ where })),
+    ]);
+    res.json(toPage(rows, query, toFinding, total));
   });
 
   // Reviewing stamps the time; reopening clears it.
