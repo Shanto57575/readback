@@ -1,4 +1,5 @@
 import type { FindingResponse } from "@readback/shared";
+import { Check, RotateCcw, X } from "lucide-react";
 import { useReviewFinding } from "@/api/findings";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,10 +14,9 @@ export function ReviewButtons({ finding }: { finding: FindingResponse }) {
   if (finding.reviewStatus !== "open") {
     return (
       <div className="flex items-center gap-2">
-        <Badge variant={finding.reviewStatus === "confirmed_error" ? "destructive" : "secondary"}>
-          {REVIEW_LABELS[finding.reviewStatus]}
-        </Badge>
+        <Badge variant={finding.reviewStatus === "confirmed_error" ? "high" : "secondary"}>{REVIEW_LABELS[finding.reviewStatus]}</Badge>
         <Button variant="ghost" size="xs" disabled={review.isPending} onClick={() => set("open")}>
+          <RotateCcw aria-hidden="true" />
           Reopen
         </Button>
       </div>
@@ -25,10 +25,18 @@ export function ReviewButtons({ finding }: { finding: FindingResponse }) {
 
   return (
     <div className="flex gap-2">
-      <Button size="xs" variant="destructive" disabled={review.isPending} onClick={() => set("confirmed_error")}>
+      <Button
+        size="sm"
+        variant="outline"
+        className="border-high/30 text-high hover:bg-high-soft hover:text-high"
+        disabled={review.isPending}
+        onClick={() => set("confirmed_error")}
+      >
+        <Check aria-hidden="true" />
         Real error
       </Button>
-      <Button size="xs" variant="outline" disabled={review.isPending} onClick={() => set("false_positive")}>
+      <Button size="sm" variant="outline" disabled={review.isPending} onClick={() => set("false_positive")}>
+        <X aria-hidden="true" />
         False positive
       </Button>
     </div>

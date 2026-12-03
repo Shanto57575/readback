@@ -1,4 +1,4 @@
-import type { CallSummary, FindingResponse, Page } from "@readback/shared";
+import type { CallSummary, FindingResponse, NumberedPage, Page } from "@readback/shared";
 
 // Small builders for API responses used by the page tests.
 
@@ -41,4 +41,9 @@ export function callSummary(overrides: Partial<CallSummary> = {}): CallSummary {
 
 export function page<T>(items: T[], nextCursor: string | null = null): Page<T> {
   return { items, nextCursor };
+}
+
+// A ?page= answer. By default everything fits on one page.
+export function numbered<T>(items: T[], extra: Partial<NumberedPage<T>> = {}): NumberedPage<T> {
+  return { items, nextCursor: null, total: items.length, page: 1, pageCount: 1, ...extra };
 }

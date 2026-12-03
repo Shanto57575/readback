@@ -6,6 +6,7 @@ import { AuthCard } from "@/components/AuthCard";
 import { FormField } from "@/components/FormField";
 import { PasswordField } from "@/components/PasswordField";
 import { Button } from "@/components/ui/button";
+import { APP_HOME } from "@/lib/paths";
 import { toFieldErrors, type FieldErrors } from "@/lib/form-errors";
 
 // Creates a restaurant and its owner account. Currency and time zone use the defaults
@@ -16,7 +17,7 @@ export function RegisterPage() {
   const navigate = useNavigate();
   const [errors, setErrors] = useState<FieldErrors>({});
 
-  if (me.data) return <Navigate to="/" replace />;
+  if (me.data) return <Navigate to={APP_HOME} replace />;
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,24 +32,24 @@ export function RegisterPage() {
       return;
     }
     setErrors({});
-    register.mutate(parsed.data, { onSuccess: () => navigate("/", { replace: true }) });
+    register.mutate(parsed.data, { onSuccess: () => navigate(APP_HOME, { replace: true }) });
   }
 
   return (
     <AuthCard
       title="Create your restaurant"
-      description="You'll be the owner of this restaurant's account."
+      description="Set up your restaurant, then connect your voice agent or try a demo call."
       footer={
         <>
-          Already have an account? <Link className="underline" to="/login">Log in</Link>
+          Already have an account? <Link className="font-semibold text-primary underline-offset-4 hover:underline" to="/login">Log in</Link>
         </>
       }
     >
-      <form className="grid gap-4" onSubmit={handleSubmit} noValidate>
+      <form className="grid gap-5" onSubmit={handleSubmit} noValidate>
         <FormField
           name="restaurantName"
           label="Restaurant name"
-          placeholder="e.g. Dhaka Burger House"
+          placeholder="e.g. Harbor Street Grill"
           error={errors.restaurantName}
         />
         <FormField
@@ -71,7 +72,7 @@ export function RegisterPage() {
             {register.error.message}
           </p>
         )}
-        <Button type="submit" disabled={register.isPending}>
+        <Button type="submit" size="lg" className="mt-1" disabled={register.isPending}>
           {register.isPending ? "Creating…" : "Create account"}
         </Button>
       </form>

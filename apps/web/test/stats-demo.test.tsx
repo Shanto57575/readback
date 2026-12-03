@@ -2,7 +2,7 @@ import type { StatsResponse } from "@readback/shared";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { page } from "./fixtures";
+import { numbered } from "./fixtures";
 import { DEMO_ME, mockApi, renderApp } from "./render-app";
 
 afterEach(() => {
@@ -73,14 +73,14 @@ describe("demo mode", () => {
     const fetchMock = mockApi({
       "GET /api/me": me,
       "GET /api/demo": () => Response.json({ enabled: true, scenarios: [{ id: "quantity-changed", name: "Kitchen got fewer burgers than confirmed" }] }),
-      "GET /api/findings?status=open": () => Response.json(page([])),
+      "GET /api/findings?status=open&page=1&limit=20": () => Response.json(numbered([])),
       "POST /api/demo/simulate": () =>
         Response.json(
           { callId: "c9", providerCallId: "demo-quantity-changed-1", scenario: { id: "quantity-changed", name: "Kitchen got fewer burgers than confirmed" } },
           { status: 201 },
         ),
     });
-    renderApp("/");
+    renderApp("/findings");
     await userEvent.selectOptions(await screen.findByLabelText("Scenario"), "quantity-changed");
     await userEvent.click(screen.getByRole("button", { name: "Simulate call" }));
 

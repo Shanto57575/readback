@@ -1,17 +1,19 @@
 import type { FindingResponse } from "@readback/shared";
+import { CircleCheckBig, PhoneCall } from "lucide-react";
 import { useCallback, useState } from "react";
 import { Link } from "react-router";
 import { useMe } from "@/api/auth";
 import { useFindings, useReviewFinding, type FindingFilters } from "@/api/findings";
-import { flattenPages } from "@/api/query";
 import { DateRangeFields, FilterBar, FilterField, type DateInputs } from "@/components/filters/FilterBar";
 import { ReviewButtons } from "@/components/findings/ReviewButtons";
 import { SeverityBadge } from "@/components/findings/SeverityBadge";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/PageState";
-import { Button } from "@/components/ui/button";
+import { Pagination } from "@/components/Pagination";
+import { Kbd } from "@/components/ui/kbd";
 import { NativeSelect } from "@/components/ui/native-select";
 import { FINDING_CODES, findingLabel, findingMessage } from "@/lib/findings";
 import { dateInputToIso, formatDateTime } from "@/lib/format";
+import { usePaging } from "@/lib/paging";
 import { useReviewShortcuts } from "@/lib/useReviewShortcuts";
 import { cn } from "@/lib/utils";
 
@@ -28,15 +30,23 @@ export function FindingsPage() {
     from: dateInputToIso(dates.from, "start"),
     to: dateInputToIso(dates.to, "end"),
   };
-  const findings = useFindings(filters);
-  const items = flattenPages(findings.data?.pages);
+  const paging = usePaging();
+  const findings = useFindings(filters, { page: paging.page, limit: paging.limit });
+  const data = findings.data;
+  const items = data?.items ?? [];
+  // Reviewing the last finding of the last page leaves that page empty: step back one.
+  if (data && data.total > 0 && paging.page > data.pageCount) paging.setPage(data.pageCount);
 
   return (
-    <div className="max-w-5xl">
-      <PageHeader title="Findings" description="Open problems from recent calls, newest first. Keys: j / k to move, e real error, f false positive." />
+    <div>
+      <PageHeader
+        title="Findings"
+        description="Problems the checks found in recent calls, newest first. Mark each one as a real error or a false positive."
+        actions={<ShortcutHint />}
+      />
       <FilterBar>
         <FilterField label="Severity">
-          <NativeSelect value={severity} onChange={(e) => setSeverity(e.target.value)}>
+          <NativeSelect value={severity} onChange={(e) => (setSeverity(e.target.value), paging.reset())}>
             <option value="">Any</option>
             <option value="high">High</option>
             <option value="medium">Medium</option>
@@ -44,7 +54,7 @@ export function FindingsPage() {
           </NativeSelect>
         </FilterField>
         <FilterField label="Problem">
-          <NativeSelect value={code} onChange={(e) => setCode(e.target.value)}>
+          <NativeSelect value={code} onChange={(e) => (setCode(e.target.value), paging.reset())}>
             <option value="">Any</option>
             {FINDING_CODES.map((c) => (
               <option key={c} value={c}>
@@ -53,27 +63,52 @@ export function FindingsPage() {
             ))}
           </NativeSelect>
         </FilterField>
-        <DateRangeFields value={dates} onChange={setDates} />
+        <DateRangeFields value={dates} onChange={(next) => (setDates(next), paging.reset())} />
       </FilterBar>
 
       {findings.isPending ? (
         <LoadingState />
       ) : findings.isError ? (
         <ErrorState error={findings.error} onRetry={() => void findings.refetch()} />
-      ) : items.length === 0 ? (
-        <EmptyState title="No open findings">Every recent order matched. New calls show up here.</EmptyState>
+      ) : !data || items.length === 0 ? (
+        <EmptyState title="No open findings" icon={CircleCheckBig}>
+          Every recent order matched what the customer asked for. New calls show up here as they end.
+        </EmptyState>
       ) : (
-        <FindingList items={items} />
-      )}
-
-      {findings.hasNextPage && (
-        <Button className="mt-4" variant="outline" disabled={findings.isFetchingNextPage} onClick={() => void findings.fetchNextPage()}>
-          Load more
-        </Button>
+        <div className="grid gap-5">
+          <FindingList items={items} />
+          <Pagination
+            page={data.page}
+            pageCount={data.pageCount}
+            total={data.total}
+            limit={paging.limit}
+            onPageChange={paging.setPage}
+            onLimitChange={paging.setLimit}
+          />
+        </div>
       )}
     </div>
   );
 }
+
+function ShortcutHint() {
+  return (
+    <p className="hidden items-center gap-1.5 text-xs text-muted-foreground lg:flex">
+      <Kbd>j</Kbd>
+      <Kbd>k</Kbd> move
+      <span className="ml-2" />
+      <Kbd>e</Kbd> real error
+      <span className="ml-2" />
+      <Kbd>f</Kbd> false positive
+    </p>
+  );
+}
+
+const ACCENT: Record<FindingResponse["severity"], string> = {
+  high: "before:bg-high",
+  medium: "before:bg-medium",
+  low: "before:bg-low/50",
+};
 
 function FindingList({ items }: { items: FindingResponse[] }) {
   const currency = useMe().data?.restaurant.currency ?? "BDT";
@@ -91,21 +126,32 @@ function FindingList({ items }: { items: FindingResponse[] }) {
   });
 
   return (
-    <ul className="divide-y rounded-lg border" aria-label="Open findings">
+    <ul className="grid gap-2" aria-label="Open findings">
       {items.map((finding, index) => (
         <li
           key={finding.id}
           aria-current={index === selected ? "true" : undefined}
           onClick={() => setSelected(index)}
-          className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 p-3", index === selected && "bg-muted/60")}
+          className={cn(
+            "relative flex flex-wrap items-center gap-x-5 gap-y-3 overflow-hidden rounded-xl border bg-card py-3.5 pr-4 pl-5 transition-shadow",
+            "before:absolute before:inset-y-0 before:left-0 before:w-1",
+            ACCENT[finding.severity],
+            index === selected ? "border-primary/50 bg-primary/[0.04] shadow-[0_0_0_3px_#10b9811f]" : "hover:border-input",
+          )}
         >
-          <SeverityBadge severity={finding.severity} />
-          <div className="min-w-0 flex-1">
-            <p className="font-medium">{findingLabel(finding.code)}</p>
-            <p className="truncate text-sm text-muted-foreground">{findingMessage(finding, currency)}</p>
+          <div className="grid min-w-0 flex-1 basis-72 gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-semibold">{findingLabel(finding.code)}</p>
+              <SeverityBadge severity={finding.severity} />
+            </div>
+            <p className="text-sm text-muted-foreground">{findingMessage(finding, currency)}</p>
           </div>
-          <Link to={`/calls/${finding.call.id}`} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-            {formatDateTime(finding.call.startedAt ?? finding.call.createdAt)}
+          <Link
+            to={`/calls/${finding.call.id}`}
+            className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            <PhoneCall className="size-3.5" aria-hidden="true" />
+            <span className="tabular">{formatDateTime(finding.call.startedAt ?? finding.call.createdAt)}</span>
           </Link>
           <ReviewButtons finding={finding} />
         </li>

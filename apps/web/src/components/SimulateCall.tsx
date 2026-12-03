@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useDemo, useSimulateCall } from "@/api/demo";
+import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 
@@ -17,8 +18,12 @@ export function SimulateCall() {
   return (
     // min-w-0 + w-full: a native <select> is as wide as its longest option unless told otherwise,
     // which pushed it out of the sidebar.
-    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 rounded-md border border-dashed p-2 text-xs" aria-label="Demo mode">
-      <p className="font-medium">Demo mode</p>
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5 border-t border-sidebar-border pt-3 text-xs first:border-t-0 first:pt-0" aria-label="Demo mode">
+      <p className="flex items-center gap-2 text-sm font-semibold">
+        <Sparkles className="size-4 text-sidebar-primary" aria-hidden="true" />
+        Demo mode
+      </p>
+      <p className="leading-relaxed text-sidebar-muted">Play a recorded scenario through the real checks. No voice credit used.</p>
       <NativeSelect aria-label="Scenario" className="h-8 w-full min-w-0 truncate text-xs" value={scenario} onChange={(e) => setScenario(e.target.value)}>
         <option value="">Random scenario</option>
         {demo.data.scenarios.map((s) => (
@@ -27,14 +32,14 @@ export function SimulateCall() {
           </option>
         ))}
       </NativeSelect>
-      <Button size="sm" disabled={simulate.isPending} onClick={() => simulate.mutate(scenario || undefined)}>
+      <Button size="sm" variant="outline" className="w-full" disabled={simulate.isPending} onClick={() => simulate.mutate(scenario || undefined)}>
         {simulate.isPending ? "Simulating…" : "Simulate call"}
       </Button>
-      {simulate.isError && <p role="alert" className="text-destructive">{simulate.error.message}</p>}
+      {simulate.isError && <p role="alert" className="text-red-300">{simulate.error.message}</p>}
       {result && !simulate.isPending && (
         <p role="status">
           {result.scenario.name}:{" "}
-          {result.callId ? <Link to={`/calls/${result.callId}`} className="underline">open call</Link> : "done"}
+          {result.callId ? <Link to={`/calls/${result.callId}`} className="font-semibold text-sidebar-primary underline underline-offset-2">open call</Link> : "done"}
         </p>
       )}
     </div>

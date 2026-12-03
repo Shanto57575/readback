@@ -1,9 +1,7 @@
 import type { MenuModifierResponse } from "@readback/shared";
 import { useState, type FormEvent } from "react";
 import { useMenuChange } from "@/api/menu";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { AddAliasForm, AliasChip } from "./AliasChip";
 
 type Props = { modifier: MenuModifierResponse };
 
@@ -31,32 +29,16 @@ export function ModifierAliases({ modifier }: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-xs" aria-label={`Aliases of ${modifier.name}`}>
-      <span className="text-muted-foreground">{modifier.name}:</span>
+      <span className="w-20 shrink-0 font-semibold text-muted-foreground">{modifier.name}</span>
       {modifier.aliases.map((text) => (
-        <Badge key={text} variant="secondary" className="gap-1">
-          {text}
-          <button
-            type="button"
-            aria-label={`Remove alias ${text} from ${modifier.name}`}
-            className="text-muted-foreground hover:text-foreground"
-            onClick={() => save(modifier.aliases.filter((other) => other !== text))}
-          >
-            ×
-          </button>
-        </Badge>
-      ))}
-      <form onSubmit={addAlias} className="flex gap-1.5">
-        <Input
-          aria-label={`New alias for ${modifier.name}`}
-          className="h-6 w-32 text-xs"
-          placeholder="Add alias"
-          value={alias}
-          onChange={(e) => setAlias(e.target.value)}
+        <AliasChip
+          key={text}
+          text={text}
+          removeLabel={`Remove alias ${text} from ${modifier.name}`}
+          onRemove={() => save(modifier.aliases.filter((other) => other !== text))}
         />
-        <Button type="submit" size="xs" variant="ghost" disabled={change.isPending}>
-          Add
-        </Button>
-      </form>
+      ))}
+      <AddAliasForm label={`New alias for ${modifier.name}`} value={alias} onChange={setAlias} onSubmit={addAlias} disabled={change.isPending} />
       {error && <p role="alert" className="w-full text-destructive">{error}</p>}
     </div>
   );

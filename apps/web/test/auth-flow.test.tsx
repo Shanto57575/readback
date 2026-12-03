@@ -9,16 +9,16 @@ afterEach(() => {
 });
 
 describe("protected routes", () => {
-  it("sends a logged-out visitor from / to the login page", async () => {
+  it("sends a logged-out visitor from the dashboard to the login page", async () => {
     mockApi({ "GET /api/me": unauthenticated });
-    const router = renderApp("/");
+    const router = renderApp("/findings");
     expect(await screen.findByRole("heading", { name: "Log in" })).toBeTruthy();
     await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
   });
 
   it("shows the dashboard shell with the restaurant and user when logged in", async () => {
     mockApi({ "GET /api/me": () => Response.json(DEMO_ME) });
-    renderApp("/");
+    renderApp("/findings");
     expect(await screen.findByRole("heading", { name: "Findings" })).toBeTruthy();
     expect(screen.getByText("Dhaka Burger House")).toBeTruthy();
     expect(screen.getByText("demo@readback.local")).toBeTruthy();
@@ -32,7 +32,7 @@ describe("API unreachable", () => {
     mockApi({
       "GET /api/me": () => (apiUp ? Response.json(DEMO_ME) : new Response("", { status: 502 })),
     });
-    renderApp("/");
+    renderApp("/findings");
     expect((await screen.findByRole("alert")).textContent).toContain("Could not reach the Readback API");
 
     apiUp = true;
@@ -68,7 +68,7 @@ describe("login page", () => {
     await userEvent.click(screen.getByRole("button", { name: "Log in" }));
 
     expect(await screen.findByRole("heading", { name: "Findings" })).toBeTruthy();
-    await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/findings"));
     const loginCall = fetchMock.mock.calls.find(([url]) => url === "/api/auth/login");
     expect(JSON.parse(String(loginCall?.[1]?.body))).toEqual({
       email: "demo@readback.local",
@@ -114,7 +114,7 @@ describe("password eye button and placeholders", () => {
   it("gives every field a placeholder", async () => {
     mockApi({ "GET /api/me": unauthenticated });
     renderApp("/register");
-    expect(await screen.findByPlaceholderText("e.g. Dhaka Burger House")).toBeTruthy();
+    expect(await screen.findByPlaceholderText("e.g. Harbor Street Grill")).toBeTruthy();
     expect(screen.getByPlaceholderText("you@restaurant.com")).toBeTruthy();
     expect(screen.getByPlaceholderText("At least 8 characters")).toBeTruthy();
   });
@@ -142,7 +142,7 @@ describe("register and logout", () => {
         return new Response(null, { status: 204 });
       },
     });
-    const router = renderApp("/");
+    const router = renderApp("/findings");
     await userEvent.click(await screen.findByRole("button", { name: "Log out" }));
 
     expect(await screen.findByRole("heading", { name: "Log in" })).toBeTruthy();

@@ -1,7 +1,7 @@
-import type { FindingResponse, Page, ReviewStatus } from "@readback/shared";
-import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import type { FindingResponse, NumberedPage, ReviewStatus } from "@readback/shared";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "./client";
-import { pagedListOptions, toQueryString } from "./query";
+import { numberedListOptions, toQueryString, type PageRequest } from "./query";
 
 export type FindingFilters = {
   status?: ReviewStatus;
@@ -11,12 +11,11 @@ export type FindingFilters = {
   to?: string;
 };
 
-export function useFindings(filters: FindingFilters) {
-  return useInfiniteQuery({
-    queryKey: ["findings", filters],
-    queryFn: ({ pageParam }) =>
-      apiFetch<Page<FindingResponse>>(`/api/findings${toQueryString({ ...filters, cursor: pageParam })}`),
-    ...pagedListOptions,
+export function useFindings(filters: FindingFilters, paging: PageRequest) {
+  return useQuery({
+    queryKey: ["findings", filters, paging],
+    queryFn: () => apiFetch<NumberedPage<FindingResponse>>(`/api/findings${toQueryString({ ...filters, ...paging })}`),
+    ...numberedListOptions,
   });
 }
 

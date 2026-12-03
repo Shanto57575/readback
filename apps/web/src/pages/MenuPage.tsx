@@ -1,4 +1,5 @@
 import type { MenuItemResponse } from "@readback/shared";
+import { UtensilsCrossed } from "lucide-react";
 import { useMemo } from "react";
 import { useMe } from "@/api/auth";
 import { useMenu } from "@/api/menu";
@@ -14,20 +15,29 @@ export function MenuPage() {
   const verifierMenu = useMemo(() => (menu.data ? toVerifierMenu(menu.data) : null), [menu.data]);
 
   return (
-    <div className="max-w-5xl">
-      <PageHeader title="Menu" description="The source of truth every order is checked against." actions={<ImportMenuButton />} />
+    <div>
+      <PageHeader
+        title="Menu"
+        description="Every order is checked against this menu. Aliases teach Readback the other ways callers say an item or an option."
+        actions={<ImportMenuButton />}
+      />
       {menu.isPending ? (
         <LoadingState />
       ) : menu.isError ? (
         <ErrorState error={menu.error} onRetry={() => void menu.refetch()} />
       ) : menu.data.items.length === 0 ? (
-        <EmptyState title="No menu yet">Import a menu JSON file to start checking orders.</EmptyState>
+        <EmptyState title="No menu yet" icon={UtensilsCrossed} action={<ImportMenuButton />}>
+          Import your menu as a JSON file. Orders are checked against it from the next call on.
+        </EmptyState>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
           <div className="grid content-start gap-6">
             {byCategory(menu.data.items).map(([category, items]) => (
               <section key={category} className="grid gap-3">
-                <h2 className="text-lg font-semibold">{category}</h2>
+                <h2 className="flex items-baseline gap-2 text-lg font-semibold tracking-[-0.01em]">
+                  {category}
+                  <span className="text-sm font-normal text-muted-foreground tabular" aria-hidden="true">{items.length}</span>
+                </h2>
                 {items.map((item) => (
                   <MenuItemCard key={item.id} item={item} currency={currency} />
                 ))}
@@ -35,7 +45,7 @@ export function MenuPage() {
             ))}
           </div>
           {verifierMenu && (
-            <div className="lg:sticky lg:top-8 lg:self-start">
+            <div className="lg:sticky lg:top-10 lg:self-start">
               <PhraseTester menu={verifierMenu} />
             </div>
           )}

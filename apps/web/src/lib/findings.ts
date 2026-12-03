@@ -33,7 +33,7 @@ export function findingMessage(finding: FindingResponse, currency: string): stri
 }
 
 export const SEVERITY_VARIANT = {
-  high: "destructive",
+  high: "high",
   medium: "warning",
   low: "info",
 } as const satisfies Record<FindingResponse["severity"], string>;
