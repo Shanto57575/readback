@@ -5,7 +5,7 @@ import type { PrismaClient } from "../db.js";
 import { notFound } from "../menu/db-errors.js";
 import type { RecordingLink } from "../vapi/recording.js";
 import { createdAtRange } from "./date-range.js";
-import { afterCursor, newestFirst, toPage } from "./pagination.js";
+import { afterCursor, countForPage, newestFirst, pageWindow, toPage } from "./pagination.js";
 import { findingCallSelect, toCallBase, toFinding, toSnapshots, toTicket } from "./read-mappers.js";
 
 type Severity = "high" | "medium" | "low";
@@ -26,28 +26,30 @@ export function createCallsRouter(prisma: PrismaClient, recordingLink?: Recordin
     const { restaurantId } = getAuth(req);
     const query = callsQuerySchema.parse(req.query);
     const hasFindings = query.hasFindings === undefined ? {} : { findings: query.hasFindings ? { some: {} } : { none: {} } };
-    const rows = await prisma.call.findMany({
-      where: {
-        restaurantId,
-        ...hasFindings,
-        ...(query.language ? { detectedLanguage: query.language } : {}),
-        ...createdAtRange(query),
-        ...afterCursor(query.cursor),
-      },
-      orderBy: newestFirst,
-      take: query.limit + 1,
-      omit: { raw: true, transcriptOriginal: true, summaryEn: true },
-      include: {
-        findings: { select: { severity: true, reviewStatus: true } },
-        tickets: { select: { status: true }, orderBy: newestFirst, take: 1 },
-      },
-    });
-    res.json(
-      toPage(rows, query.limit, (call): CallSummary => {
-        const { counts, open } = findingCountsOf(call.findings);
-        return { ...toCallBase(call), openFindings: open, findingCounts: counts, ticketStatus: call.tickets[0]?.status ?? null };
+    const where = {
+      restaurantId,
+      ...hasFindings,
+      ...(query.language ? { detectedLanguage: query.language } : {}),
+      ...createdAtRange(query),
+    };
+    const [rows, total] = await Promise.all([
+      prisma.call.findMany({
+        where: { ...where, ...afterCursor(query) },
+        orderBy: newestFirst,
+        ...pageWindow(query),
+        omit: { raw: true, transcriptOriginal: true, summaryEn: true },
+        include: {
+          findings: { select: { severity: true, reviewStatus: true } },
+          tickets: { select: { status: true }, orderBy: newestFirst, take: 1 },
+        },
       }),
-    );
+      countForPage(query, () => prisma.call.count({ where })),
+    ]);
+    const toSummary = (call: (typeof rows)[number]): CallSummary => {
+      const { counts, open } = findingCountsOf(call.findings);
+      return { ...toCallBase(call), openFindings: open, findingCounts: counts, ticketStatus: call.tickets[0]?.status ?? null };
+    };
+    res.json(toPage(rows, query, toSummary, total));
   });
 
   router.get("/:id", async (req, res) => {

@@ -79,6 +79,23 @@ describe("read API", () => {
     expect(reopened.body.finding.reviewedAt).toBeNull();
   });
 
+  it("pages by number with a total, and ignores the cursor then", async () => {
+    const first = await ownerA.get("/api/calls?page=1&limit=2");
+    expect(first.body).toMatchObject({ total: 3, page: 1, pageCount: 2 });
+    expect(first.body.items.map((c: { providerCallId: string }) => c.providerCallId)).toEqual(["call-status-only", "call-differs-1"]);
+
+    const second = await ownerA.get(`/api/calls?page=2&limit=2&cursor=${first.body.items[0].id}`);
+    expect(second.body).toMatchObject({ total: 3, page: 2, pageCount: 2, nextCursor: null });
+    expect(second.body.items.map((c: { providerCallId: string }) => c.providerCallId)).toEqual(["call-clean-1"]);
+
+    expect((await ownerA.get("/api/calls?page=9&limit=2")).body).toMatchObject({ items: [], total: 3, page: 9 });
+    const findings = (await ownerA.get("/api/findings?status=open&page=1&limit=1")).body;
+    expect(findings).toMatchObject({ total: 2, pageCount: 2 });
+    expect(findings.items).toHaveLength(1);
+    expect((await ownerA.get("/api/tickets?page=1")).body).toMatchObject({ total: 1, page: 1, pageCount: 1 });
+    expect((await ownerA.get("/api/calls?page=0")).status).toBe(400);
+  });
+
   it("lists tickets and moves one along", async () => {
     const tickets = await ownerA.get("/api/tickets");
     expect(tickets.body.items).toHaveLength(1);
@@ -101,6 +118,7 @@ describe("read API", () => {
   it("keeps restaurant B out of A's calls, findings and tickets", async () => {
     for (const path of ["/api/calls", "/api/findings", "/api/tickets"]) {
       expect((await ownerB.get(path)).body).toEqual({ items: [], nextCursor: null });
+      expect((await ownerB.get(`${path}?page=1`)).body).toEqual({ items: [], nextCursor: null, total: 0, page: 1, pageCount: 1 });
     }
     const call = (await ownerA.get("/api/calls")).body.items[0];
     const finding = (await ownerA.get("/api/findings")).body.items[0];
