@@ -14,27 +14,30 @@ const NAV_SECTIONS = [
 ] as const;
 const SECTION_IDS = NAV_SECTIONS.map((section) => section.id);
 
-// At the top of the page the nav is a plain transparent bar. Once you scroll it shrinks into a
-// floating glass pill. The outer header keeps one height, so the page never jumps.
+// A floating glass pill from the start, with a gap above it. Once you scroll it narrows and turns
+// more solid. Mobile first: logo + menu button on phones; from md up, a three-column grid keeps the
+// section links truly centred. The outer header keeps one height, so the page never jumps.
 export function LandingNav() {
   const loggedIn = Boolean(useMe().data);
   const scrolled = useScrolledPast(24);
   const active = useActiveSection(SECTION_IDS);
   return (
-    <header className="sticky top-0 z-30 h-16 px-3 sm:h-[4.5rem]">
+    <header className="sticky top-0 z-30 h-[4.75rem] px-3 pt-3 md:h-[5.5rem] md:px-6 md:pt-4">
       <div
         className={cn(
-          "mx-auto flex items-center gap-6 border px-4 motion-safe:transition-all motion-safe:duration-300 sm:px-5",
+          "mx-auto flex h-14 items-center justify-between rounded-2xl border pr-2 pl-3",
+          "md:grid md:grid-cols-[1fr_auto_1fr] md:rounded-full md:pl-5",
+          "motion-safe:transition-[max-width,background-color,border-color,box-shadow] motion-safe:duration-300",
           scrolled
-            ? "mt-2.5 h-12 max-w-4xl rounded-full border-white/10 bg-zinc-950/75 shadow-[0_8px_32px_-8px_#000c,inset_0_1px_0_#ffffff0d] backdrop-blur-xl sm:mt-3 sm:h-13"
-            : "mt-0 h-16 max-w-6xl rounded-none border-transparent bg-transparent sm:h-[4.5rem]",
+            ? "max-w-5xl border-white/[0.12] bg-zinc-950/80 shadow-[0_12px_40px_-12px_#000,inset_0_1px_0_#ffffff14] backdrop-blur-xl"
+            : "max-w-6xl border-white/[0.07] bg-white/[0.025] shadow-[inset_0_1px_0_#ffffff0a] backdrop-blur-md",
         )}
       >
-        <Link to="/" className="rounded-md" aria-label="Readback home">
+        <Link to="/" className="flex items-center justify-self-start rounded-md" aria-label="Readback home">
           <Logo />
         </Link>
         <SectionLinks active={active} />
-        <div className="ml-auto hidden items-center gap-1 md:flex">
+        <div className="hidden items-center justify-self-end gap-1 md:flex">
           <AuthActions loggedIn={loggedIn} />
         </div>
         <MobileMenu sections={NAV_SECTIONS} active={active} loggedIn={loggedIn} />
