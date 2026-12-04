@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEMO_ME, mockApi, renderApp, unauthenticated } from "./render-app";
@@ -50,5 +50,30 @@ describe("public page", () => {
     mockApi({ "GET /api/me": () => Response.json(DEMO_ME) });
     renderApp("/");
     expect((await screen.findByRole("link", { name: "Open dashboard" })).getAttribute("href")).toBe("/findings");
+  });
+
+  it("opens the phone menu and closes it on Escape or a link tap", async () => {
+    mockApi({ "GET /api/me": unauthenticated });
+    renderApp("/");
+    const toggle = await screen.findByRole("button", { name: "Open menu" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+
+    await userEvent.click(toggle);
+    const menu = screen.getByRole("navigation", { name: "Page (mobile)" });
+    expect([...menu.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([
+      "#how-it-works",
+      "#checks",
+      "#beyond-english",
+    ]);
+    expect(document.body.style.overflow).toBe("hidden");
+
+    await userEvent.keyboard("{Escape}");
+    expect(screen.getByRole("button", { name: "Open menu" }).getAttribute("aria-expanded")).toBe("false");
+    expect(document.body.style.overflow).toBe("");
+
+    await userEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    const reopened = screen.getByRole("navigation", { name: "Page (mobile)" });
+    await userEvent.click(within(reopened).getByRole("link", { name: "What it checks" }));
+    expect(screen.getByRole("button", { name: "Open menu" }).getAttribute("aria-expanded")).toBe("false");
   });
 });
