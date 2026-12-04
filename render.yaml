@@ -1,0 +1,48 @@
+# Render Blueprint for the Readback API (free web service, Singapore, next to Neon).
+# Secrets are `sync: false`: Render asks for them once in the dashboard; they are never committed.
+services:
+  - type: web
+    name: readback-api
+    runtime: node
+    plan: free
+    region: singapore
+    # Deploy only after the CI `check` job passes on main.
+    autoDeployTrigger: checksPass
+    # NODE_ENV=production would make pnpm skip devDependencies (the Prisma CLI), so the install
+    # runs with development; the app itself still starts in production mode.
+    buildCommand: >-
+      npm install -g pnpm@12.23.0 &&
+      NODE_ENV=development pnpm install --frozen-lockfile &&
+      pnpm --filter @readback/api db:generate &&
+      pnpm --filter @readback/api db:migrate
+    startCommand: pnpm --filter @readback/api start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "26"
+      # Neon `production` branch: pooled URL (host has -pooler) for the app,
+      # direct URL (no -pooler) for migrations.
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      # The Vercel origin, e.g. https://readback.vercel.app (no trailing slash).
+      - key: WEB_ORIGIN
+        sync: false
+      # This service's own URL, e.g. https://readback-api.onrender.com. Vapi calls it.
+      - key: PUBLIC_API_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      # 64 hex characters. Generate with:
+      #   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+      - key: SECRET_ENC_KEY
+        sync: false
+      - key: VAPI_PRIVATE_KEY
+        sync: false
+      - key: DEMO_MODE
+        value: "true"
+      - key: VOICE_DAILY_BUDGET_USD
+        value: "1"
