@@ -14,7 +14,8 @@ services:
       npm install -g pnpm@12.23.0 &&
       NODE_ENV=development pnpm install --frozen-lockfile &&
       pnpm --filter @readback/api db:generate &&
-      pnpm --filter @readback/api db:migrate
+      pnpm --filter @readback/api db:migrate &&
+      if [ -n "$SEED_DEMO_PASSWORD" ]; then pnpm --filter @readback/api db:seed; fi
     startCommand: pnpm --filter @readback/api start
     healthCheckPath: /api/health
     envVars:
@@ -46,3 +47,9 @@ services:
         value: "true"
       - key: VOICE_DAILY_BUDGET_USD
         value: "1"
+      # The public demo login. The seed is safe to repeat, so every build re-applies it
+      # (edits to the demo menu survive; the demo password is reset to this value).
+      - key: SEED_DEMO_EMAIL
+        value: demoreadback9@gmail.com
+      - key: SEED_DEMO_PASSWORD
+        sync: false

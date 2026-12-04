@@ -47,14 +47,9 @@ The free service sleeps after 15 minutes idle and takes up to a minute to wake. 
 
 ## 3. Seed the demo restaurant
 
-From your machine, with the production URLs in `apps/api/.env.production` (git-ignored):
-
-```powershell
-cd apps/api
-node --env-file=.env.production --import tsx prisma/seed.ts
-```
-
-Then log in on the Vercel URL and use **Simulate call** to fill the dashboard.
+Every Render build runs the seed when `SEED_DEMO_PASSWORD` is set in Render's Environment tab.
+It is safe to repeat: the demo owner (`SEED_DEMO_EMAIL`) gets that password again and edits to the
+demo menu survive. Then log in on the Vercel URL and use **Simulate call** to fill the dashboard.
 
 ## 4. Vapi
 

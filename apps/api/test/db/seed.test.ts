@@ -43,4 +43,12 @@ describe("seed", () => {
     expect(login.status).toBe(200);
     expect(login.body.restaurant.name).toBe("Dhaka Burger House");
   });
+
+  it("uses a custom demo email when one is given", async () => {
+    const prisma = getTestPrisma();
+    await seed(prisma, "seed-password-3", "demo@getreadback.test");
+    const demo = await prisma.user.findUniqueOrThrow({ where: { email: "demo@getreadback.test" }, include: { restaurant: true } });
+    expect(demo.restaurant.name).toBe("Dhaka Burger House");
+    expect(await prisma.menuItem.count({ where: { restaurantId: demo.restaurantId } })).toBe(12);
+  });
 });
