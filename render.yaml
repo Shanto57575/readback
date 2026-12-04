@@ -31,7 +31,7 @@ services:
       # The Vercel origin, e.g. https://readback.vercel.app (no trailing slash).
       - key: WEB_ORIGIN
         sync: false
-      # This service's own URL, e.g. https://readback-api.onrender.com. Vapi calls it.
+      # This service's own URL, e.g. https://readback-api-atou.onrender.com. Vapi calls it.
       - key: PUBLIC_API_URL
         sync: false
       - key: SESSION_SECRET
