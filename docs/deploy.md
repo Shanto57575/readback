@@ -24,7 +24,7 @@ Render, so the session cookie stays first-party (`SameSite=Lax`, `Secure`).
    | `DATABASE_URL` | Neon `production` branch, **pooled** URL (host has `-pooler`) |
    | `DIRECT_URL` | Neon `production` branch, **direct** URL (no `-pooler`) |
    | `WEB_ORIGIN` | The Vercel URL, e.g. `https://readback.vercel.app`, no trailing slash |
-   | `PUBLIC_API_URL` | This service's URL, e.g. `https://readback-api.onrender.com` |
+   | `PUBLIC_API_URL` | This service's URL, e.g. `https://readback-api-atou.onrender.com` |
    | `SECRET_ENC_KEY` | 64 hex characters (command in `render.yaml`). A new key, not the dev one |
    | `VAPI_PRIVATE_KEY` | From the Vapi dashboard. Leave empty to deploy without live calls |
 
@@ -42,7 +42,7 @@ The free service sleeps after 15 minutes idle and takes up to a minute to wake. 
 2. **Root Directory:** `apps/web`. Framework: Vite (detected).
 3. Environment variables (all optional, all public by design):
    `VITE_VAPI_PUBLIC_KEY`, `VITE_VAPI_ASSISTANT_ID`, `VITE_DEMO_EMAIL`, `VITE_DEMO_PASSWORD`.
-4. If the Render URL is not `readback-api.onrender.com`, change it in `apps/web/vercel.json`.
+4. If the Render URL is not `readback-api-atou.onrender.com`, change it in `apps/web/vercel.json`.
 5. Put the final Vercel URL into Render's `WEB_ORIGIN`.
 
 ## 3. Seed the demo restaurant
