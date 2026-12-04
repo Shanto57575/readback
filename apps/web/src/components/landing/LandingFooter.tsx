@@ -35,7 +35,6 @@ export function LandingFooter() {
           <a href={SITE.githubUrl} className="transition-colors hover:text-white">Source on GitHub</a>
           <a href={SITE.caseStudyUrl} className="transition-colors hover:text-white">How it was built</a>
           <a href={`mailto:${SITE.contactEmail}`} className="transition-colors hover:text-white">Contact</a>
-          <Link to="/login" className="transition-colors hover:text-white">Log in</Link>
         </nav>
       </Container>
     </footer>

@@ -23,10 +23,12 @@ export const SEED_RESTAURANTS = [
 ] as const;
 
 // Safe to run more than once: existing owners keep their restaurant and get the current password.
-export async function seed(prisma: PrismaClient, password: string): Promise<void> {
+// `demoEmail` replaces the demo owner's address (the public demo shows its own login).
+export async function seed(prisma: PrismaClient, password: string, demoEmail?: string): Promise<void> {
   const passwordHash = await hashPassword(password);
+  const restaurants = seedRestaurants(demoEmail);
 
-  for (const { ownerEmail, ...restaurant } of SEED_RESTAURANTS) {
+  for (const { ownerEmail, ...restaurant } of restaurants) {
     const existing = await prisma.user.findUnique({ where: { email: ownerEmail } });
     if (existing) {
       await prisma.user.update({ where: { id: existing.id }, data: { passwordHash } });
@@ -36,14 +38,17 @@ export async function seed(prisma: PrismaClient, password: string): Promise<void
       data: { ...restaurant, users: { create: { email: ownerEmail, passwordHash } } },
     });
   }
-  await seedDemoMenu(prisma);
+  await seedDemoMenu(prisma, demoEmail ?? SEED_RESTAURANTS[0].ownerEmail);
+}
+
+export function seedRestaurants(demoEmail?: string) {
+  const [demo, ...others] = SEED_RESTAURANTS;
+  return [{ ...demo, ownerEmail: demoEmail ?? demo.ownerEmail }, ...others];
 }
 
 // Loads the demo menu only into an empty one, so re-seeding never wipes edits.
-async function seedDemoMenu(prisma: PrismaClient): Promise<void> {
-  const { restaurantId } = await prisma.user.findUniqueOrThrow({
-    where: { email: SEED_RESTAURANTS[0].ownerEmail },
-  });
+async function seedDemoMenu(prisma: PrismaClient, ownerEmail: string): Promise<void> {
+  const { restaurantId } = await prisma.user.findUniqueOrThrow({ where: { email: ownerEmail } });
   const existingItems = await prisma.menuItem.count({ where: { restaurantId } });
   if (existingItems > 0) return;
   await importMenu(prisma, restaurantId, menuImportSchema.parse(dhakaMenu));
@@ -51,7 +56,7 @@ async function seedDemoMenu(prisma: PrismaClient): Promise<void> {
 
 async function main(): Promise<void> {
   if (existsSync(".env")) process.loadEnvFile(".env");
-  const { DATABASE_URL, SEED_DEMO_PASSWORD } = process.env;
+  const { DATABASE_URL, SEED_DEMO_PASSWORD, SEED_DEMO_EMAIL } = process.env;
   if (!DATABASE_URL) throw new Error("DATABASE_URL is not set");
   if (!SEED_DEMO_PASSWORD || SEED_DEMO_PASSWORD.length < 8) {
     throw new Error("SEED_DEMO_PASSWORD must be set in .env (at least 8 characters)");
@@ -59,8 +64,9 @@ async function main(): Promise<void> {
 
   const prisma = createPrismaClient(DATABASE_URL);
   try {
-    await seed(prisma, SEED_DEMO_PASSWORD);
-    console.log(`Seeded: ${SEED_RESTAURANTS.map((r) => r.ownerEmail).join(", ")}`);
+    const demoEmail = SEED_DEMO_EMAIL || undefined;
+    await seed(prisma, SEED_DEMO_PASSWORD, demoEmail);
+    console.log(`Seeded: ${seedRestaurants(demoEmail).map((r) => r.ownerEmail).join(", ")}`);
   } finally {
     await prisma.$disconnect();
   }
