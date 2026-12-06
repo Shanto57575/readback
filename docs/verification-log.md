@@ -52,3 +52,4 @@ a row; add a correction instead.
 | 2026-12-02 | 4 | The current agent on Bangla (T1) | 3 captured T1 calls (2026-12-01 18:08–18:12) | **3 of 3 correct tickets**, totals read from `check_order`, the mid-call change kept, and the call ended by the agent (`assistant-ended-call`) | No |
 | | 5 | Which Neon URL Prisma needs for migrations vs runtime | | | |
 | | 5 | Whether the Vercel rewrite keeps the session cookie working | | | |
+| | 5 | Which client IP `req.ip` gives behind Vercel → Render (`trust proxy` is 1) | | **To confirm on the deployed API** from one logged request's `x-forwarded-for` chain. If `req.ip` is Vercel's edge address, every visitor shares one IP bucket; the per-IP limits (50 logins / 15 min, 10 sign-ups / hour) are set loose enough for that, and the per-email login limit works either way | Yes: `auth/rate-limit.ts` |
