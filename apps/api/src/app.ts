@@ -25,6 +25,7 @@ import { createVoiceRouter } from "./routes/voice.route.js";
 import { createToolsRouter } from "./vapi/tools.route.js";
 import type { RecordingLink } from "./vapi/recording.js";
 import { createWebhookRouter } from "./vapi/webhook.route.js";
+import { securityHeaders } from "./security-headers.js";
 
 export type AppDeps = {
   prisma: PrismaClient;
@@ -47,6 +48,7 @@ export function createApp(deps: AppDeps): Express {
     deps;
   const app = express();
   app.disable("x-powered-by");
+  app.use(securityHeaders);
   // Behind Render's proxy in production, so `secure` cookies and req.protocol work.
   if (isProduction) app.set("trust proxy", 1);
 

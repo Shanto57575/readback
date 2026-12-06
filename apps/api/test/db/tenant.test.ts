@@ -58,6 +58,12 @@ describe("Origin check (CSRF)", () => {
     expect(res.status).toBe(403);
   });
 
+  it("cannot be skipped by writing the path in upper case", async () => {
+    const res = await request(app).post("/API/auth/logout").set("Origin", "https://evil.example");
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe("FORBIDDEN_ORIGIN");
+  });
+
   it("allows a POST from WEB_ORIGIN", async () => {
     const res = await request(app).post("/api/auth/login").set("Origin", TEST_WEB_ORIGIN).send(body);
     expect(res.status).toBe(401); // reaches the handler: unknown user

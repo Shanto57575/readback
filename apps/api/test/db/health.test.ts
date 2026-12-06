@@ -17,6 +17,17 @@ describe("app against the test database", () => {
     expect(res.body.error.code).toBe("NOT_FOUND");
   });
 
+  it("sends hardening headers on every response, errors included", async () => {
+    for (const path of ["/api/health", "/api/does-not-exist"]) {
+      const res = await request(app).get(path);
+      expect(res.headers["x-content-type-options"]).toBe("nosniff");
+      expect(res.headers["x-frame-options"]).toBe("DENY");
+      expect(res.headers["content-security-policy"]).toBe("default-src 'none'; frame-ancestors 'none'");
+      expect(res.headers["referrer-policy"]).toBe("no-referrer");
+      expect(res.headers["x-powered-by"]).toBeUndefined();
+    }
+  });
+
   it("allows CORS with credentials for WEB_ORIGIN only", async () => {
     const allowed = await request(app).get("/api/health").set("Origin", TEST_WEB_ORIGIN);
     expect(allowed.headers["access-control-allow-origin"]).toBe(TEST_WEB_ORIGIN);
