@@ -23,19 +23,20 @@ export const SEED_RESTAURANTS = [
 ] as const;
 
 // Safe to run more than once: existing owners keep their restaurant and get the current password.
-// `demoEmail` replaces the demo owner's address (the public demo shows its own login).
+// `demoEmail` replaces the demo owner's address (the public demo shows its own login). Its password
+// is public, so every seeded login is then read-only: it can review findings, not change setup.
 export async function seed(prisma: PrismaClient, password: string, demoEmail?: string): Promise<void> {
   const passwordHash = await hashPassword(password);
-  const restaurants = seedRestaurants(demoEmail);
+  const readOnly = demoEmail !== undefined;
 
-  for (const { ownerEmail, ...restaurant } of restaurants) {
+  for (const { ownerEmail, ...restaurant } of seedRestaurants(demoEmail)) {
     const existing = await prisma.user.findUnique({ where: { email: ownerEmail } });
     if (existing) {
-      await prisma.user.update({ where: { id: existing.id }, data: { passwordHash } });
+      await prisma.user.update({ where: { id: existing.id }, data: { passwordHash, readOnly } });
       continue;
     }
     await prisma.restaurant.create({
-      data: { ...restaurant, users: { create: { email: ownerEmail, passwordHash } } },
+      data: { ...restaurant, users: { create: { email: ownerEmail, passwordHash, readOnly } } },
     });
   }
   await seedDemoMenu(prisma, demoEmail ?? SEED_RESTAURANTS[0].ownerEmail);

@@ -7,6 +7,7 @@ import { HttpError } from "../errors.js";
 type UserWithRestaurant = {
   id: string;
   email: string;
+  readOnly: boolean;
   restaurant: { id: string; name: string; currency: string; timezone: string };
 };
 
@@ -14,7 +15,7 @@ type UserWithRestaurant = {
 export function toMeResponse(user: UserWithRestaurant): MeResponse {
   const { restaurant } = user;
   return {
-    user: { id: user.id, email: user.email },
+    user: { id: user.id, email: user.email, readOnly: user.readOnly },
     restaurant: {
       id: restaurant.id,
       name: restaurant.name,

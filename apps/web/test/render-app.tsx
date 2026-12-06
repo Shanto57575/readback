@@ -5,7 +5,7 @@ import { vi } from "vitest";
 import { routes } from "../src/routes";
 
 export const DEMO_ME = {
-  user: { id: "u1", email: "demo@readback.local" },
+  user: { id: "u1", email: "demo@readback.local", readOnly: false },
   restaurant: { id: "r1", name: "Dhaka Burger House", currency: "BDT", timezone: "Asia/Dhaka" },
 };
 

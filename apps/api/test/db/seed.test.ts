@@ -14,6 +14,8 @@ describe("seed", () => {
     const dhaka = restaurants.find((r) => r.name === "Dhaka Burger House");
     expect(dhaka).toMatchObject({ currency: "BDT", timezone: "Asia/Dhaka" });
     expect(dhaka?.users.map((u) => u.email)).toEqual(["demo@readback.local"]);
+    // A local seed (no public demo email) keeps the owners editable.
+    expect(restaurants.flatMap((r) => r.users).every((u) => !u.readOnly)).toBe(true);
   });
 
   it("loads the demo menu into Dhaka Burger House only", async () => {
@@ -50,5 +52,8 @@ describe("seed", () => {
     const demo = await prisma.user.findUniqueOrThrow({ where: { email: "demo@getreadback.test" }, include: { restaurant: true } });
     expect(demo.restaurant.name).toBe("Dhaka Burger House");
     expect(await prisma.menuItem.count({ where: { restaurantId: demo.restaurantId } })).toBe(12);
+    // Its password is public, so every login this seed wrote becomes read-only.
+    const seeded = await prisma.user.findMany({ where: { email: { in: ["demo@getreadback.test", "demo2@readback.local"] } } });
+    expect(seeded.map((u) => u.readOnly)).toEqual([true, true]);
   });
 });

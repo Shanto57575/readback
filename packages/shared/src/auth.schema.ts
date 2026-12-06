@@ -33,7 +33,8 @@ export type LoginInput = z.input<typeof loginSchema>;
 
 // Response of POST /api/auth/register, POST /api/auth/login and GET /api/me.
 export type MeResponse = {
-  user: { id: string; email: string };
+  // readOnly: the public demo login. It can review findings but not change the menu or connection.
+  user: { id: string; email: string; readOnly: boolean };
   restaurant: { id: string; name: string; currency: string; timezone: string };
 };
 
