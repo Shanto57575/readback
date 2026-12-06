@@ -4,8 +4,10 @@
 
 [**Live demo →**](https://getreadback.vercel.app) · log in with the **Fill in the demo login** button · source: this repo
 
-<!-- TODO(you): record a 20–30 s GIF of "Simulate call" → finding → three-way diff, save it as docs/demo.gif, then uncomment: -->
-<!-- ![A simulated call becomes a finding with the three-way order diff](docs/demo.gif) -->
+[![CI](https://github.com/Shanto57575/readback/actions/workflows/ci.yml/badge.svg)](https://github.com/Shanto57575/readback/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+![A simulated call becomes a finding with the three-way order diff](docs/demo.gif)
 
 > The demo API runs on a free Render instance. If the first load is slow, it is waking up (up to a minute).
 
@@ -261,3 +263,7 @@ another API base. A fixture can also be given as a path.
 
 Every change goes through a branch and a pull request; `main` is always deployable. See
 [`docs/02-workflow.md`](docs/02-workflow.md) and [`CLAUDE.md`](CLAUDE.md).
+
+## License
+
+[MIT](LICENSE)
