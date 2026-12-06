@@ -72,6 +72,28 @@ describe("processing an end-of-call report", () => {
     expect(differs?.evidence).toMatchObject({ name: "Beef Burger", requested: 2, confirmed: 1 });
   });
 
+  it("keeps reviews when the same call is processed again (late report after reconcile)", async () => {
+    const report = withCallId(loadFixture("eocr-confirmed-differs"), "call-reviewed-1");
+    await deliver(connection, report);
+    const before = await callOf(connection, "call-reviewed-1");
+    const differs = before.findings.find((f) => f.code === "CONFIRMED_DIFFERS_FROM_REQUESTED")!;
+    const reviewedAt = new Date("2026-12-06T08:00:00Z");
+    await prisma.finding.update({ where: { id: differs.id }, data: { reviewStatus: "confirmed_error", reviewedAt } });
+
+    // The same report again under another dedup key, the way reconcile stores one.
+    const { id } = await prisma.webhookEvent.create({
+      data: { connectionId: connection.connectionId, dedupKey: "reconcile:call-reviewed-1", type: "end-of-call-report", payload: report },
+    });
+    processor.enqueue(id);
+    await processor.whenIdle();
+
+    const after = await callOf(connection, "call-reviewed-1");
+    expect(after.findings).toHaveLength(before.findings.length);
+    const kept = after.findings.find((f) => f.code === "CONFIRMED_DIFFERS_FROM_REQUESTED");
+    expect(kept).toMatchObject({ reviewStatus: "confirmed_error", reviewedAt });
+    expect(after.findings.find((f) => f.code === "TICKET_MISSING")?.reviewStatus).toBe("open");
+  });
+
   it("uses the kitchen ticket as the sent snapshot and links it to the call", async () => {
     const lines = [
       { menuItemId: "x", name: "Beef Burger", quantity: 1, modifierIds: [], modifierNames: [], unitPrice: 28000, lineTotal: 28000, matchConfidence: 1 },
