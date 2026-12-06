@@ -2,22 +2,14 @@ import { Navigate, Outlet } from "react-router";
 import { useMe } from "@/api/auth";
 import { AppLayout } from "@/components/AppLayout";
 import { LogoMark } from "@/components/brand/Logo";
+import { FullPageLoading } from "@/components/FullPageLoading";
 import { Button } from "@/components/ui/button";
 
 // Wraps every page that needs a session. Logged-out visitors are sent to /login.
 export function ProtectedRoute() {
   const me = useMe();
 
-  if (me.isPending) {
-    return (
-      <div role="status" className="grid min-h-svh place-items-center bg-background">
-        <span className="grid justify-items-center gap-3 text-sm text-muted-foreground">
-          <LogoMark className="size-10 animate-pulse" />
-          Loading…
-        </span>
-      </div>
-    );
-  }
+  if (me.isPending) return <FullPageLoading />;
   // E.g. `pnpm dev` opened the page before the API finished starting.
   if (me.isError) {
     return (
