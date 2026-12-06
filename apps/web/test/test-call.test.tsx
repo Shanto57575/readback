@@ -105,6 +105,68 @@ describe("live test call", () => {
   });
 });
 
+describe("a call that is still starting", () => {
+  // createClient that waits until the test lets the SDK "finish loading".
+  function slowSdk(fake: ReturnType<typeof fakeClient>) {
+    let finishLoading: () => void = () => {};
+    const loaded = new Promise<void>((resolve) => (finishLoading = resolve));
+    const createClient = vi.fn(async () => {
+      await loaded;
+      return fake.client;
+    });
+    return { createClient, finishLoading: () => act(async () => finishLoading()) };
+  }
+
+  function renderBox(createClient: ReturnType<typeof slowSdk>["createClient"]) {
+    return render(
+      <QueryClientProvider client={new QueryClient()}>
+        <TestCall createClient={createClient} />
+      </QueryClientProvider>,
+    );
+  }
+
+  it("never starts if the user leaves while the SDK loads", async () => {
+    withKeys();
+    const fake = fakeClient();
+    const sdk = slowSdk(fake);
+    const { unmount } = renderBox(sdk.createClient);
+
+    await userEvent.click(screen.getByRole("button", { name: "Place a test order" }));
+    expect(sdk.createClient).toHaveBeenCalled();
+    unmount();
+    await sdk.finishLoading();
+    expect(fake.raw.start).not.toHaveBeenCalled();
+  });
+
+  it("can be cancelled with End call while connecting", async () => {
+    withKeys();
+    const fake = fakeClient();
+    const sdk = slowSdk(fake);
+    renderBox(sdk.createClient);
+
+    await userEvent.click(screen.getByRole("button", { name: "Place a test order" }));
+    await userEvent.click(screen.getByRole("button", { name: "End call" }));
+    await sdk.finishLoading();
+    expect(fake.raw.start).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Place a test order" })).toBeTruthy();
+  });
+
+  it("hangs up if the user left while it was connecting", async () => {
+    withKeys();
+    const fake = fakeClient();
+    let connected: () => void = () => {};
+    fake.raw.start.mockImplementationOnce(() => new Promise((resolve) => (connected = () => resolve(null))));
+    const { unmount } = renderBox(vi.fn(async () => fake.client));
+
+    await userEvent.click(screen.getByRole("button", { name: "Place a test order" }));
+    expect(fake.raw.start).toHaveBeenCalled();
+    unmount();
+    fake.raw.stop.mockClear();
+    await act(async () => connected());
+    expect(fake.raw.stop).toHaveBeenCalled();
+  });
+});
+
 describe("vapiClassOf", () => {
   class Fake {}
   it("finds the SDK class however the bundler wrapped the CommonJS module", async () => {
