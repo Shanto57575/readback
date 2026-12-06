@@ -4,6 +4,7 @@ import express, { type Express } from "express";
 import type { Logger } from "pino";
 import { pinoHttp } from "pino-http";
 import { originCheck } from "./auth/origin-check.js";
+import { defaultLimiters, type AppLimiters } from "./auth/rate-limit.js";
 import { blockReadOnlyWrites, requireAuth } from "./auth/require-auth.js";
 import type { PrismaClient } from "./db.js";
 import { errorHandler, notFoundHandler } from "./errors.js";
@@ -38,6 +39,7 @@ export type AppDeps = {
   voiceBudgetMicros?: number; // VOICE_DAILY_BUDGET_USD in USD millionths; 1 USD when missing
   vapiCaptureDir?: string; // VAPI_CAPTURE_DIR (dev only): save real Vapi request bodies there
   recordingLink?: RecordingLink; // from VAPI_PRIVATE_KEY; recordings are unavailable without it
+  limiters?: AppLimiters; // rate limits; tests pass small ones
 };
 
 export function createApp(deps: AppDeps): Express {
@@ -58,9 +60,10 @@ export function createApp(deps: AppDeps): Express {
   app.use(createHealthRouter(() => prisma.$queryRaw`SELECT 1`));
   app.use(createWebhookRouter({ prisma, logger, secretEncKey, processor, captureDir: deps.vapiCaptureDir }));
   app.use(createToolsRouter({ prisma, logger, secretEncKey, captureDir: deps.vapiCaptureDir }));
+  const limiters = deps.limiters ?? defaultLimiters();
   const demo = deps.demo ?? { enabled: false, send: async () => 404 };
-  app.use(createDemoRouter({ prisma, secretEncKey, processor, ...demo }));
-  app.use(createAuthRouter({ prisma, isProduction }));
+  app.use(createDemoRouter({ prisma, secretEncKey, processor, ...demo, limiter: limiters.simulationsPerRestaurant }));
+  app.use(createAuthRouter({ prisma, isProduction, limiters }));
   app.use(createMeRouter(prisma));
   app.use(createRestaurantRouter(prisma));
   app.use("/api/calls", requireAuth(prisma), createCallsRouter(prisma, deps.recordingLink));

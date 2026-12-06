@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Router } from "express";
 import { z } from "zod";
+import { refuseIfLimited, type RateLimiter } from "../auth/rate-limit.js";
 import { getAuth, requireAuth } from "../auth/require-auth.js";
 import type { PrismaClient } from "../db.js";
 import { HttpError } from "../errors.js";
@@ -18,13 +19,14 @@ type Deps = {
   processor: EventProcessor;
   enabled: boolean; // DEMO_MODE=true
   send: DemoSender;
+  limiter: RateLimiter; // simulations per restaurant
 };
 
 const simulateSchema = z.object({ scenario: z.string().optional() });
 
 // Demo mode: "Simulate call" pushes a scenario through the real tool and webhook routes, signed
 // like Vapi, so a demo works with zero voice credit. Off unless DEMO_MODE=true.
-export function createDemoRouter({ prisma, secretEncKey, processor, enabled, send }: Deps): Router {
+export function createDemoRouter({ prisma, secretEncKey, processor, enabled, send, limiter }: Deps): Router {
   const router = Router();
 
   router.get("/api/demo", requireAuth(prisma), (_req, res) => {
@@ -34,6 +36,8 @@ export function createDemoRouter({ prisma, secretEncKey, processor, enabled, sen
   router.post("/api/demo/simulate", requireAuth(prisma), async (req, res) => {
     if (!enabled) throw new HttpError(404, "NOT_FOUND", "Demo mode is off");
     const { restaurantId } = getAuth(req);
+    refuseIfLimited(res, [[limiter, restaurantId]]);
+    limiter.hit(restaurantId);
     const { scenario: wanted } = simulateSchema.parse(req.body ?? {});
     const scenario = wanted
       ? DEMO_SCENARIOS.find((candidate) => candidate.id === wanted)

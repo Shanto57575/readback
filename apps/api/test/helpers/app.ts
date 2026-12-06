@@ -1,5 +1,6 @@
 import request from "supertest";
 import { createApp } from "../../src/app.js";
+import { createRateLimiter, type AppLimiters } from "../../src/auth/rate-limit.js";
 import { parseEncKey } from "../../src/crypto/secret-box.js";
 import { createLogger } from "../../src/logger.js";
 import { createEventProcessor, type EventProcessor } from "../../src/processing/event-processor.js";
@@ -16,7 +17,7 @@ export const testLogger = createLogger("test");
 
 // The real app wired to the test database, with logging silenced. Pass a processor to control
 // when webhook events are processed; by default they are processed for real.
-export function createTestApp(processor?: EventProcessor, options: { demo?: boolean; voiceBudgetMicros?: number; vapiCaptureDir?: string; recordingLink?: RecordingLink } = {}) {
+export function createTestApp(processor?: EventProcessor, options: { demo?: boolean; voiceBudgetMicros?: number; vapiCaptureDir?: string; recordingLink?: RecordingLink; limiters?: AppLimiters } = {}) {
   // Demo traffic is sent to this same app through Supertest instead of a real port.
   const send = async (r: { url: string; headers: Record<string, string>; body: string }) =>
     (await request(app).post(r.url).set(r.headers).send(r.body)).status;
@@ -33,8 +34,15 @@ export function createTestApp(processor?: EventProcessor, options: { demo?: bool
     voiceBudgetMicros: options.voiceBudgetMicros,
     vapiCaptureDir: options.vapiCaptureDir,
     recordingLink: options.recordingLink,
+    limiters: options.limiters ?? looseLimiters(),
   });
   return app;
+}
+
+// Tests register many owners from one IP; only the rate-limit tests use real limits.
+export function looseLimiters(): AppLimiters {
+  const loose = () => createRateLimiter({ limit: 1_000_000, windowMs: 60_000 });
+  return { loginFailuresPerEmail: loose(), loginsPerIp: loose(), registersPerIp: loose(), simulationsPerRestaurant: loose() };
 }
 
 // A supertest agent keeps cookies between requests, like a browser.
