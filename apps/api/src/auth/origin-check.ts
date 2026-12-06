@@ -11,8 +11,10 @@ const EXEMPT_PREFIXES = ["/api/webhooks/", "/api/vapi/"];
 export function originCheck(webOrigin: string): RequestHandler {
   return (req, _res, next) => {
     if (!MUTATING_METHODS.has(req.method)) return next();
-    if (!req.path.startsWith("/api/")) return next();
-    if (EXEMPT_PREFIXES.some((prefix) => req.path.startsWith(prefix))) return next();
+    // Express matches routes case-insensitively, so /API/... reaches the same handlers.
+    const path = req.path.toLowerCase();
+    if (!path.startsWith("/api/")) return next();
+    if (EXEMPT_PREFIXES.some((prefix) => path.startsWith(prefix))) return next();
 
     if (req.get("Origin") !== webOrigin) {
       throw new HttpError(403, "FORBIDDEN_ORIGIN", "Request origin is not allowed");
