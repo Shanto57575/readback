@@ -1,4 +1,4 @@
-import { verifyCall } from "@readback/verifier";
+import { verifyCall, type Finding } from "@readback/verifier";
 import type { Logger } from "pino";
 import type { PrismaClient } from "../db.js";
 import type { Prisma } from "../generated/prisma/client.js";
@@ -76,20 +76,37 @@ async function applyEvent(
         menu,
         ticketCreated: ticket !== null,
       });
-      await tx.finding.deleteMany({ where: { callId: call.id } });
-      await tx.finding.createMany({
-        data: findings.map(({ code, severity, message, evidence }) => ({
-          restaurantId,
-          callId: call.id,
-          code,
-          severity,
-          message,
-          evidence: evidence as Prisma.InputJsonValue,
-        })),
-      });
+      await replaceFindings(tx, restaurantId, call.id, findings);
     },
     { timeout: 20_000 },
   );
+}
+
+// A call can be processed again (a late real report after reconcile, a retry). That must not
+// undo a reviewer's work: a new finding with the same code and message keeps the old review.
+async function replaceFindings(tx: Tx, restaurantId: string, callId: string, findings: Finding[]): Promise<void> {
+  const reviewed = await tx.finding.findMany({
+    where: { callId, reviewStatus: { not: "open" } },
+    select: { code: true, message: true, reviewStatus: true, reviewedAt: true },
+  });
+  const reviewOf = new Map(reviewed.map((finding) => [`${finding.code}|${finding.message}`, finding]));
+
+  await tx.finding.deleteMany({ where: { callId } });
+  await tx.finding.createMany({
+    data: findings.map(({ code, severity, message, evidence }) => {
+      const review = reviewOf.get(`${code}|${message}`);
+      return {
+        restaurantId,
+        callId,
+        code,
+        severity,
+        message,
+        evidence: evidence as Prisma.InputJsonValue,
+        reviewStatus: review?.reviewStatus ?? "open",
+        reviewedAt: review?.reviewedAt ?? null,
+      };
+    }),
+  });
 }
 
 async function replaceSnapshots(tx: Tx, callId: string, snapshots: Snapshots): Promise<void> {
