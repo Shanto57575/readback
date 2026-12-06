@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
 
+# The job only reads the code: the token it gets can't push or change the repository.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -60,3 +64,7 @@ jobs:
       # The db test project applies migrations (prisma migrate deploy) before it runs.
       - name: Test
         run: pnpm test
+
+      # The web bundle Vercel deploys: catches a bundling break before it reaches main.
+      - name: Build
+        run: pnpm build
