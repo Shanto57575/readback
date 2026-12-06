@@ -15,7 +15,10 @@ model KitchenTicket {
   items          Json // ResolvedLine[]
   total          Int // minor units
   status         TicketStatus @default(new)
-  idempotencyKey String // `${providerCallId}:${toolCallId}`: a repeated tool call makes no second ticket
+  idempotencyKey String // `${providerCallId}:${toolCallId}` of the latest tool call: a repeated one makes no second ticket
+  // Every tool call key this ticket has answered, so a resent older call can't bring back the
+  // order it replaced.
+  idempotencyKeys String[] @default([])
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
@@ -24,6 +27,7 @@ model KitchenTicket {
 
   @@unique([restaurantId, idempotencyKey])
   @@index([restaurantId, id])
+  @@index([restaurantId, providerCallId])
   @@index([callId])
 }
 
