@@ -24,7 +24,7 @@ export type SubmitOrderInput = {
 export async function submitOrder(prisma: PrismaClient, input: SubmitOrderInput): Promise<ToolResult> {
   const { restaurantId, currency, providerCallId, toolCallId } = input;
   const idempotencyKey = `${providerCallId}:${toolCallId}`;
-  const existing = await findTicket(prisma, restaurantId, idempotencyKey);
+  const existing = await findAnsweredTicket(prisma, restaurantId, providerCallId, idempotencyKey);
   if (existing) return { toolCallId, result: submittedMessage(existing.total, currency, existing.id) };
 
   const args = submitOrderArgsSchema.safeParse(parseArguments(input.rawArguments));
@@ -56,9 +56,10 @@ export function parseArguments(raw: unknown): unknown {
   }
 }
 
-const findTicket = (prisma: PrismaClient, restaurantId: string, idempotencyKey: string) =>
-  prisma.kitchenTicket.findUnique({
-    where: { restaurantId_idempotencyKey: { restaurantId, idempotencyKey } },
+// The ticket that already answered this tool call, even if a later call replaced its order since.
+const findAnsweredTicket = (prisma: PrismaClient, restaurantId: string, providerCallId: string, idempotencyKey: string) =>
+  prisma.kitchenTicket.findFirst({
+    where: { restaurantId, providerCallId, idempotencyKeys: { has: idempotencyKey } },
     select: { id: true, total: true },
   });
 
@@ -75,12 +76,13 @@ async function saveTicket(prisma: PrismaClient, ticket: NewTicket) {
     select: { id: true },
   });
   if (open) {
-    const updated = await prisma.kitchenTicket.update({
-      where: { id: open.id },
-      data: { idempotencyKey, items: lines, total },
-      select: { id: true, total: true },
+    // `status: "new"` again: if the kitchen started it in between, nothing changes and the new
+    // order gets its own ticket below.
+    const { count } = await prisma.kitchenTicket.updateMany({
+      where: { id: open.id, status: "new" },
+      data: { idempotencyKey, idempotencyKeys: { push: idempotencyKey }, items: lines, total },
     });
-    return { ...updated, replaced: true };
+    if (count === 1) return { id: open.id, total, replaced: true };
   }
 
   const call = await prisma.call.findUnique({
@@ -89,14 +91,14 @@ async function saveTicket(prisma: PrismaClient, ticket: NewTicket) {
   });
   try {
     const created = await prisma.kitchenTicket.create({
-      data: { restaurantId, providerCallId, idempotencyKey, callId: call?.id, items: lines, total },
+      data: { restaurantId, providerCallId, idempotencyKey, idempotencyKeys: [idempotencyKey], callId: call?.id, items: lines, total },
       select: { id: true, total: true },
     });
     return { ...created, replaced: false };
   } catch (err) {
     // The same tool call arrived twice at the same moment: the first one won.
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
-      const winner = await findTicket(prisma, restaurantId, idempotencyKey);
+      const winner = await findAnsweredTicket(prisma, restaurantId, providerCallId, idempotencyKey);
       if (winner) return { ...winner, replaced: false };
     }
     throw err;
