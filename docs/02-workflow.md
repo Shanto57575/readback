@@ -45,7 +45,7 @@ git push origin phase-N
 ## CI
 
 `.github/workflows/ci.yml` runs on every pull request and on every push to `main`:
-`pnpm install`, `pnpm typecheck`, `pnpm lint`, `pnpm test`.
+`pnpm install`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`.
 
 - CI uses a **Postgres 16 service container**, never Neon. CI never touches the Neon branches or
   uses Neon compute.
