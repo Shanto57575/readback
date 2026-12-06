@@ -4,7 +4,7 @@ import express, { type Express } from "express";
 import type { Logger } from "pino";
 import { pinoHttp } from "pino-http";
 import { originCheck } from "./auth/origin-check.js";
-import { requireAuth } from "./auth/require-auth.js";
+import { blockReadOnlyWrites, requireAuth } from "./auth/require-auth.js";
 import type { PrismaClient } from "./db.js";
 import { errorHandler, notFoundHandler } from "./errors.js";
 import { createDemoRouter, type DemoSender } from "./demo/demo.route.js";
@@ -71,12 +71,14 @@ export function createApp(deps: AppDeps): Express {
   app.use(
     "/api/connections",
     requireAuth(prisma),
+    blockReadOnlyWrites,
     createConnectionRouter({ prisma, secretEncKey, publicApiUrl }),
   );
-  // Every menu route needs a login.
+  // Every menu route needs a login; the read-only demo login may only read the menu.
   app.use(
     "/api/menu",
     requireAuth(prisma),
+    blockReadOnlyWrites,
     createMenuItemsRouter(prisma),
     createMenuModifiersRouter(prisma),
   );

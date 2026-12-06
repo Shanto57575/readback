@@ -3,6 +3,7 @@ model User {
   restaurantId String
   email        String   @unique
   passwordHash String
+  readOnly     Boolean  @default(false) // the public demo login: may look and review, not change setup
   createdAt    DateTime @default(now())
 
   restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)

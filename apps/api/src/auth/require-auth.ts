@@ -3,7 +3,7 @@ import type { PrismaClient } from "../db.js";
 import { HttpError } from "../errors.js";
 import { readSessionId } from "./session.js";
 
-export type AuthContext = { userId: string; restaurantId: string };
+export type AuthContext = { userId: string; restaurantId: string; readOnly: boolean };
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -24,7 +24,7 @@ export function requireAuth(prisma: PrismaClient): RequestHandler {
 
     const session = await prisma.session.findUnique({
       where: { id: sessionId },
-      include: { user: { select: { id: true, restaurantId: true } } },
+      include: { user: { select: { id: true, restaurantId: true, readOnly: true } } },
     });
     if (!session) throw unauthenticated();
 
@@ -33,10 +33,19 @@ export function requireAuth(prisma: PrismaClient): RequestHandler {
       throw unauthenticated();
     }
 
-    req.auth = { userId: session.user.id, restaurantId: session.user.restaurantId };
+    const { id: userId, restaurantId, readOnly } = session.user;
+    req.auth = { userId, restaurantId, readOnly };
     next();
   };
 }
+
+// Mounted after requireAuth: a read-only login (the public demo) may read but not change data.
+export const blockReadOnlyWrites: RequestHandler = (req, _res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD" && getAuth(req).readOnly) {
+    throw new HttpError(403, "READ_ONLY", "The demo account can't change this. Register your own restaurant to edit it.");
+  }
+  next();
+};
 
 // For handlers mounted after requireAuth.
 export function getAuth(req: Request): AuthContext {

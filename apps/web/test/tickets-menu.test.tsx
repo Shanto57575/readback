@@ -138,4 +138,16 @@ describe("menu page", () => {
     await userEvent.upload(screen.getByLabelText("Menu file"), new File(["{oops"], "bad.json", { type: "application/json" }));
     expect((await screen.findByRole("alert")).textContent).toBe("bad.json is not valid JSON.");
   });
+
+  it("locks editing for the read-only demo login but keeps the phrase tester", async () => {
+    const readOnlyMe = () => Response.json({ ...DEMO_ME, user: { ...DEMO_ME.user, readOnly: true } });
+    mockApi({ "GET /api/me": readOnlyMe, "GET /api/menu": () => Response.json(dhakaMenuResponse()) });
+    renderApp("/menu");
+    const veggie = await screen.findByRole("article", { name: "Veggie Burger" });
+
+    expect(screen.getByRole("note").textContent).toContain("read-only");
+    expect(screen.queryByLabelText("Menu file")).toBeNull();
+    expect((within(veggie).getByRole("button", { name: "Unavailable" }) as HTMLButtonElement).matches(":disabled")).toBe(true);
+    expect((screen.getByLabelText("Phrase") as HTMLInputElement).matches(":disabled")).toBe(false);
+  });
 });
