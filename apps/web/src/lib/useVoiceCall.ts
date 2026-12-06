@@ -40,13 +40,24 @@ export function useVoiceCall({ publicKey, assistantId }: Config, createClient: C
   const [volume, setVolume] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const client = useRef<VoiceClient | null>(null);
+  // Starting takes two awaits (load the SDK, connect). Leaving the page or pressing "End call"
+  // during them must not leave a call running: an open call keeps costing credit.
+  const mounted = useRef(false);
+  const stopRequested = useRef(false);
+  const cancelled = () => !mounted.current || stopRequested.current;
 
   const start = useCallback(async () => {
+    if (!mounted.current) return; // e.g. the budget check finished after the user left
+    stopRequested.current = false;
     setState("connecting");
     setError(null);
     try {
       const vapi = client.current ?? (await createClient(publicKey));
       client.current = vapi;
+      if (cancelled()) {
+        setState("idle");
+        return;
+      }
       vapi.removeAllListeners();
       vapi.on("call-start", () => setState("live"));
       vapi.on("call-end", () => {
@@ -56,6 +67,7 @@ export function useVoiceCall({ publicKey, assistantId }: Config, createClient: C
       vapi.on("volume-level", setVolume);
       vapi.on("error", (err) => fail(err));
       await vapi.start(assistantId);
+      if (cancelled()) await vapi.stop();
     } catch (err) {
       fail(err);
     }
@@ -68,17 +80,19 @@ export function useVoiceCall({ publicKey, assistantId }: Config, createClient: C
   }, [assistantId, createClient, publicKey]);
 
   const stop = useCallback(async () => {
+    stopRequested.current = true;
     await client.current?.stop();
   }, []);
 
-  // Leaving the dashboard ends a running call: an open call keeps costing credit.
-  useEffect(
-    () => () => {
+  // Leaving the dashboard ends a running call, and stops one that is still starting.
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
       void client.current?.stop();
       client.current?.removeAllListeners();
-    },
-    [],
-  );
+    };
+  }, []);
 
   return { state, volume, error, start, stop };
 }

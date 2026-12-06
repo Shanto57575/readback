@@ -65,7 +65,7 @@ function TestCallBox({ publicKey, assistantId, createClient }: BoxProps) {
         {call.state === "live" && <span className="ml-auto size-2 animate-pulse rounded-full bg-red-400" aria-hidden="true" />}
       </p>
       {busy ? (
-        <Button size="sm" className="bg-none bg-red-500 text-white shadow-none hover:bg-red-500/90" onClick={() => void call.stop()} disabled={call.state === "connecting"}>
+        <Button size="sm" className="bg-none bg-red-500 text-white shadow-none hover:bg-red-500/90" onClick={() => void call.stop()}>
           End call
         </Button>
       ) : (
