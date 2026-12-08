@@ -27,6 +27,7 @@ function callDetail(overrides: Partial<CallDetail> = {}): CallDetail {
     },
     findings: [finding()],
     tickets: [{ id: "t1", callId: "c1", providerCallId: "call-1", items: [], total: 56000, status: "new", createdAt: "2026-11-20T12:01:00.000Z" }],
+    latency: null,
     ...overrides,
   };
 }
@@ -68,6 +69,37 @@ describe("call detail", () => {
     renderApp("/calls/c1");
     expect(await screen.findByText("No findings: every check passed.")).toBeTruthy();
     expect(screen.queryByLabelText("Call recording")).toBeNull();
+  });
+
+  it("shows latency per turn with p50 and p95, and – for a stage that was not measured", async () => {
+    const stages = { sttMs: 450, llmMs: 646, ttsMs: 698, endpointingMs: 433, totalMs: 2255 };
+    const latency = {
+      turns: [
+        { turn: 1, ...stages },
+        { turn: 2, sttMs: 573, llmMs: null, ttsMs: null, endpointingMs: 460, totalMs: 3046 },
+      ],
+      p50: stages,
+      p95: { ...stages, totalMs: 3046 },
+    };
+    api(() => Response.json(callDetail({ latency })));
+    renderApp("/calls/c1");
+
+    const table = await screen.findByRole("table", { name: "Turn latency" });
+    const rows = within(table).getAllByRole("row").map((row) => row.textContent);
+    expect(rows).toEqual([
+      "TurnEndpointingSTTLLMTTSTotal",
+      "1433 ms450 ms646 ms698 ms2255 ms",
+      "2460 ms573 ms––3046 ms",
+      "p50433 ms450 ms646 ms698 ms2255 ms",
+      "p95433 ms450 ms646 ms698 ms3046 ms",
+    ]);
+  });
+
+  it("leaves out the latency panel when the call has no latency", async () => {
+    api(() => Response.json(callDetail()));
+    renderApp("/calls/c1");
+    await screen.findByRole("table", { name: "Order diff" });
+    expect(screen.queryByRole("table", { name: "Turn latency" })).toBeNull();
   });
 
   it("shows not found for a call of another restaurant", async () => {

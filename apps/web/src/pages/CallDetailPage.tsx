@@ -10,6 +10,7 @@ import { useMenu } from "@/api/menu";
 import { CallFindings } from "@/components/calls/CallFindings";
 import { OrderDiff } from "@/components/calls/OrderDiff";
 import { Transcript } from "@/components/calls/Transcript";
+import { TurnLatency } from "@/components/calls/TurnLatency";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/PageState";
 import { Panel } from "@/components/Panel";
 import { Badge } from "@/components/ui/badge";
@@ -55,6 +56,12 @@ export function CallDetailPage() {
       <Panel title={`Findings (${data.findings.length})`}>
         <CallFindings findings={data.findings} currency={currency} />
       </Panel>
+
+      {data.latency && (
+        <Panel title="Latency per turn" description="How long the caller waited each time, as Vapi measured it. – means not measured.">
+          <TurnLatency latency={data.latency} />
+        </Panel>
+      )}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Panel title="Transcript" description="As the transcriber heard it.">

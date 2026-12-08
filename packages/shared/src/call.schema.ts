@@ -33,6 +33,23 @@ export type CallSummary = {
   ticketStatus: "new" | "preparing" | "ready" | "done" | null; // the latest ticket's
 };
 
+// How long each stage of one conversation turn took, in milliseconds. null = the provider did
+// not measure it (shown as "–", never as 0).
+export const latencyStagesSchema = z.object({
+  sttMs: z.number().nonnegative().nullable(), // speech-to-text
+  llmMs: z.number().nonnegative().nullable(), // the model's answer
+  ttsMs: z.number().nonnegative().nullable(), // text-to-speech
+  endpointingMs: z.number().nonnegative().nullable(), // waiting to be sure the caller finished
+  totalMs: z.number().nonnegative().nullable(), // caller stops talking -> agent starts talking
+});
+export const turnLatencySchema = latencyStagesSchema.extend({ turn: z.number().int().positive() });
+export const turnLatenciesSchema = z.array(turnLatencySchema);
+
+export type LatencyStages = z.infer<typeof latencyStagesSchema>;
+export type TurnLatency = z.infer<typeof turnLatencySchema>;
+// Per call: every turn, plus the median (p50) and p95 of each stage over the measured turns.
+export type CallLatency = { turns: TurnLatency[]; p50: LatencyStages; p95: LatencyStages };
+
 export type SnapshotResponse = {
   items: ExtractedLineInput[];
   statedTotal: number | null; // minor units
@@ -45,4 +62,5 @@ export type CallDetail = Omit<CallSummary, "openFindings" | "findingCounts" | "t
   snapshots: { requested: SnapshotResponse | null; confirmed: SnapshotResponse | null; sent: SnapshotResponse | null };
   findings: FindingResponse[]; // high severity first
   tickets: TicketResponse[];
+  latency: CallLatency | null; // null when the report had no per-turn metrics
 };

@@ -1,3 +1,4 @@
+import type { Logger } from "pino";
 import request from "supertest";
 import { createApp } from "../../src/app.js";
 import { createRateLimiter, type AppLimiters } from "../../src/auth/rate-limit.js";
@@ -17,13 +18,13 @@ export const testLogger = createLogger("test");
 
 // The real app wired to the test database, with logging silenced. Pass a processor to control
 // when webhook events are processed; by default they are processed for real.
-export function createTestApp(processor?: EventProcessor, options: { demo?: boolean; voiceBudgetMicros?: number; vapiCaptureDir?: string; recordingLink?: RecordingLink; limiters?: AppLimiters } = {}) {
+export function createTestApp(processor?: EventProcessor, options: { demo?: boolean; voiceBudgetMicros?: number; vapiCaptureDir?: string; recordingLink?: RecordingLink; limiters?: AppLimiters; logger?: Logger } = {}) {
   // Demo traffic is sent to this same app through Supertest instead of a real port.
   const send = async (r: { url: string; headers: Record<string, string>; body: string }) =>
     (await request(app).post(r.url).set(r.headers).send(r.body)).status;
   const app = createApp({
     prisma: getTestPrisma(),
-    logger: testLogger,
+    logger: options.logger ?? testLogger,
     webOrigin: TEST_WEB_ORIGIN,
     sessionSecret: "test-session-secret-that-is-at-least-32-chars",
     isProduction: false,

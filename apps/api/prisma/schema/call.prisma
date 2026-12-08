@@ -16,6 +16,7 @@ model Call {
   transcriberConfig  String? // label used by the phase-4 experiment
   recordingUrl       String? // artifact.recordingUrl (http/https only)
   raw                Json? // latest raw payload; null when the tool created the call first
+  turnLatencies      Json? // TurnLatency[]: STT/LLM/TTS ms per turn from artifact.performanceMetrics
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 

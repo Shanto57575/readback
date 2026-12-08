@@ -60,6 +60,7 @@ function callFields(existing: ExistingCall, event: NormalizedCall) {
     summaryEn: event.summary,
     detectedLanguage: event.detectedLanguage,
     transcriberConfig: event.transcriberConfig,
+    turnLatencies: event.turnLatencies as Prisma.InputJsonValue | undefined,
     raw: isReport || fillGap ? (event.raw as Prisma.InputJsonValue) : undefined,
   };
 }

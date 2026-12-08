@@ -5,6 +5,7 @@ import type { PrismaClient } from "../db.js";
 import { notFound } from "../menu/db-errors.js";
 import type { RecordingLink } from "../vapi/recording.js";
 import { createdAtRange } from "./date-range.js";
+import { toCallLatency } from "./latency.js";
 import { afterCursor, countForPage, newestFirst, pageWindow, toPage } from "./pagination.js";
 import { findingCallSelect, toCallBase, toFinding, toSnapshots, toTicket } from "./read-mappers.js";
 
@@ -37,7 +38,7 @@ export function createCallsRouter(prisma: PrismaClient, recordingLink?: Recordin
         where: { ...where, ...afterCursor(query) },
         orderBy: newestFirst,
         ...pageWindow(query),
-        omit: { raw: true, transcriptOriginal: true, summaryEn: true },
+        omit: { raw: true, transcriptOriginal: true, summaryEn: true, turnLatencies: true },
         include: {
           findings: { select: { severity: true, reviewStatus: true } },
           tickets: { select: { status: true }, orderBy: newestFirst, take: 1 },
@@ -73,6 +74,7 @@ export function createCallsRouter(prisma: PrismaClient, recordingLink?: Recordin
       snapshots: toSnapshots(call.snapshots),
       findings: call.findings.map(toFinding),
       tickets: call.tickets.map(toTicket),
+      latency: toCallLatency(call.turnLatencies),
     };
     res.json(detail);
   });
