@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, apiFetch } from "../src/api/client";
+import { ApiError, apiFetch, NETWORK_MESSAGE, SERVER_MESSAGE } from "../src/api/client";
 
 function mockFetch(response: Response) {
   const fetchMock = vi.fn(async () => response);
@@ -57,5 +57,36 @@ describe("apiFetch", () => {
     mockFetch(new Response("Bad Gateway", { status: 502 }));
     const error = await apiFetch("/api/me").catch((e) => e);
     expect(error).toMatchObject({ status: 502, code: "UNKNOWN_ERROR" });
+  });
+});
+
+describe("error messages people see", () => {
+  const shownMessage = async () => ((await apiFetch("/api/auth/login").catch((e) => e)) as ApiError).message;
+
+  it.each([500, 502, 503, 504])("shows one plain sentence for a %i, never the status code", async (status) => {
+    mockFetch(new Response("<html>502</html>", { status }));
+    expect(await shownMessage()).toBe(SERVER_MESSAGE);
+  });
+
+  it("hides the API's own wording for a 500", async () => {
+    mockFetch(Response.json({ error: { code: "INTERNAL_ERROR", message: "Something went wrong" } }, { status: 500 }));
+    expect(await shownMessage()).toBe(SERVER_MESSAGE);
+  });
+
+  it("keeps the API's message for a mistake the user can fix", async () => {
+    mockFetch(Response.json({ error: { code: "INVALID_CREDENTIALS", message: "Invalid email or password" } }, { status: 401 }));
+    expect(await shownMessage()).toBe("Invalid email or password");
+  });
+
+  it("asks to wait on a 429 without a message", async () => {
+    mockFetch(new Response(null, { status: 429 }));
+    expect(await shownMessage()).toBe("Too many attempts. Please wait a moment and try again.");
+  });
+
+  it("says the server can't be reached when the request never gets an answer", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
+    const error = await apiFetch("/api/me").catch((e) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 0, code: "NETWORK_ERROR", message: NETWORK_MESSAGE });
   });
 });

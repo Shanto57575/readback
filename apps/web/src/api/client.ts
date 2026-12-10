@@ -22,7 +22,9 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
     init.body = JSON.stringify(body);
   }
 
-  const res = await fetch(path, init);
+  const res = await fetch(path, init).catch(() => {
+    throw new ApiError(0, "NETWORK_ERROR", NETWORK_MESSAGE);
+  });
   if (res.status === 204) return undefined as T;
 
   const data: unknown = await res.json().catch(() => null);
@@ -30,9 +32,17 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   return data as T;
 }
 
+// What people see when the problem is not theirs to fix. Never a status code or a server detail.
+export const SERVER_MESSAGE = "Something went wrong. Please try again.";
+export const NETWORK_MESSAGE = "Can't reach Readback. Check your internet connection and try again.";
+const RATE_LIMIT_MESSAGE = "Too many attempts. Please wait a moment and try again.";
+
+// A 4xx message from our API is meant for the user ("Invalid email or password") and is kept.
+// A 5xx (our API failed, or the host in front of it got no answer) always gets SERVER_MESSAGE.
 function toApiError(status: number, data: unknown): ApiError {
   const error = (data as { error?: { code?: unknown; message?: unknown } } | null)?.error;
   const code = typeof error?.code === "string" ? error.code : "UNKNOWN_ERROR";
-  const message = typeof error?.message === "string" ? error.message : `Request failed (${status})`;
-  return new ApiError(status, code, message);
+  if (status >= 500) return new ApiError(status, code, SERVER_MESSAGE);
+  if (typeof error?.message === "string") return new ApiError(status, code, error.message);
+  return new ApiError(status, code, status === 429 ? RATE_LIMIT_MESSAGE : SERVER_MESSAGE);
 }
