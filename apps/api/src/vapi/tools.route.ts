@@ -3,7 +3,7 @@ import type { Logger } from "pino";
 import type { PrismaClient } from "../db.js";
 import { HttpError } from "../errors.js";
 import { checkOrder } from "../tools/check-order.js";
-import { submitOrder, type ToolResult } from "../tools/submit-order.js";
+import { submitOrder, type SubmitOrderInput, type ToolResult } from "../tools/submit-order.js";
 import { capturePayload } from "./capture.js";
 import { authenticateVapiRequest, parseJsonBody } from "./connection-auth.js";
 import { toolCallsSchema } from "./payload.schema.js";
@@ -37,12 +37,22 @@ export function createToolsRouter({ prisma, logger, secretEncKey, captureDir }: 
         toolCallId: toolCall.id,
         rawArguments: toolCall.function.arguments,
       };
-      if (toolCall.function.name === "check_order") results.push(await checkOrder(prisma, input));
-      else if (toolCall.function.name === "submit_order") results.push(await submitOrder(prisma, input));
-      else results.push({ toolCallId: toolCall.id, error: `Unknown tool: ${toolCall.function.name}` });
+      const tool = toolCall.function.name;
+      const started = performance.now();
+      const result = await runTool(prisma, tool, input);
+      // The agent waits for this answer before it speaks, so tool time adds to the turn latency.
+      const ms = Math.round(performance.now() - started);
+      logger.info({ tool, providerCallId: call.id, toolCallId: toolCall.id, ms, ok: "result" in result }, "tool call answered");
+      results.push(result);
     }
     res.json({ results });
   });
 
   return router;
+}
+
+function runTool(prisma: PrismaClient, tool: string, input: SubmitOrderInput): Promise<ToolResult> {
+  if (tool === "check_order") return checkOrder(prisma, input);
+  if (tool === "submit_order") return submitOrder(prisma, input);
+  return Promise.resolve({ toolCallId: input.toolCallId, error: `Unknown tool: ${tool}` });
 }

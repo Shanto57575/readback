@@ -19,7 +19,7 @@ type CallRow = {
   createdAt: Date;
 };
 
-type CallBase = Omit<CallDetail, "transcriptOriginal" | "summaryEn" | "snapshots" | "findings" | "tickets">;
+type CallBase = Omit<CallDetail, "transcriptOriginal" | "summaryEn" | "snapshots" | "findings" | "tickets" | "latency">;
 
 export function toCallBase(call: CallRow): CallBase {
   return {

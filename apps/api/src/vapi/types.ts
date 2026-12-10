@@ -1,3 +1,5 @@
+import type { TurnLatency } from "@readback/shared";
+
 // The provider-neutral shapes the processor works with. Only Vapi implements them for now;
 // the interface exists so a Retell adapter could be added without touching the processor.
 
@@ -29,6 +31,7 @@ export type NormalizedCall = {
   // Holds requestedOrder / confirmedOrder / confirmedTotal; checked by the processor.
   structuredData?: Record<string, unknown>;
   structuredDataSource?: StructuredDataSource;
+  turnLatencies?: TurnLatency[]; // STT/LLM/TTS ms per turn, when the provider measured them
   raw: unknown;
 };
 

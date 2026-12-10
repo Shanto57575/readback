@@ -6,6 +6,7 @@ import {
   statusUpdateSchema,
   type EndOfCallReport,
 } from "./payload.schema.js";
+import { turnLatenciesFromReport } from "./turn-latency.js";
 import type { NormalizedCall, StructuredDataSource, VoiceProviderAdapter } from "./types.js";
 
 // Vapi payload -> NormalizedCall. Every Vapi server message is { message: { type, call, ... } }.
@@ -79,6 +80,7 @@ function normalizeReport(message: EndOfCallReport, raw: unknown): NormalizedCall
     summary: message.analysis?.summary,
     transcriberConfig: transcriberLabelOf(message),
     ...structuredDataOf(message),
+    turnLatencies: turnLatenciesFromReport(raw),
     raw,
   };
 }
