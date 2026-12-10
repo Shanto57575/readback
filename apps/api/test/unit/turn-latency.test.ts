@@ -39,11 +39,8 @@ describe("reading turnLatencies from a report", () => {
   });
 });
 
-// TODO(human): remove `.skip` once toTurnLatency in src/vapi/turn-latency.ts is written.
-// Values are copied from bn-t1-s1-r2-eocr.json. Turn 4 is left out on purpose: it has
-// transcriberLatency 0 that is not listed as unmeasured, and how to show that is your call.
-// Add a test for it once you've decided.
-describe.skip("mapping one Vapi turn (TODO(human))", () => {
+// Values are copied from bn-t1-s1-r2-eocr.json.
+describe("mapping one Vapi turn", () => {
   const turns = turnLatenciesFromReport(captured("bn-t1-s1-r2-eocr"))!;
 
   it("renames the stages when every stage was measured", () => {
@@ -56,6 +53,10 @@ describe.skip("mapping one Vapi turn (TODO(human))", () => {
 
   it("gives null for an unmeasured stage even when Vapi sent a number for it", () => {
     expect(turns[0]).toEqual({ turn: 1, sttMs: null, llmMs: 563, ttsMs: 657, endpointingMs: 1501, totalMs: 3627 });
+  });
+
+  it("gives null for a 0 that Vapi did not flag: no real stage takes 0 ms", () => {
+    expect(turns[3]).toEqual({ turn: 4, sttMs: null, llmMs: null, ttsMs: null, endpointingMs: 1624, totalMs: 2949 });
   });
 
   it("gives null for a stage that is missing from the turn", () => {

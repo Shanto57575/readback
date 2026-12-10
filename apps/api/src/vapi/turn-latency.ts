@@ -41,17 +41,22 @@ export function turnLatenciesFromReport(raw: unknown): TurnLatency[] | undefined
 // One Vapi turn -> Readback's provider-neutral TurnLatency (the same shape a self-built
 // Twilio -> Deepgram -> LLM -> ElevenLabs pipeline will write later).
 //
-// TODO(human): write this mapping. Field names:
-//   transcriberLatency -> sttMs, modelLatency -> llmMs, voiceLatency -> ttsMs,
-//   endpointingLatency -> endpointingMs, turnLatency -> totalMs
-// A stage Vapi didn't measure must become null (shown as "–"), never 0. The names in
-// `unmeasured` seen so far are "transcriber", "model", "voice" and "endpointing". Two things to decide:
-//   1. In bn-t1-s1-r2 turn 1, transcriberLatency is 881 but "transcriber" is in `unmeasured`.
-//      Which one do you trust?
-//   2. In bn-t1-s1-r2 turn 4, transcriberLatency is 0 and is NOT in `unmeasured`. Is that a real
-//      0 ms, or also "not measured"?
-// The tests for this are in test/unit/turn-latency.test.ts ("mapping one Vapi turn"); remove the
-// `.skip` there once this is written. Until then every stage shows "–".
-export function toTurnLatency(_turn: VapiTurn, turn: number): TurnLatency {
-  return { turn, sttMs: null, llmMs: null, ttsMs: null, endpointingMs: null, totalMs: null };
+// A stage is null ("–" on the page, never 0) when:
+//   - Vapi lists it in `unmeasured`, even if it sent a number (bn-t1-s1-r2 turn 1 has
+//     transcriberLatency 881 with "transcriber" unmeasured: Vapi's own flag wins), or
+//   - the value is missing, or
+//   - the value is 0: no real stage takes 0 ms. bn-t1-s1-r2 turn 4 has transcriberLatency 0
+//     without the flag, on a turn where model and voice were unmeasured too.
+// The total is Vapi's turnLatency as sent: it has no `unmeasured` name.
+export function toTurnLatency(vapiTurn: VapiTurn, turn: number): TurnLatency {
+  const unmeasured = new Set(vapiTurn.unmeasured ?? []);
+  const stage = (name: string, ms: number | undefined) => (unmeasured.has(name) || !ms ? null : ms);
+  return {
+    turn,
+    sttMs: stage("transcriber", vapiTurn.transcriberLatency),
+    llmMs: stage("model", vapiTurn.modelLatency),
+    ttsMs: stage("voice", vapiTurn.voiceLatency),
+    endpointingMs: stage("endpointing", vapiTurn.endpointingLatency),
+    totalMs: vapiTurn.turnLatency ?? null,
+  };
 }

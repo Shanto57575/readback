@@ -37,8 +37,9 @@ describe("turn latency of a captured call", () => {
 
     const detail = await agent.get(`/api/calls/${summary.id}`).expect(200);
     expect(detail.body.latency.turns.map((turn: { turn: number }) => turn.turn)).toEqual([1, 2, 3]);
-    expect(Object.keys(detail.body.latency.p50).sort()).toEqual(["endpointingMs", "llmMs", "sttMs", "totalMs", "ttsMs"]);
-    expect(Object.keys(detail.body.latency.p95).sort()).toEqual(["endpointingMs", "llmMs", "sttMs", "totalMs", "ttsMs"]);
+    // Turns 2 and 3 have model and voice unmeasured, so LLM and TTS come from turn 1 only.
+    expect(detail.body.latency.p50).toEqual({ sttMs: 450, llmMs: 646, ttsMs: 698, endpointingMs: 433, totalMs: 2255 });
+    expect(detail.body.latency.p95).toEqual({ sttMs: 573, llmMs: 646, ttsMs: 698, endpointingMs: 460, totalMs: 3046 });
   });
 
   it("gives latency null for a call whose report had no metrics", async () => {
