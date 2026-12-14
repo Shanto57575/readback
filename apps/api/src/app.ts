@@ -14,7 +14,7 @@ import { createAuthRouter } from "./routes/auth.route.js";
 import { createCallsRouter } from "./routes/calls.route.js";
 import { createConnectionRouter } from "./routes/connection.route.js";
 import { createFindingsRouter } from "./routes/findings.route.js";
-import { createHealthRouter } from "./routes/health.route.js";
+import { createHealthRouter, LIVENESS_PATHS } from "./routes/health.route.js";
 import { createMeRouter } from "./routes/me.route.js";
 import { createMenuItemsRouter } from "./routes/menu-items.route.js";
 import { createMenuModifiersRouter } from "./routes/menu-modifiers.route.js";
@@ -52,7 +52,8 @@ export function createApp(deps: AppDeps): Express {
   // Behind Render's proxy in production, so `secure` cookies and req.protocol work.
   if (isProduction) app.set("trust proxy", 1);
 
-  app.use(pinoHttp({ logger }));
+  // A keep-awake pinger hits the liveness check every few minutes: no log line for those.
+  app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => LIVENESS_PATHS.includes(req.url?.split("?")[0] ?? "") } }));
   // An array makes `cors` send the allow-origin header only when the request's Origin matches.
   app.use(cors({ origin: [webOrigin], credentials: true }));
   app.use(cookieParser(sessionSecret));

@@ -86,9 +86,12 @@ export function reportFromCall(call: VapiCall): Prisma.InputJsonValue {
   return redactVapiPayload(JSON.parse(JSON.stringify({ message, reconciled: true }))) as Prisma.InputJsonValue;
 }
 
+// On startup (so calls missed while the server slept or restarted are recovered at boot) and
+// every 15 minutes. Returns a function that stops the loop.
 export function startReconcileLoop(run: () => Promise<number>, logger: Logger, intervalMs = RECONCILE_INTERVAL_MS) {
   const tick = () => void run().catch((err: unknown) => logger.error({ err }, "reconciliation failed"));
   tick();
   const timer = setInterval(tick, intervalMs);
+  timer.unref(); // never keeps the process alive on its own
   return () => clearInterval(timer);
 }

@@ -40,10 +40,12 @@ const server = app.listen(env.PORT, () => {
 });
 // Unprocessed webhook events are retried on startup and every 5 minutes.
 const stopRetryLoop = startRetryLoop(processor, logger);
-// Calls whose end-of-call report never arrived are fetched from Vapi on startup and every 15 min.
+// Calls whose end-of-call report never arrived (e.g. Vapi sent it while this server slept) are
+// fetched from Vapi on startup and every 15 min.
 const stopReconcileLoop = env.VAPI_PRIVATE_KEY
   ? startReconcileLoop(() => reconcileCalls({ prisma, processor, logger, listCalls: vapiListCalls(env.VAPI_PRIVATE_KEY!), now: new Date() }), logger)
   : () => {};
+if (!env.VAPI_PRIVATE_KEY) logger.warn("VAPI_PRIVATE_KEY is not set: calls missed while the API was down are not reconciled");
 
 async function shutdown(signal: string): Promise<void> {
   logger.info(`${signal} received, shutting down`);
