@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TestCall } from "@/components/TestCall";
+import type { Ping } from "@/lib/server-wake";
 import type { VoiceClient } from "@/lib/useVoiceCall";
 import { mockApi } from "./render-app";
 
@@ -28,14 +29,21 @@ function fakeClient() {
   return { client: client as unknown as VoiceClient, raw: client, emit };
 }
 
-function renderTestCall(createClient = vi.fn(async () => fakeClient().client)) {
+function renderTestCall(createClient = vi.fn(async () => fakeClient().client), ping?: Ping) {
   const queryClient = new QueryClient();
   render(
     <QueryClientProvider client={queryClient}>
-      <TestCall createClient={createClient} />
+      <TestCall createClient={createClient} ping={ping} />
     </QueryClientProvider>,
   );
   return createClient;
+}
+
+// The button is off until the API's liveness check answers.
+async function callButton(): Promise<HTMLButtonElement> {
+  const button = screen.getByRole<HTMLButtonElement>("button", { name: "Place a test order" });
+  await waitFor(() => expect(button.disabled).toBe(false));
+  return button;
 }
 
 function withKeys(spentMicros = 120_000) {
@@ -57,7 +65,7 @@ describe("live test call", () => {
     const fake = fakeClient();
     const createClient = renderTestCall(vi.fn(async () => fake.client));
 
-    await userEvent.click(screen.getByRole("button", { name: "Place a test order" }));
+    await userEvent.click(await callButton());
     expect(createClient).toHaveBeenCalledWith("public-key");
     expect(fake.raw.start).toHaveBeenCalledWith("assistant-1");
     expect(screen.getByRole("status").textContent).toBe("Connecting…");
@@ -78,7 +86,7 @@ describe("live test call", () => {
     const fake = fakeClient();
     const createClient = renderTestCall(vi.fn(async () => fake.client));
 
-    await userEvent.click(screen.getByRole("button", { name: "Place a test order" }));
+    await userEvent.click(await callButton());
     expect((await screen.findByRole("alert")).textContent).toContain("voice budget ($1.00) is used up");
     expect(fetchMock).toHaveBeenCalledWith("/api/voice/budget", expect.anything());
     expect(createClient).not.toHaveBeenCalled();
@@ -91,7 +99,7 @@ describe("live test call", () => {
     fake.raw.start.mockRejectedValueOnce(new Error("Permission denied"));
     renderTestCall(vi.fn(async () => fake.client));
 
-    await userEvent.click(screen.getByRole("button", { name: "Place a test order" }));
+    await userEvent.click(await callButton());
     expect((await screen.findByRole("alert")).textContent).toBe("Permission denied");
   });
 
@@ -99,9 +107,31 @@ describe("live test call", () => {
     withKeys();
     const fake = fakeClient();
     renderTestCall(vi.fn(async () => fake.client));
-    await userEvent.click(screen.getByRole("button", { name: "Place a test order" }));
+    await userEvent.click(await callButton());
     fake.emit("error", { errorMsg: "Meeting has ended" });
     expect(screen.getByRole("alert").textContent).toBe("Meeting has ended");
+  });
+});
+
+describe("a sleeping server", () => {
+  it("pings /api/health before the first call", async () => {
+    const fetchMock = withKeys();
+    renderTestCall();
+    await callButton();
+    expect(fetchMock).toHaveBeenCalledWith("/api/health", expect.objectContaining({ cache: "no-store" }));
+  });
+
+  it("shows 'Waking server…' and keeps the button off until the API answers", async () => {
+    withKeys();
+    const answers = [false, true];
+    const ping = vi.fn(async () => answers.shift() ?? true);
+    renderTestCall(undefined, ping);
+
+    expect((await screen.findByRole("status")).textContent).toMatch(/^Waking server…/);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Place a test order" }).disabled).toBe(true);
+    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/^Talk to the agent/), { timeout: 4000 });
+    expect((await callButton()).disabled).toBe(false);
+    expect(ping).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -131,7 +161,7 @@ describe("a call that is still starting", () => {
     const sdk = slowSdk(fake);
     const { unmount } = renderBox(sdk.createClient);
 
-    await userEvent.click(screen.getByRole("button", { name: "Place a test order" }));
+    await userEvent.click(await callButton());
     expect(sdk.createClient).toHaveBeenCalled();
     unmount();
     await sdk.finishLoading();
@@ -144,7 +174,7 @@ describe("a call that is still starting", () => {
     const sdk = slowSdk(fake);
     renderBox(sdk.createClient);
 
-    await userEvent.click(screen.getByRole("button", { name: "Place a test order" }));
+    await userEvent.click(await callButton());
     await userEvent.click(screen.getByRole("button", { name: "End call" }));
     await sdk.finishLoading();
     expect(fake.raw.start).not.toHaveBeenCalled();
@@ -158,7 +188,7 @@ describe("a call that is still starting", () => {
     fake.raw.start.mockImplementationOnce(() => new Promise((resolve) => (connected = () => resolve(null))));
     const { unmount } = renderBox(vi.fn(async () => fake.client));
 
-    await userEvent.click(screen.getByRole("button", { name: "Place a test order" }));
+    await userEvent.click(await callButton());
     expect(fake.raw.start).toHaveBeenCalled();
     unmount();
     fake.raw.stop.mockClear();

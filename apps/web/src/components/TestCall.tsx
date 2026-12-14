@@ -4,15 +4,16 @@ import { useEffect, useState } from "react";
 import { useCheckVoiceBudget } from "@/api/voice";
 import { Mic } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useServerWake, type Ping, type ServerStatus } from "@/lib/server-wake";
 import { useVoiceCall, type CallState, type CreateVoiceClient } from "@/lib/useVoiceCall";
 
 // "Place a test order": a real voice call from the browser to the Vapi assistant. Shown only when
 // VITE_VAPI_PUBLIC_KEY and VITE_VAPI_ASSISTANT_ID are set. Every call spends Vapi credit.
-export function TestCall({ createClient }: { createClient?: CreateVoiceClient }) {
+export function TestCall({ createClient, ping }: { createClient?: CreateVoiceClient; ping?: Ping }) {
   const publicKey = import.meta.env.VITE_VAPI_PUBLIC_KEY as string | undefined;
   const assistantId = import.meta.env.VITE_VAPI_ASSISTANT_ID as string | undefined;
   if (!publicKey || !assistantId) return null;
-  return <TestCallBox publicKey={publicKey} assistantId={assistantId} createClient={createClient} />;
+  return <TestCallBox publicKey={publicKey} assistantId={assistantId} createClient={createClient} ping={ping} />;
 }
 
 const STATUS_TEXT: Record<CallState, string> = {
@@ -23,10 +24,18 @@ const STATUS_TEXT: Record<CallState, string> = {
   error: "",
 };
 
-type BoxProps = { publicKey: string; assistantId: string; createClient?: CreateVoiceClient };
+// Shown instead of the call status while the free-plan API is asleep (see lib/server-wake.ts).
+const SERVER_TEXT: Partial<Record<ServerStatus, string>> = {
+  waking: "Waking server… Free hosting sleeps when idle, so this can take up to a minute.",
+  unreachable: "The server is slow to answer. You can still try a call.",
+};
 
-function TestCallBox({ publicKey, assistantId, createClient }: BoxProps) {
+type BoxProps = { publicKey: string; assistantId: string; createClient?: CreateVoiceClient; ping?: Ping };
+
+function TestCallBox({ publicKey, assistantId, createClient, ping }: BoxProps) {
   const call = useVoiceCall({ publicKey, assistantId }, createClient);
+  const server = useServerWake(ping);
+  const serverBusy = server.status === "checking" || server.status === "waking";
   const queryClient = useQueryClient();
   const checkBudget = useCheckVoiceBudget();
   const [budget, setBudget] = useState<VoiceBudgetResponse | null>(null);
@@ -35,11 +44,13 @@ function TestCallBox({ publicKey, assistantId, createClient }: BoxProps) {
   const busy = call.state === "connecting" || call.state === "live";
   const blocked = budget !== null && !budget.allowed;
 
-  // No call starts without a fresh "allowed" from the API: every call spends credit.
+  // No call starts without a fresh "allowed" from the API: every call spends credit. The server
+  // may have fallen asleep since the page opened, so it is woken first.
   async function placeCall() {
     setChecking(true);
     setBudgetError(null);
     try {
+      await server.wake();
       const latest = await checkBudget();
       setBudget(latest);
       if (latest.allowed) void call.start();
@@ -69,7 +80,7 @@ function TestCallBox({ publicKey, assistantId, createClient }: BoxProps) {
           End call
         </Button>
       ) : (
-        <Button size="sm" onClick={() => void placeCall()} disabled={checking || blocked}>
+        <Button size="sm" onClick={() => void placeCall()} disabled={checking || blocked || serverBusy}>
           Place a test order
         </Button>
       )}
@@ -81,7 +92,7 @@ function TestCallBox({ publicKey, assistantId, createClient }: BoxProps) {
       ) : budgetError || call.state === "error" ? (
         <p role="alert" className="text-red-300">{budgetError ?? call.error}</p>
       ) : (
-        <p role="status" className="leading-relaxed text-sidebar-muted">{STATUS_TEXT[call.state]}</p>
+        <p role="status" className="leading-relaxed text-sidebar-muted">{(!busy && SERVER_TEXT[server.status]) || STATUS_TEXT[call.state]}</p>
       )}
       {budget && (
         <p className="tabular text-sidebar-muted">

@@ -15,8 +15,8 @@ type Handler = (init: RequestInit | undefined) => Response;
 export function mockApi(handlers: Record<string, Handler>) {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     const key = `${init?.method ?? "GET"} ${url}`;
-    // The layout asks whether demo mode is on; tests get "off" unless they say otherwise.
-    const handler = handlers[key] ?? (key === "GET /api/demo" ? demoOff : undefined);
+    // The layout asks whether demo mode is on (tests get "off") and the test call pings the API.
+    const handler = handlers[key] ?? defaults[key];
     if (!handler) throw new Error(`Unexpected request: ${key}`);
     return handler(init);
   });
@@ -25,6 +25,7 @@ export function mockApi(handlers: Record<string, Handler>) {
 }
 
 const demoOff = () => Response.json({ enabled: false, scenarios: [] });
+const defaults: Record<string, Handler> = { "GET /api/demo": demoOff, "GET /api/health": () => Response.json({ ok: true }) };
 
 export const unauthenticated = () =>
   Response.json({ error: { code: "UNAUTHENTICATED", message: "Not logged in" } }, { status: 401 });

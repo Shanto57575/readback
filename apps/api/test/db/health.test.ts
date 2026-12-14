@@ -1,14 +1,24 @@
 import request from "supertest";
 import { describe, expect, it } from "vitest";
+import { createRateLimiter, type AppLimiters } from "../../src/auth/rate-limit.js";
 import { createTestApp, TEST_WEB_ORIGIN } from "../helpers/app.js";
 
 describe("app against the test database", () => {
   const app = createTestApp();
 
-  it("GET /api/health runs SELECT 1 and reports the database up", async () => {
-    const res = await request(app).get("/api/health");
+  it("GET /health/deep runs SELECT 1 and reports the database up", async () => {
+    const res = await request(app).get("/health/deep");
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ ok: true, db: "up" });
+  });
+
+  it("GET /health needs no login and is never rate limited", async () => {
+    const app = createTestApp(undefined, { limiters: strictLimiters() });
+    for (let i = 0; i < 5; i += 1) {
+      const res = await request(app).get("/health");
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({ ok: true });
+    }
   });
 
   it("returns the standard error shape for unknown routes", async () => {
@@ -37,3 +47,9 @@ describe("app against the test database", () => {
     expect(other.headers["access-control-allow-origin"]).toBeUndefined();
   });
 });
+
+// Every limiter refuses after one hit: any limit on /health would show up as a 429.
+function strictLimiters(): AppLimiters {
+  const one = () => createRateLimiter({ limit: 1, windowMs: 60_000 });
+  return { loginFailuresPerEmail: one(), loginsPerIp: one(), registersPerIp: one(), simulationsPerRestaurant: one() };
+}

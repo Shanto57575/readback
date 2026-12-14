@@ -19,6 +19,8 @@ tailoring the demo to each target company.
      keep-alive pinger.** Instead:
      - open `/api/health` a few minutes before any demo
      - rely on Vapi retries and reconciliation for anything missed while it was asleep
+   - **Changed 2026-12-14:** the user chose an external keep-awake ping (cron-job.org →
+     `GET /health` every 10 min). No pinger runs inside Readback; see `docs/deploy.md`.
 3. **Vercel** (web)
    - Project root `apps/web`. Set the `VITE_*` env vars.
    - **Cookies:** to keep the session cookie first-party, add a rewrite in `vercel.json` from

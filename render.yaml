@@ -17,7 +17,7 @@ services:
       pnpm --filter @readback/api db:migrate &&
       if [ -n "$SEED_DEMO_PASSWORD" ]; then pnpm --filter @readback/api db:seed; fi
     startCommand: pnpm --filter @readback/api start
-    healthCheckPath: /api/health
+    healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
